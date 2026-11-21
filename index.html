@@ -170,6 +170,150 @@
         .note-content-input b, .note-content-input strong { font-weight: bold; }
         .note-content-input i, .note-content-input em { font-style: italic; }
         .note-content-input u { text-decoration: underline; }
+
+        /* =====================================================================
+           UX / ANIMATION LAYER (ghi đè nhẹ nhàng lên style gốc)
+           ===================================================================== */
+        :root {
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Spotlight: dùng transform (GPU) + lerp bằng JS thay vì left/top */
+        #cursor-spotlight {
+            left: 0; top: 0;
+            transform: translate3d(-900px, -900px, 0);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            will-change: transform;
+        }
+
+        /* Nút: phản hồi khi nhấn + focus bàn phím */
+        button:not(:disabled):active { transform: scale(0.97); }
+        button:focus-visible,
+        a:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
+
+        /* ---------- Modal: backdrop + panel animate bằng class is-open ---------- */
+        .modal-backdrop { opacity: 0; transition: opacity 0.25s ease; }
+        .modal-backdrop.is-open { opacity: 1; }
+        .modal-panel {
+            opacity: 0;
+            transform: translateY(16px) scale(0.96);
+            transition: transform 0.35s var(--ease-out), opacity 0.22s ease;
+        }
+        .modal-backdrop.is-open .modal-panel { opacity: 1; transform: none; }
+
+        /* ---------- Chuyển view (Lịch học <-> Thống kê) ---------- */
+        .view-enter > * { animation: view-in 0.45s var(--ease-out) backwards; }
+        .view-enter > *:nth-child(2) { animation-delay: 60ms; }
+        .view-enter > *:nth-child(3) { animation-delay: 120ms; }
+        .view-enter > *:nth-child(4) { animation-delay: 180ms; }
+        .view-enter > *:nth-child(5) { animation-delay: 240ms; }
+        @keyframes view-in { from { opacity: 0; transform: translateY(12px); } }
+
+        /* ---------- Đổi tuần ---------- */
+        .week-enter-next { animation: week-next 0.4s var(--ease-out) backwards; }
+        .week-enter-prev { animation: week-prev 0.4s var(--ease-out) backwards; }
+        @keyframes week-next { from { opacity: 0; transform: translateX(14px); } }
+        @keyframes week-prev { from { opacity: 0; transform: translateX(-14px); } }
+        .text-swap { animation: text-in 0.3s var(--ease-out) backwards; }
+        @keyframes text-in { from { opacity: 0; transform: translateY(5px); } }
+
+        /* ---------- Thẻ môn học ---------- */
+        .task-item {
+            transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out),
+                        opacity 0.3s ease, filter 0.3s ease;
+        }
+        .task-item:hover {
+            transform: translateY(-1px); /* thay scale(1.02) gây mờ chữ/giật */
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.18);
+        }
+        .task-item:focus-within { z-index: 40 !important; }
+        .task-appear { animation: task-appear 0.45s var(--ease-out) backwards; }
+        @keyframes task-appear { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+        .task-pop { animation: task-pop 0.5s var(--ease-spring) backwards; }
+        @keyframes task-pop { 0% { opacity: 0; transform: scale(0.86); } 100% { opacity: 1; transform: none; } }
+        .task-leaving { animation: task-leave 0.22s ease forwards; pointer-events: none; }
+        @keyframes task-leave { to { opacity: 0; transform: scale(0.92); } }
+        .task-just-completed { animation: complete-flash 0.8s ease-out; }
+        @keyframes complete-flash {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+            100% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+        }
+        .task-just-completed .custom-checkbox { animation: check-pop 0.45s var(--ease-spring); }
+        @keyframes check-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+        .custom-checkbox::before { transition: transform 0.25s var(--ease-spring); }
+        .custom-checkbox:hover { transform: scale(1.12); }
+        .custom-checkbox:active { transform: scale(0.9); }
+
+        /* ---------- Kéo thả ---------- */
+        .luxury-pill {
+            transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), opacity 0.2s ease;
+        }
+        .luxury-pill.dragging { opacity: 0.45; transform: scale(0.96); }
+        .pill-enter { animation: pill-enter 0.4s var(--ease-out) backwards; }
+        @keyframes pill-enter { from { opacity: 0; transform: translateX(-8px); } }
+        .anim-fade-delayed { animation: fade-in 0.3s ease 150ms backwards; }
+        @keyframes fade-in { from { opacity: 0; } }
+
+        .day-col { transition: background-color 0.2s ease, box-shadow 0.2s ease; }
+        .is-dragging .day-col:not(.locked) { background-color: rgba(241, 245, 249, 0.5); }
+        .day-col.drag-over {
+            outline: none;
+            background-color: rgba(226, 232, 240, 0.65);
+            box-shadow: inset 0 0 0 2px rgba(100, 116, 139, 0.35);
+        }
+        .drop-preview {
+            position: absolute; left: 3px; right: 3px; height: 0;
+            border-top: 2px solid #0f172a; z-index: 35; pointer-events: none;
+            transition: top 0.08s linear;
+            animation: fade-in 0.15s ease backwards;
+        }
+        .drop-preview span {
+            position: absolute; left: 0; top: -11px;
+            font: 700 10px/1 'Plus Jakarta Sans', sans-serif;
+            background: #0f172a; color: #fff; padding: 3px 6px; border-radius: 9999px;
+        }
+
+        /* ---------- Banner lỗi, ghi chú ---------- */
+        .anim-shake { animation: shake 0.45s ease; }
+        @keyframes shake {
+            0% { opacity: 0; transform: translateX(-6px); }
+            20% { opacity: 1; transform: translateX(6px); }
+            40% { transform: translateX(-4px); }
+            60% { transform: translateX(3px); }
+            80% { transform: translateX(-1px); }
+            100% { transform: none; }
+        }
+        .note-enter { animation: note-enter 0.35s var(--ease-out) backwards; }
+        @keyframes note-enter { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+        .note-leave { animation: note-leave 0.26s ease forwards; }
+        @keyframes note-leave {
+            to { opacity: 0; transform: translateX(18px); max-height: 0; padding-top: 0; padding-bottom: 0;
+                 margin-bottom: 0; border-width: 0; }
+        }
+
+        /* ---------- Đường kẻ giờ hiện tại ---------- */
+        #live-time-indicator { transition: top 1s linear; }
+        .live-dot { position: relative; }
+        .live-dot::after {
+            content: ""; position: absolute; inset: 0; border-radius: 9999px; background: #f43f5e;
+            animation: live-ping 2s ease-out infinite;
+        }
+        @keyframes live-ping { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(3); opacity: 0; } }
+
+        /* ---------- Tôn trọng prefers-reduced-motion ---------- */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                animation-delay: 0ms !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
 </head>
 
@@ -372,8 +516,8 @@
     </main>
 
     <!-- TASK MODAL -->
-    <div id="modal-task" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50 transition-opacity">
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-md transform transition-all scale-95 opacity-0" id="modal-task-content">
+    <div id="modal-task" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-md modal-panel" id="modal-task-content">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="modal-task-title">
                     <i class="fa-regular fa-clock text-slate-500"></i> Thiết Lập Môn Học
@@ -475,9 +619,9 @@
     </div>
 
     <!-- DAILY NOTES MODAL -->
-    <div id="modal-notes" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50 transition-opacity">
+    <div id="modal-notes" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
         <div class="absolute inset-0" onclick="closeDailyNotesPanel()"></div>
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-2xl transform transition-all scale-95 opacity-0 flex flex-col max-h-[90vh] relative z-10" id="modal-notes-content">
+        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-2xl modal-panel flex flex-col max-h-[90vh] relative z-10" id="modal-notes-content">
             <div class="flex items-center justify-between mb-3 shrink-0">
                 <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
                     <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
@@ -528,8 +672,8 @@
 
     <!-- OTHER MODALS -->
     <!-- COPY MODAL -->
-    <div id="modal-copy" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50 transition-opacity">
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-md transform transition-all scale-95 opacity-0" id="modal-copy-content">
+    <div id="modal-copy" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-md modal-panel" id="modal-copy-content">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-copy text-slate-500"></i> Áp Dụng Lịch Học
@@ -565,8 +709,8 @@
     </div>
 
     <!-- ALERT DIALOG -->
-    <div id="modal-custom-alert" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50 transition-opacity">
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-sm transform transition-all scale-95 opacity-0 text-center" id="modal-custom-alert-content">
+    <div id="modal-custom-alert" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-sm modal-panel text-center" id="modal-custom-alert-content">
             <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-800 flex items-center justify-center mx-auto mb-3 text-lg">
                 <i class="fa-solid fa-circle-info"></i>
             </div>
@@ -579,8 +723,8 @@
     </div>
 
     <!-- CONFIRM DIALOG -->
-    <div id="modal-custom-confirm" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50 transition-opacity">
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-sm transform transition-all scale-95 opacity-0 text-center" id="modal-custom-confirm-content">
+    <div id="modal-custom-confirm" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-sm modal-panel text-center" id="modal-custom-confirm-content">
             <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3 text-lg">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
@@ -650,12 +794,183 @@
         
         // --- Daily Notes State ---
         let currentNotesDateStr = null;
+
         let currentDefaultNoteTime = "07:30";
+
+        // =====================================================================
+        // UX HELPERS: motion, modal, số đếm, confetti, drag & drop
+        // =====================================================================
+        const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let animCtx = {};          // gợi ý animation cho lần render kế tiếp
+        let savedPlannerScroll = 0;
+
+        function playAnim(el, cls) {
+            if (!el) return;
+            el.classList.remove(cls);
+            void el.offsetWidth;   // reflow để chạy lại animation
+            el.classList.add(cls);
+        }
+
+        const modalTimers = {};
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (!m) return;
+            clearTimeout(modalTimers[id]);
+            m.classList.remove('hidden'); m.classList.add('flex');
+            void m.offsetWidth;
+            m.classList.add('is-open');
+        }
+        function closeModal(id, after) {
+            const m = document.getElementById(id);
+            if (!m || !m.classList.contains('is-open')) return;
+            m.classList.remove('is-open');
+            clearTimeout(modalTimers[id]);
+            modalTimers[id] = setTimeout(() => {
+                m.classList.add('hidden'); m.classList.remove('flex');
+                if (typeof after === 'function') after();
+            }, reducedMotion() ? 0 : 260);
+        }
+
+        function animateNumber(id, to, decimals = 0, suffix = '', duration = 800) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            cancelAnimationFrame(el._raf);
+            const fmt = v => v.toFixed(decimals) + suffix;
+            const from = parseFloat(el.dataset.val) || 0;
+            el.dataset.val = to;
+            if (reducedMotion() || !isFinite(to) || from === to) { el.textContent = fmt(to); return; }
+            const t0 = performance.now();
+            const step = (now) => {
+                const p = Math.min(1, (now - t0) / duration);
+                const eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = fmt(from + (to - from) * eased);
+                if (p < 1) el._raf = requestAnimationFrame(step);
+            };
+            el._raf = requestAnimationFrame(step);
+        }
+
+        function celebrate(taskId) {
+            if (typeof confetti !== 'function') return;
+            let origin = { x: 0.5, y: 0.6 };
+            const el = document.querySelector(`[data-task-id="${taskId}"]`);
+            if (el) {
+                const r = el.getBoundingClientRect();
+                origin = { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight };
+            }
+            confetti({
+                particleCount: 90, spread: 75, startVelocity: 32, ticks: 150, origin,
+                disableForReducedMotion: true,
+                colors: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6']
+            });
+        }
+
+        function scrollToNow(smooth) {
+            const now = dayjs();
+            const mins = now.hour() * 60 + now.minute();
+            const sc = document.getElementById('timetable-scroll-container');
+            if (!sc || mins < START_HOUR * 60) return;
+            sc.scrollTo({ top: Math.max(0, minutesToGridPx(mins) - 150), behavior: (smooth && !reducedMotion()) ? 'smooth' : 'auto' });
+        }
+
+        // Vùng thả: preview vạch giờ snap 15 phút, không nhấp nháy khi rê qua thẻ con
+        function attachDropZone(col, dateStr) {
+            let preview = null;
+            const getDropMins = (e) => {
+                const rect = col.getBoundingClientRect();
+                const dropPx = Math.max(0, e.clientY - rect.top);
+                const dropMins = Math.floor(gridPxToMinutes(dropPx));
+                return Math.min(23 * 60 + 45, Math.max(START_HOUR * 60, Math.floor(dropMins / 15) * 15));
+            };
+            const clear = () => {
+                col.classList.remove('drag-over');
+                if (preview) { preview.remove(); preview = null; }
+            };
+            col.__clearDrop = clear;
+            col.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+                col.classList.add('drag-over');
+                const mins = getDropMins(e);
+                if (!preview) {
+                    preview = document.createElement('div');
+                    preview.className = 'drop-preview';
+                    preview.innerHTML = '<span></span>';
+                    col.appendChild(preview);
+                }
+                preview.style.top = `${minutesToGridPx(mins)}px`;
+                preview.firstChild.textContent = minsToTime(mins);
+            });
+            col.addEventListener('dragleave', (e) => { if (!col.contains(e.relatedTarget)) clear(); });
+            col.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const mins = getDropMins(e);
+                clear();
+                if (state.draggedSubjectId) openTaskModal(dateStr, state.draggedSubjectId, null, minsToTime(mins));
+            });
+        }
+
+        function removeNoteItem(el) {
+            if (!el || el.dataset.leaving) return;
+            el.dataset.leaving = '1';
+            const done = () => { el.remove(); checkEmptyNotes(); };
+            if (reducedMotion()) return done();
+            el.style.maxHeight = el.offsetHeight + 'px';
+            el.style.overflow = 'hidden';
+            el.classList.add('note-leave');
+            setTimeout(done, 260);
+        }
+
+        function initUX() {
+            // Click nền để đóng modal (mousedown để không đóng nhầm khi bôi đen text kéo ra ngoài)
+            const closers = {
+                'modal-task': () => closeTaskModal(),
+                'modal-copy': () => closeCopyModal(),
+                'modal-custom-alert': () => closeAlertModal(),
+                'modal-custom-confirm': () => closeConfirmModal()
+            };
+            Object.entries(closers).forEach(([id, fn]) => {
+                const m = document.getElementById(id);
+                if (m) m.addEventListener('mousedown', (e) => { if (e.target === m) fn(); });
+            });
+
+            // Esc đóng modal trên cùng; Enter xác nhận form môn học
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const order = [
+                        ['modal-custom-confirm', closeConfirmModal], ['modal-custom-alert', closeAlertModal],
+                        ['modal-notes', closeDailyNotesPanel], ['modal-task', closeTaskModal], ['modal-copy', closeCopyModal]
+                    ];
+                    for (const [id, fn] of order) {
+                        const m = document.getElementById(id);
+                        if (m && m.classList.contains('is-open')) { fn(); break; }
+                    }
+                } else if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox'
+                           && e.target.closest('#modal-task')) {
+                    e.preventDefault();
+                    submitTask();
+                }
+            });
+
+            // Dọn trạng thái kéo thả (kể cả khi thả ra ngoài / huỷ)
+            document.addEventListener('dragend', () => {
+                document.body.classList.remove('is-dragging');
+                document.querySelectorAll('.luxury-pill.dragging').forEach(p => p.classList.remove('dragging'));
+                document.querySelectorAll('.day-col').forEach(c => c.__clearDrop && c.__clearDrop());
+            });
+
+            // Đo lại pill sau khi font tải xong (tránh lệch vị trí)
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    animateActivePill('main-tabs-pill', document.getElementById('view-planner').classList.contains('hidden') ? 'tab-stats' : 'tab-planner', true);
+                    animateActivePill('daily-chart-pill', state.dailyChartMode === 'day' ? 'btn-chart-day' : 'btn-chart-week', true);
+                });
+            }
+        }
 
         // =====================================================================
         // CORE UI ANIMATION: SLIDING PILL CHO TẤT CẢ CÁC NHÓM NÚT
         // =====================================================================
-        function animateActivePill(pillId, activeBtnId) {
+        function animateActivePill(pillId, activeBtnId, instant = false) {
             const pill = document.getElementById(pillId);
             const btn = document.getElementById(activeBtnId);
             if (!pill || !btn) return;
@@ -665,86 +980,43 @@
             const targetWidth = btn.offsetWidth;
             const targetHeight = btn.offsetHeight;
 
-            // Khởi tạo vị trí ngay lập tức ở lần đầu tiên render
-            if (!pill.style.width || pill.style.width === '0px') {
+            // Nhóm nút đang bị ẩn (width = 0): chưa đo được -> lần hiển thị sau sẽ đặt lại
+            if (!targetWidth) { delete pill.dataset.ready; return; }
+
+            const apply = () => {
                 pill.style.transform = `translate(${targetLeft}px, ${targetTop}px)`;
                 pill.style.width = `${targetWidth}px`;
                 pill.style.height = `${targetHeight}px`;
-                return;
-            }
-
-            // Fallback nếu người dùng chọn prefers-reduced-motion trong OS
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                pill.style.transform = `translate(${targetLeft}px, ${targetTop}px)`;
-                pill.style.width = `${targetWidth}px`;
-                pill.style.height = `${targetHeight}px`;
-                return;
-            }
-
-            // Đọc vị trí hiện tại của pill trong lúc đang anim hoặc tĩnh (xử lý spam click hoàn hảo)
-            const computedStyle = window.getComputedStyle(pill);
-            const matrix = new DOMMatrixReadOnly(computedStyle.transform);
-            const currentLeft = matrix.m41;
-            const currentTop = matrix.m42;
-            const currentWidth = parseFloat(computedStyle.width);
-            const currentHeight = parseFloat(computedStyle.height);
-
-            const deltaX = targetLeft - currentLeft;
-
-            // Bỏ qua nếu không di chuyển ngang (hoặc đã đến nơi)
-            if (Math.abs(deltaX) < 1 && Math.abs(targetWidth - currentWidth) < 1) {
-                // Nếu bị lệch trục Y do layout shift, snap liền
-                if (Math.abs(targetTop - currentTop) > 2) {
-                    pill.style.transform = `translate(${targetLeft}px, ${targetTop}px)`;
-                }
-                return;
-            }
-
-            // Hủy animation cũ nếu đang chạy
-            if (pill.currentAnimation) {
-                pill.currentAnimation.cancel();
-            }
-
-            // Tính toán độ dãn chiều ngang (stretch) mô phỏng vật lý mềm
-            // Tối đa stretch 12% khi trượt xa
-            const stretchAmount = 1 + Math.min(0.12, Math.abs(deltaX) / 800);
-
-            // Keyframes sử dụng WAAPI kết hợp Transform ScaleX mượt 60fps
-            const keyframes = [
-                { 
-                    transform: `translate(${currentLeft}px, ${targetTop}px) scaleX(1)`, 
-                    width: `${currentWidth}px`, 
-                    height: `${targetHeight}px`,
-                    offset: 0 
-                },
-                { 
-                    transform: `translate(${currentLeft + deltaX * 0.5}px, ${targetTop}px) scaleX(${stretchAmount})`, 
-                    width: `${currentWidth + (targetWidth - currentWidth) * 0.5}px`, 
-                    height: `${targetHeight}px`,
-                    offset: 0.6 // Đạt đỉnh dãn ở 60% quãng đường
-                },
-                { 
-                    transform: `translate(${targetLeft}px, ${targetTop}px) scaleX(1)`, 
-                    width: `${targetWidth}px`, 
-                    height: `${targetHeight}px`,
-                    offset: 1 
-                }
-            ];
-
-            // Chạy Animation
-            pill.currentAnimation = pill.animate(keyframes, {
-                duration: 450,
-                easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)', // Trượt nhanh, cập bến êm, không nảy cứng
-                fill: 'forwards'
-            });
-
-            // Gắn cứng vị trí final sau khi xong để đề phòng layout thay đổi
-            pill.currentAnimation.onfinish = () => {
-                pill.style.transform = `translate(${targetLeft}px, ${targetTop}px)`;
-                pill.style.width = `${targetWidth}px`;
-                pill.style.height = `${targetHeight}px`;
-                pill.currentAnimation = null;
             };
+
+            if (!pill.dataset.ready || instant || reducedMotion()) {
+                if (pill.currentAnimation) { pill.currentAnimation.cancel(); pill.currentAnimation = null; }
+                apply();
+                pill.dataset.ready = '1';
+                return;
+            }
+
+            // Đọc vị trí hiện tại (kể cả đang giữa animation) TRƯỚC khi huỷ animation cũ
+            const cs = getComputedStyle(pill);
+            const m = new DOMMatrixReadOnly(cs.transform);
+            const from = { x: m.m41, y: m.m42, w: parseFloat(cs.width) || 0, h: parseFloat(cs.height) || 0 };
+
+            if (pill.currentAnimation) { pill.currentAnimation.cancel(); pill.currentAnimation = null; }
+            apply(); // style cuối được gán ngay -> không cần fill:'forwards' (nguyên nhân kẹt pill khi resize)
+
+            if (Math.abs(from.x - targetLeft) < 0.5 && Math.abs(from.w - targetWidth) < 0.5 && Math.abs(from.y - targetTop) < 0.5) return;
+
+            // Hiệu ứng "giọt nước": giữa đường pill dãn ra bao phủ cả vị trí cũ và mới
+            const midLeft = Math.min(from.x, targetLeft);
+            const midWidth = Math.max(from.x + from.w, targetLeft + targetWidth) - midLeft;
+
+            const anim = pill.animate([
+                { transform: `translate(${from.x}px, ${from.y}px)`, width: `${from.w}px`, height: `${from.h}px` },
+                { transform: `translate(${midLeft}px, ${targetTop}px)`, width: `${midWidth}px`, height: `${targetHeight}px`, offset: 0.45 },
+                { transform: `translate(${targetLeft}px, ${targetTop}px)`, width: `${targetWidth}px`, height: `${targetHeight}px` }
+            ], { duration: 420, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+            pill.currentAnimation = anim;
+            anim.onfinish = anim.oncancel = () => { if (pill.currentAnimation === anim) pill.currentAnimation = null; };
         }
 
         // Tự cập nhật vị trí pill khi thay đổi kích thước màn hình
@@ -752,10 +1024,10 @@
             clearTimeout(window.resizePillTimer);
             window.resizePillTimer = setTimeout(() => {
                 const activeMainTab = document.getElementById('view-planner').classList.contains('hidden') ? 'tab-stats' : 'tab-planner';
-                animateActivePill('main-tabs-pill', activeMainTab);
+                animateActivePill('main-tabs-pill', activeMainTab, true);
                 
                 const activeChartTab = state.dailyChartMode === 'day' ? 'btn-chart-day' : 'btn-chart-week';
-                animateActivePill('daily-chart-pill', activeChartTab);
+                animateActivePill('daily-chart-pill', activeChartTab, true);
             }, 100);
         });
 
@@ -786,11 +1058,13 @@
             }
 
             initSpotlight();
+            initUX();
             
             isPaletteCollapsed = false;
-            toggleSubjectPalette(); 
+            toggleSubjectPalette(false);
 
-            updateWeekView();
+            updateWeekView({ enter: 'fade' });
+            if (state.currentWeekStart.isSame(dayjs().startOf('isoWeek'), 'day')) scrollToNow(false);
 
             if (state.liveTimer) clearInterval(state.liveTimer);
             state.liveTimer = setInterval(renderLiveTimeIndicator, 10000);
@@ -809,7 +1083,7 @@
             });
         }
 
-        function toggleSubjectPalette() {
+        function toggleSubjectPalette(animate = true) {
             isPaletteCollapsed = !isPaletteCollapsed;
             
             const card = document.getElementById('subject-palette-card');
@@ -850,43 +1124,72 @@
                 container.classList.add('grid-cols-2', 'lg:grid-cols-1');
             }
             
-            renderSubjects();
+            renderSubjects(animate);
+            if (animate && !isPaletteCollapsed) {
+                [titleText, desc, badge, headerIcon].forEach(el => playAnim(el, 'anim-fade-delayed'));
+            }
         }
 
         function initSpotlight() {
             const spotlight = document.getElementById('cursor-spotlight');
+            if (!spotlight || !window.matchMedia('(pointer: fine)').matches || reducedMotion()) return;
+
+            // Làm mượt bằng lerp trong requestAnimationFrame, chỉ chạy khi chuột còn di chuyển
+            let tx = window.innerWidth / 2, ty = window.innerHeight / 2, x = tx, y = ty, raf = null;
+            const tick = () => {
+                x += (tx - x) * 0.14;
+                y += (ty - y) * 0.14;
+                spotlight.style.transform = `translate3d(${x - 300}px, ${y - 300}px, 0)`;
+                raf = (Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3) ? requestAnimationFrame(tick) : null;
+            };
             document.addEventListener('mousemove', (e) => {
-                spotlight.style.left = e.clientX + 'px';
-                spotlight.style.top = e.clientY + 'px';
-            });
+                tx = e.clientX; ty = e.clientY;
+                spotlight.style.opacity = '1';
+                if (!raf) raf = requestAnimationFrame(tick);
+            }, { passive: true });
+            document.documentElement.addEventListener('mouseleave', () => { spotlight.style.opacity = '0'; });
         }
 
         function switchTab(tabId) {
-            document.getElementById('view-planner').classList.add('hidden');
-            document.getElementById('view-stats').classList.add('hidden');
-            
+            const viewPlanner = document.getElementById('view-planner');
+            const viewStats = document.getElementById('view-stats');
+            const scrollBox = document.getElementById('timetable-scroll-container');
+            const current = viewPlanner.classList.contains('hidden') ? 'stats' : 'planner';
+            const changed = current !== tabId;
+
+            if (current === 'planner' && scrollBox) savedPlannerScroll = scrollBox.scrollTop;
+
+            viewPlanner.classList.add('hidden');
+            viewStats.classList.add('hidden');
+
             const btnPlanner = document.getElementById('tab-planner');
             const btnStats = document.getElementById('tab-stats');
-            
+
             // CHỈ thay đổi màu text/icon, màu background đã được quản lý bởi pill riêng
             btnPlanner.className = 'relative z-10 px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors duration-200 ' + 
                 (tabId === 'planner' ? 'text-white' : 'text-slate-600 hover:text-slate-900');
-            
+
             btnStats.className = 'relative z-10 px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors duration-200 ' + 
                 (tabId === 'stats' ? 'text-white' : 'text-slate-600 hover:text-slate-900');
 
             if (tabId === 'planner') {
-                document.getElementById('view-planner').classList.remove('hidden');
+                viewPlanner.classList.remove('hidden');
+                if (scrollBox) scrollBox.scrollTop = savedPlannerScroll;
                 renderLiveTimeIndicator();
+                if (changed) playAnim(viewPlanner, 'view-enter');
             } else {
-                document.getElementById('view-stats').classList.remove('hidden');
-                document.getElementById('view-stats').classList.add('flex');
+                viewStats.classList.remove('hidden');
+                viewStats.classList.add('flex');
                 renderCharts();
+                if (changed) playAnim(viewStats, 'view-enter');
             }
 
-            // Gọi hàm animate trượt Pill
             requestAnimationFrame(() => {
                 animateActivePill('main-tabs-pill', tabId === 'planner' ? 'tab-planner' : 'tab-stats');
+                // Pill của nhóm "Theo Ngày/Theo Tuần" chỉ đo được khi tab Thống kê đã hiện
+                if (tabId === 'stats') {
+                    animateActivePill('daily-chart-pill', state.dailyChartMode === 'day' ? 'btn-chart-day' : 'btn-chart-week', true);
+                }
             });
         }
 
@@ -898,8 +1201,9 @@
             if (newStart.isBefore(minStart)) newStart = minStart;
             if (newStart.isAfter(maxStart)) newStart = maxStart;
 
+            const moved = !newStart.isSame(state.currentWeekStart, 'day');
             state.currentWeekStart = newStart;
-            updateWeekView();
+            updateWeekView(moved ? { enter: direction > 0 ? 'next' : 'prev' } : {});
             if(!document.getElementById('view-stats').classList.contains('hidden')) {
                 renderCharts();
             }
@@ -907,19 +1211,13 @@
 
         function goToday() {
             const today = dayjs();
+            const prevStart = state.currentWeekStart;
             if (today.isBetween(DATE_MIN, DATE_MAX, 'day', '[]')) {
                 state.currentWeekStart = today.startOf('isoWeek');
             }
-            updateWeekView();
-            
-            const now = dayjs();
-            const currentMins = now.hour() * 60 + now.minute();
-            const startMins = START_HOUR * 60;
-            if (currentMins >= startMins) {
-                const scrollPos = Math.max(0, minutesToGridPx(currentMins) - 150);
-                const scrollContainer = document.getElementById('timetable-scroll-container');
-                if (scrollContainer) scrollContainer.scrollTop = scrollPos;
-            }
+            const moved = !state.currentWeekStart.isSame(prevStart, 'day');
+            updateWeekView(moved ? { enter: state.currentWeekStart.isAfter(prevStart) ? 'next' : 'prev' } : {});
+            scrollToNow(true);
         }
 
         function saveData() {
@@ -930,11 +1228,11 @@
             }));
         }
 
-        function renderSubjects() {
+        function renderSubjects(animate = false) {
             const container = document.getElementById('subject-container');
             container.innerHTML = '';
             
-            Object.values(SUBJECTS).forEach(sub => {
+            Object.values(SUBJECTS).forEach((sub, idx) => {
                 const el = document.createElement('div');
                 
                 if (isPaletteCollapsed) {
@@ -959,7 +1257,18 @@
                 el.addEventListener('dragstart', (e) => {
                     state.draggedSubjectId = sub.id;
                     e.dataTransfer.effectAllowed = 'copy';
+                    try { e.dataTransfer.setData('text/plain', sub.id); } catch (_) {} // Firefox cần setData mới cho kéo
+                    // Trễ 1 tick để ảnh "ghost" khi kéo vẫn hiển thị rõ
+                    setTimeout(() => { el.classList.add('dragging'); document.body.classList.add('is-dragging'); }, 0);
                 });
+                el.addEventListener('dragend', () => {
+                    el.classList.remove('dragging');
+                    document.body.classList.remove('is-dragging');
+                });
+                if (animate) {
+                    el.classList.add('pill-enter');
+                    el.style.animationDelay = `${150 + idx * 25}ms`;
+                }
                 container.appendChild(el);
             });
         }
@@ -1026,7 +1335,9 @@
             return { hasOverlap: false };
         }
 
-        function updateWeekView() {
+        function updateWeekView(opts) {
+            opts = Object.assign({}, animCtx, opts || {});
+            animCtx = {};
             const endOfWeek = state.currentWeekStart.add(6, 'day');
             document.getElementById('current-week-label').innerText = 
                 `${state.currentWeekStart.format('DD/MM')} - ${endOfWeek.format('DD/MM/YYYY')}`;
@@ -1035,6 +1346,10 @@
 
             const grid = document.getElementById('timetable-grid');
             grid.innerHTML = '';
+            if (opts.enter) {
+                playAnim(document.getElementById('current-week-label'), 'text-swap');
+                playAnim(document.getElementById('stat-week-label'), 'text-swap');
+            }
 
             const headerRow = document.createElement('div');
             headerRow.className = 'sticky top-0 z-30 bg-white/95 backdrop-blur-md flex border-b border-slate-200 pb-2 pt-1 shadow-sm';
@@ -1078,7 +1393,7 @@
             grid.appendChild(headerRow);
 
             const gridBody = document.createElement('div');
-            gridBody.className = 'flex relative pt-2';
+            gridBody.className = 'flex relative pt-2' + ((opts.enter === 'next' || opts.enter === 'prev') ? ' week-enter-' + opts.enter : '');
 
             const timeAxis = document.createElement('div');
             timeAxis.className = 'w-14 shrink-0 relative select-none border-r border-slate-100 pr-2';
@@ -1113,19 +1428,7 @@
                     lockTag.innerHTML = '<i class="fa-solid fa-lock mr-1"></i> Khóa';
                     col.appendChild(lockTag);
                 } else {
-                    col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('drag-over'); });
-                    col.addEventListener('dragleave', () => col.classList.remove('drag-over') );
-                    col.addEventListener('drop', (e) => {
-                        e.preventDefault();
-                        col.classList.remove('drag-over');
-                        if (state.draggedSubjectId) {
-                            const rect = col.getBoundingClientRect();
-                            const dropPx = Math.max(0, e.clientY - rect.top);
-                            const dropMins = Math.floor(gridPxToMinutes(dropPx));
-                            const dropTime = minsToTime(Math.min(23 * 60 + 45, Math.max(START_HOUR * 60, Math.floor(dropMins / 15) * 15)));
-                            openTaskModal(dateStr, state.draggedSubjectId, null, dropTime);
-                        }
-                    });
+                    attachDropZone(col, dateStr);
                 }
 
                 const computedTasks = getCalculatedTasks(state.schedule[dateStr] || []);
@@ -1193,6 +1496,11 @@
                         `;
                     }
 
+                    taskEl.dataset.taskId = task.id;
+                    if (opts.popTaskId === task.id) taskEl.classList.add('task-pop');
+                    else if (opts.completedTaskId === task.id) taskEl.classList.add('task-just-completed');
+                    else if (opts.enter) { taskEl.classList.add('task-appear'); taskEl.style.animationDelay = `${i * 30}ms`; }
+
                     // Tích hợp Daily Notes mở qua double-click cho tất cả các môn trừ 'other_break'
                     taskEl.style.cursor = 'pointer';
                     taskEl.addEventListener('dblclick', (e) => {
@@ -1220,29 +1528,37 @@
         }
 
         function renderLiveTimeIndicator() {
-            const oldIndicator = document.getElementById('live-time-indicator');
-            if (oldIndicator) oldIndicator.remove();
-
+            const indicator = document.getElementById('live-time-indicator');
             const now = dayjs();
             const todayCol = document.querySelector(`.day-col[data-date="${now.format('YYYY-MM-DD')}"]`);
-            if (!todayCol) return;
-
             const currentMinsTotal = now.hour() * 60 + now.minute();
-            if (currentMinsTotal >= START_HOUR * 60 && currentMinsTotal <= END_HOUR * 60) {
-                const topPx = minutesToGridPx(currentMinsTotal);
-                const indicator = document.createElement('div');
-                indicator.id = 'live-time-indicator';
-                indicator.className = 'absolute left-0 right-0 z-30 pointer-events-none flex items-center -translate-y-1/2';
-                indicator.style.top = `${topPx}px`;
-                indicator.innerHTML = `
-                    <div class="w-3 h-3 rounded-full bg-rose-500 -ml-1.5 shadow-md shadow-rose-500/50 animate-pulse shrink-0"></div>
-                    <div class="h-[2px] bg-rose-500 flex-grow shadow-sm shadow-rose-500/30"></div>
-                    <span class="text-[9px] font-extrabold bg-rose-600 text-white px-1.5 py-0.5 rounded-full font-mono shadow-sm shrink-0 -mr-1">
-                        ${now.format('HH:mm')}
-                    </span>
-                `;
-                todayCol.appendChild(indicator);
+
+            if (!todayCol || currentMinsTotal < START_HOUR * 60 || currentMinsTotal > END_HOUR * 60) {
+                if (indicator) indicator.remove();
+                return;
             }
+
+            const topPx = minutesToGridPx(currentMinsTotal);
+
+            // Cùng cột: chỉ cập nhật vị trí/nhãn để vạch trượt mượt thay vì nhấp nháy
+            if (indicator && indicator.parentElement === todayCol) {
+                indicator.style.top = `${topPx}px`;
+                const label = indicator.querySelector('.live-time-label');
+                if (label) label.textContent = now.format('HH:mm');
+                return;
+            }
+            if (indicator) indicator.remove();
+
+            const el = document.createElement('div');
+            el.id = 'live-time-indicator';
+            el.className = 'absolute left-0 right-0 z-30 pointer-events-none flex items-center -translate-y-1/2';
+            el.style.top = `${topPx}px`;
+            el.innerHTML = `
+                <div class="live-dot w-3 h-3 rounded-full bg-rose-500 -ml-1.5 shadow-md shadow-rose-500/50 shrink-0"></div>
+                <div class="h-[2px] bg-rose-500 flex-grow shadow-sm shadow-rose-500/30"></div>
+                <span class="live-time-label text-[9px] font-extrabold bg-rose-600 text-white px-1.5 py-0.5 rounded-full font-mono shadow-sm shrink-0 -mr-1">${now.format('HH:mm')}</span>
+            `;
+            todayCol.appendChild(el);
         }
 
         function toggleSchoolSessions() {
@@ -1322,12 +1638,7 @@
 
             hideModalError();
             
-            const modal = document.getElementById('modal-task');
-            const content = document.getElementById('modal-task-content');
-            modal.classList.remove('hidden'); modal.classList.add('flex');
-            requestAnimationFrame(() => {
-                content.classList.remove('scale-95', 'opacity-0'); content.classList.add('scale-100', 'opacity-100');
-            });
+            openModal('modal-task');
         }
 
         function autoSetNextAvailableTime() {
@@ -1341,8 +1652,10 @@
         }
 
         function showModalError(msg) {
+            const banner = document.getElementById('modal-error-banner');
             document.getElementById('modal-error-text').innerHTML = msg;
-            document.getElementById('modal-error-banner').classList.remove('hidden');
+            banner.classList.remove('hidden');
+            playAnim(banner, 'anim-shake');
         }
 
         function hideModalError() {
@@ -1350,16 +1663,14 @@
         }
 
         function closeTaskModal() {
-            const modal = document.getElementById('modal-task');
-            const content = document.getElementById('modal-task-content');
-            content.classList.remove('scale-100', 'opacity-100'); content.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => {
-                modal.classList.add('hidden'); modal.classList.remove('flex');
+            closeModal('modal-task', () => {
                 state.targetDropDate = state.draggedSubjectId = state.editingTaskId = null;
-            }, 150);
+            });
         }
 
         function submitTask() {
+            // Chặn bấm "Xác nhận" nhiều lần trong lúc modal đang đóng (tránh tạo môn trùng)
+            if (!document.getElementById('modal-task').classList.contains('is-open')) return;
             const dateStr = state.targetDropDate;
             const isEditing = state.editingTaskId !== null;
             if (!state.schedule[dateStr]) state.schedule[dateStr] = [];
@@ -1423,8 +1734,10 @@
                     newTask.reason = reason;
                 }
                 state.schedule[dateStr].push(newTask);
+                animCtx.popTaskId = newTask.id;
             }
 
+            if (isEditing) animCtx.popTaskId = state.editingTaskId;
             saveData(); updateWeekView(); closeTaskModal();
         }
 
@@ -1435,24 +1748,25 @@
             if (task) { 
                 task.completed = !task.completed; 
                 saveData(); 
+                if (task.completed) animCtx.completedTaskId = task.id;
                 updateWeekView(); 
 
-                if (task.completed) {
-                    confetti({
-                        particleCount: 150, 
-                        spread: 80,         
-                        origin: { y: 0.6 }, 
-                        colors: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6']
-                    });
-                }
+                if (task.completed) celebrate(task.id);
             }
         }
 
         function deleteTask(dateStr, taskId) {
             if (isDayLocked(dateStr)) return;
             showConfirmModal('Xóa Môn Học', 'Bạn có chắc chắn muốn xóa môn học này khỏi lịch không?', () => {
-                state.schedule[dateStr] = state.schedule[dateStr].filter(t => t.id !== taskId);
-                saveData(); updateWeekView();
+                const commit = () => {
+                    state.schedule[dateStr] = state.schedule[dateStr].filter(t => t.id !== taskId);
+                    saveData(); updateWeekView();
+                };
+                const el = document.querySelector(`[data-task-id="${taskId}"]`);
+                if (el && !reducedMotion()) {
+                    el.classList.add('task-leaving');
+                    setTimeout(commit, 220);
+                } else commit();
             });
         }
 
@@ -1488,17 +1802,11 @@
                 targetDiv.appendChild(wrapper);
             }
 
-            modal.classList.remove('hidden'); modal.classList.add('flex');
-            requestAnimationFrame(() => {
-                document.getElementById('modal-copy-content').classList.remove('scale-95', 'opacity-0');
-                document.getElementById('modal-copy-content').classList.add('scale-100', 'opacity-100');
-            });
+            openModal('modal-copy');
         }
 
         function closeCopyModal() {
-            document.getElementById('modal-copy-content').classList.remove('scale-100', 'opacity-100');
-            document.getElementById('modal-copy-content').classList.add('scale-95', 'opacity-0');
-            setTimeout(() => { document.getElementById('modal-copy').classList.add('hidden'); document.getElementById('modal-copy').classList.remove('flex'); }, 150);
+            closeModal('modal-copy');
         }
 
         function copyFromLastWeek() {
@@ -1513,7 +1821,7 @@
                     copiedCount++;
                 }
             }
-            if (copiedCount > 0) { saveData(); updateWeekView(); showAlertModal('Thành Công', `Đã sao chép lịch cho ${copiedCount} ngày.`); } 
+            if (copiedCount > 0) { saveData(); updateWeekView({ enter: 'fade' }); showAlertModal('Thành Công', `Đã sao chép lịch cho ${copiedCount} ngày.`); } 
             else showAlertModal('Thông Báo', 'Không tìm thấy dữ liệu tuần trước.');
             closeCopyModal();
         }
@@ -1531,25 +1839,18 @@
                 }
             });
 
-            if (copiedCount > 0) { saveData(); updateWeekView(); showAlertModal('Thành Công', `Đã nhân bản sang ${copiedCount} ngày.`); }
+            if (copiedCount > 0) { saveData(); updateWeekView({ enter: 'fade' }); showAlertModal('Thành Công', `Đã nhân bản sang ${copiedCount} ngày.`); }
             closeCopyModal();
         }
 
         function showAlertModal(title, message) {
             document.getElementById('custom-alert-title').innerText = title;
             document.getElementById('custom-alert-message').innerText = message;
-            const modal = document.getElementById('modal-custom-alert');
-            modal.classList.remove('hidden'); modal.classList.add('flex');
-            requestAnimationFrame(() => {
-                document.getElementById('modal-custom-alert-content').classList.remove('scale-95', 'opacity-0');
-                document.getElementById('modal-custom-alert-content').classList.add('scale-100', 'opacity-100');
-            });
+            openModal('modal-custom-alert');
         }
 
         function closeAlertModal() {
-            document.getElementById('modal-custom-alert-content').classList.remove('scale-100', 'opacity-100');
-            document.getElementById('modal-custom-alert-content').classList.add('scale-95', 'opacity-0');
-            setTimeout(() => { document.getElementById('modal-custom-alert').classList.add('hidden'); document.getElementById('modal-custom-alert').classList.remove('flex'); }, 150);
+            closeModal('modal-custom-alert');
         }
 
         let onConfirmCallback = null;
@@ -1557,20 +1858,13 @@
             document.getElementById('custom-confirm-title').innerText = title;
             document.getElementById('custom-confirm-message').innerText = message;
             onConfirmCallback = callback;
-            const modal = document.getElementById('modal-custom-confirm');
-            modal.classList.remove('hidden'); modal.classList.add('flex');
-            requestAnimationFrame(() => {
-                document.getElementById('modal-custom-confirm-content').classList.remove('scale-95', 'opacity-0');
-                document.getElementById('modal-custom-confirm-content').classList.add('scale-100', 'opacity-100');
-            });
+            openModal('modal-custom-confirm');
         }
 
         function handleConfirmYes() { if (typeof onConfirmCallback === 'function') onConfirmCallback(); closeConfirmModal(); }
         function closeConfirmModal() {
             onConfirmCallback = null;
-            document.getElementById('modal-custom-confirm-content').classList.remove('scale-100', 'opacity-100');
-            document.getElementById('modal-custom-confirm-content').classList.add('scale-95', 'opacity-0');
-            setTimeout(() => { document.getElementById('modal-custom-confirm').classList.add('hidden'); document.getElementById('modal-custom-confirm').classList.remove('flex'); }, 150);
+            closeModal('modal-custom-confirm');
         }
 
         // --- CÁC HÀM XỬ LÝ DAILY NOTES ---
@@ -1592,20 +1886,17 @@
                 items.forEach(item => addDailyNoteItemHTML(item.time, item.content));
             }
 
-            const modal = document.getElementById('modal-notes');
-            const content = document.getElementById('modal-notes-content');
-            modal.classList.remove('hidden'); 
-            modal.classList.add('flex');
-            requestAnimationFrame(() => {
-                content.classList.remove('scale-95', 'opacity-0'); 
-                content.classList.add('scale-100', 'opacity-100');
-            });
+            openModal('modal-notes');
         }
 
         function addDailyNoteItem() {
             const msg = document.getElementById('empty-notes-msg');
             if (msg) msg.remove();
-            addDailyNoteItemHTML(currentDefaultNoteTime, '');
+            const newEl = addDailyNoteItemHTML(currentDefaultNoteTime, '');
+            newEl.classList.add('note-enter');
+            newEl.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+            const editor = newEl.querySelector('.note-content-input');
+            if (editor) editor.focus();
         }
 
         function addDailyNoteItemHTML(time, content) {
@@ -1613,7 +1904,7 @@
             const el = document.createElement('div');
             el.className = 'note-item flex gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm relative group mb-3 transition';
             el.innerHTML = `
-                <button type="button" onclick="this.parentElement.remove(); checkEmptyNotes();" class="absolute -right-2 -top-2 w-6 h-6 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-sm hover:bg-rose-500 hover:text-white z-10 border border-rose-100">
+                <button type="button" onclick="removeNoteItem(this.parentElement)" class="absolute -right-2 -top-2 w-6 h-6 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-sm hover:bg-rose-500 hover:text-white z-10 border border-rose-100">
                     <i class="fa-solid fa-xmark text-[10px]"></i>
                 </button>
                 <div class="shrink-0 mt-0.5">
@@ -1624,6 +1915,7 @@
                 </div>
             `;
             container.appendChild(el);
+            return el;
         }
 
         function checkEmptyNotes() {
@@ -1653,20 +1945,14 @@
             state.dailyNotes[currentNotesDateStr] = { items };
             saveData();
 
-            const modal = document.getElementById('modal-notes');
-            const contentEl = document.getElementById('modal-notes-content');
-            contentEl.classList.remove('scale-100', 'opacity-100');
-            contentEl.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                currentNotesDateStr = null;
-            }, 150);
+            closeModal('modal-notes', () => { currentNotesDateStr = null; });
         }
 
         // --- CẤU HÌNH BIỂU ĐỒ ---
         Chart.defaults.color = '#64748b';
         Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+        if (reducedMotion()) { Chart.defaults.animation = false; }
+        else { Chart.defaults.animation.duration = 800; Chart.defaults.animation.easing = 'easeOutQuart'; }
 
         function getWeekData(weekStartDayjs) {
             let totalMins = 0, compMins = 0;
@@ -1770,8 +2056,8 @@
             const currentData = getWeekData(state.currentWeekStart);
             const prevData = getWeekData(state.currentWeekStart.subtract(1, 'week'));
 
-            document.getElementById('stat-total-planned').innerText = (currentData.totalMins / 60).toFixed(1) + 'h';
-            document.getElementById('stat-total-completed').innerText = (currentData.compMins / 60).toFixed(1) + 'h';
+            animateNumber('stat-total-planned', currentData.totalMins / 60, 1, 'h');
+            animateNumber('stat-total-completed', currentData.compMins / 60, 1, 'h');
             
             const currentRate = currentData.totalMins ? (currentData.compMins / currentData.totalMins) * 100 : 0;
             const diff = currentRate - (prevData.totalMins ? (prevData.compMins / prevData.totalMins) * 100 : 0);
@@ -1786,7 +2072,7 @@
             } else {
                 wowEl.innerHTML = `0%`; wowEl.className = 'text-3xl font-extrabold text-slate-800 mt-2';
             }
-            document.getElementById('donut-center-text').innerText = Math.round(currentRate) + '%';
+            animateNumber('donut-center-text', Math.round(currentRate), 0, '%');
 
             ['chartSubjectBar', 'chartDonut', 'chartDaily'].forEach(key => { if (state.charts[key]) state.charts[key].destroy(); });
 
