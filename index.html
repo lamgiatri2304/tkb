@@ -385,10 +385,10 @@
             </div>
 
             <!-- Workspace Layout -->
-            <div class="flex flex-col lg:flex-row gap-8 items-start">
+            <div class="flex flex-col lg:flex-row gap-4 lg:gap-8 items-start">
                 
                 <!-- Subject Palette -->
-                <div id="subject-palette-card" class="w-full lg:w-72 luxury-card p-6 shrink-0 lg:sticky lg:top-28 transition-all duration-300 ease-in-out">
+                <div id="subject-palette-card" class="w-full lg:w-20 luxury-card p-2.5 lg:p-4 shrink-0 sticky top-[88px] lg:top-28 z-30 transition-all duration-300 ease-in-out">
                     <div id="palette-header" class="flex items-center justify-between mb-4 transition-all">
                         <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
                             <i id="palette-icon" class="fa-solid fa-layer-group text-slate-400 text-sm"></i> 
@@ -396,7 +396,7 @@
                         </h3>
                         <div class="flex items-center gap-2">
                             <span id="drag-drop-badge" class="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full transition-opacity">Kéo thả</span>
-                            <button onclick="toggleSubjectPalette()" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-600 transition bg-slate-100 border border-slate-200/80 shadow-sm" title="Thu gọn/Mở rộng Panel">
+                            <button id="palette-toggle-btn" onclick="toggleSubjectPalette()" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-600 transition bg-slate-100 border border-slate-200/80 shadow-sm" title="Thu gọn/Mở rộng Panel">
                                 <i class="fa-solid fa-bars text-sm"></i>
                             </button>
                         </div>
@@ -1060,8 +1060,8 @@
             initSpotlight();
             initUX();
             
-            isPaletteCollapsed = false;
-            toggleSubjectPalette(false);
+            isPaletteCollapsed = true;
+            applyPaletteLayout(false);
 
             updateWeekView({ enter: 'fade' });
             if (state.currentWeekStart.isSame(dayjs().startOf('isoWeek'), 'day')) scrollToNow(false);
@@ -1083,9 +1083,17 @@
             });
         }
 
+        // Màn hình nhỏ (< lg = 1024px): palette luôn thu gọn và xếp ngang 2 hàng phía trên thời khóa biểu
+        const paletteNarrowMQ = window.matchMedia('(max-width: 1023.98px)');
+        const isPaletteNarrow = () => paletteNarrowMQ.matches;
+        const isPaletteCompact = () => isPaletteCollapsed || isPaletteNarrow();
+
         function toggleSubjectPalette(animate = true) {
             isPaletteCollapsed = !isPaletteCollapsed;
-            
+            applyPaletteLayout(animate);
+        }
+
+        function applyPaletteLayout(animate = false) {
             const card = document.getElementById('subject-palette-card');
             const header = document.getElementById('palette-header');
             const titleText = document.getElementById('subject-title-text');
@@ -1093,42 +1101,42 @@
             const badge = document.getElementById('drag-drop-badge');
             const container = document.getElementById('subject-container');
             const headerIcon = document.getElementById('palette-icon');
-            
-            if (isPaletteCollapsed) {
-                card.classList.remove('lg:w-72', 'w-full', 'p-6');
-                card.classList.add('w-20', 'p-4', 'mx-auto', 'lg:mx-0'); 
-                
-                header.classList.remove('justify-between');
-                header.classList.add('justify-center');
-                
-                titleText.classList.add('hidden');
+            const toggleBtn = document.getElementById('palette-toggle-btn');
+
+            const narrow = isPaletteNarrow();
+            const compact = isPaletteCompact();
+
+            if (narrow) {
+                // Thanh ngang, dính dưới header, 2 hàng chấm màu, cuộn ngang nếu thiếu chỗ
+                card.className = 'w-full luxury-card p-2.5 shrink-0 sticky top-[88px] z-30 transition-all duration-300 ease-in-out';
+                header.classList.add('hidden');
                 desc.classList.add('hidden');
-                badge.classList.add('hidden');
-                headerIcon.classList.add('hidden');
-                
-                container.classList.remove('grid-cols-2', 'lg:grid-cols-1');
-                container.classList.add('grid-cols-1');
+                container.className = 'grid grid-rows-2 grid-flow-col auto-cols-max gap-2 w-max max-w-full mx-auto overflow-x-auto transition-all';
+            } else if (compact) {
+                card.className = 'w-20 p-4 mx-0 luxury-card shrink-0 sticky top-28 transition-all duration-300 ease-in-out';
+                header.classList.remove('hidden', 'justify-between');
+                header.classList.add('justify-center');
+                desc.classList.add('hidden');
+                container.className = 'grid grid-cols-1 gap-2.5 transition-all';
             } else {
-                card.classList.remove('w-20', 'p-4', 'mx-auto', 'lg:mx-0');
-                card.classList.add('lg:w-72', 'w-full', 'p-6');
-                
-                header.classList.remove('justify-center');
+                card.className = 'w-72 p-6 luxury-card shrink-0 sticky top-28 transition-all duration-300 ease-in-out';
+                header.classList.remove('hidden', 'justify-center');
                 header.classList.add('justify-between');
-                
-                titleText.classList.remove('hidden');
                 desc.classList.remove('hidden');
-                badge.classList.remove('hidden');
-                headerIcon.classList.remove('hidden');
-                
-                container.classList.remove('grid-cols-1');
-                container.classList.add('grid-cols-2', 'lg:grid-cols-1');
+                container.className = 'grid grid-cols-1 gap-2.5 transition-all';
             }
-            
+
+            // Màn hình nhỏ: không cho bung rộng nên ẩn nút toggle
+            if (toggleBtn) toggleBtn.classList.toggle('hidden', narrow);
+            [titleText, badge, headerIcon].forEach(el => el.classList.toggle('hidden', compact));
+
             renderSubjects(animate);
-            if (animate && !isPaletteCollapsed) {
+            if (animate && !compact) {
                 [titleText, desc, badge, headerIcon].forEach(el => playAnim(el, 'anim-fade-delayed'));
             }
         }
+
+        paletteNarrowMQ.addEventListener('change', () => applyPaletteLayout(false));
 
         function initSpotlight() {
             const spotlight = document.getElementById('cursor-spotlight');
@@ -1235,8 +1243,8 @@
             Object.values(SUBJECTS).forEach((sub, idx) => {
                 const el = document.createElement('div');
                 
-                if (isPaletteCollapsed) {
-                    el.className = `luxury-pill ${sub.bg} border ${sub.border} p-3 rounded-xl flex items-center justify-center select-none`;
+                if (isPaletteCompact()) {
+                    el.className = `luxury-pill ${sub.bg} border ${sub.border} ${isPaletteNarrow() ? 'p-2.5' : 'p-3'} rounded-xl flex items-center justify-center select-none cursor-grab`;
                     el.title = sub.name;
                     el.innerHTML = `
                         <span class="w-3.5 h-3.5 rounded-full ${sub.badgeBg} shadow-sm"></span>
