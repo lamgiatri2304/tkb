@@ -304,6 +304,110 @@
         }
         @keyframes live-ping { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(3); opacity: 0; } }
 
+        /* =====================================================================
+           NHẤN GIỮ ĐỂ DI CHUYỂN THẺ (kiểu iOS: giữ -> nhấc lên + lắc -> kéo -> thả)
+           ===================================================================== */
+        .task-item {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        /* 1) Đang giữ: thẻ co nhẹ lại như icon iOS bị nhấn */
+        .task-item.task-pressing,
+        .task-item.task-pressing:hover {
+            transform: scale(0.95);
+            box-shadow: 0 1px 4px -1px rgba(0, 0, 0, 0.12);
+            transition: transform 0.42s cubic-bezier(0.3, 0, 0.2, 1), box-shadow 0.42s ease;
+        }
+        /* 2) Vị trí gốc khi thẻ đã được nhấc lên */
+        .task-item.task-origin,
+        .task-item.task-origin:hover {
+            opacity: 0.35;
+            transform: none;
+            box-shadow: none;
+            filter: grayscale(40%);
+            outline: 2px dashed rgba(15, 23, 42, 0.35);
+            outline-offset: -2px;
+            transition: opacity 0.2s ease, filter 0.2s ease;
+        }
+        /* 3) Thẻ "bóng" đi theo con trỏ: phóng to, đổ bóng, lắc lắc */
+        .task-item.task-ghost {
+            z-index: 9999;
+            pointer-events: none;
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 24px 44px -12px rgba(0, 0, 0, 0.38), 0 10px 18px -8px rgba(0, 0, 0, 0.22);
+            animation: lift-pop 0.34s var(--ease-spring) both;
+        }
+        .task-item.task-ghost.settling {
+            animation: none;
+            transform: none;
+            box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.2);
+            transition: left 0.2s var(--ease-out), top 0.2s var(--ease-out),
+                        width 0.2s var(--ease-out), height 0.2s var(--ease-out),
+                        box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+        .task-item.task-ghost.flying-back {
+            animation: none;
+            transform: none;
+            transition: left 0.28s var(--ease-out), top 0.28s var(--ease-out),
+                        width 0.28s var(--ease-out), height 0.28s var(--ease-out),
+                        box-shadow 0.28s ease, opacity 0.28s ease;
+        }
+        @keyframes lift-pop {
+            0%   { transform: scale(0.95); }
+            55%  { transform: scale(1.11); }
+            100% { transform: scale(1.06); }
+        }
+        @keyframes ios-wiggle {
+            from { transform: scale(1.06) rotate(-1.5deg); }
+            to   { transform: scale(1.06) rotate(1.5deg); }
+        }
+        /* Vạch/khung xem trước vị trí sẽ thả */
+        .move-preview {
+            position: absolute; left: 3px; right: 3px; z-index: 34; pointer-events: none;
+            border-radius: 10px;
+            border: 2px dashed rgba(15, 23, 42, 0.55);
+            background: rgba(15, 23, 42, 0.07);
+            transition: top 0.12s var(--ease-out), background-color 0.15s ease, border-color 0.15s ease;
+            animation: fade-in 0.15s ease backwards;
+        }
+        .move-preview span {
+            position: absolute; left: 50%; top: 4px; transform: translateX(-50%);
+            font: 700 10px/1 'Plus Jakarta Sans', sans-serif; white-space: nowrap;
+            background: #0f172a; color: #fff; padding: 3px 7px; border-radius: 9999px;
+        }
+        .move-preview.invalid { border-color: rgba(225, 29, 72, 0.85); background: rgba(244, 63, 94, 0.12); }
+        .move-preview.invalid span { background: #e11d48; }
+        .day-col.move-target { background-color: rgba(226, 232, 240, 0.55); }
+        .is-moving-task, .is-moving-task * {
+            cursor: grabbing !important;
+            -webkit-user-select: none !important;
+            user-select: none !important;
+        }
+        /* Hiệu ứng sau khi thả / bị từ chối */
+        .task-item.task-landed { animation: task-landed 0.45s var(--ease-spring); }
+        @keyframes task-landed {
+            0%   { transform: scale(1.06); box-shadow: 0 16px 30px -10px rgba(0, 0, 0, 0.3); }
+            100% { transform: none; }
+        }
+        .task-item.task-reject { animation: task-reject 0.4s ease; }
+        @keyframes task-reject {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px); }
+            40% { transform: translateX(5px); }
+            60% { transform: translateX(-3px); }
+            80% { transform: translateX(2px); }
+        }
+        .move-toast {
+            position: fixed; left: 50%; bottom: 28px; z-index: 10000; max-width: calc(100vw - 32px);
+            transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
+            background: #0f172a; color: #fff; font: 600 13px/1.4 'Plus Jakarta Sans', sans-serif;
+            padding: 10px 16px; border-radius: 12px; box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.4);
+            transition: opacity 0.25s ease, transform 0.3s var(--ease-out);
+        }
+        .move-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
         /* ---------- Tôn trọng prefers-reduced-motion ---------- */
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
@@ -920,6 +1024,297 @@
             setTimeout(done, 260);
         }
 
+        // =====================================================================
+        // NHẤN GIỮ ĐỂ DI CHUYỂN NODE (giống nhấn giữ app trên màn hình chính iPhone)
+        // Giữ ~0.4s -> thẻ nhấc lên + lắc -> kéo sang giờ/ngày khác -> thả.
+        // Tính năng sửa (nút "Sửa") và nhập giờ trong modal giữ nguyên.
+        // Dùng Pointer Events nên chạy được cả chuột lẫn màn hình cảm ứng.
+        // =====================================================================
+        function initTaskLongPressMove() {
+            const HOLD_MS = 420;       // thời gian giữ để nhấc thẻ
+            const MOVE_TOLERANCE = 8;  // nhúc nhích quá ngưỡng này khi đang giữ => huỷ (để còn cuộn trang)
+            const SNAP = 15;           // làm tròn 15 phút (giống thả từ bảng môn học)
+            const EDGE = 70;           // vùng mép để tự cuộn
+            const scroller = document.getElementById('timetable-scroll-container');
+            const grid = document.getElementById('timetable-grid');
+            if (!scroller || !grid || grid.dataset.moveReady) return;
+            grid.dataset.moveReady = '1';
+
+            let press = null;          // giai đoạn đang giữ
+            let drag = null;           // giai đoạn đang kéo
+            let suppressClickUntil = 0;
+            let toastEl = null, toastTimer = null;
+
+            const fmtEnd = (m) => m >= 24 * 60 ? '24:00' : minsToTime(m);
+
+            function toast(msg) {
+                if (!toastEl) {
+                    toastEl = document.createElement('div');
+                    toastEl.className = 'move-toast';
+                    toastEl.setAttribute('role', 'status');
+                    document.body.appendChild(toastEl);
+                }
+                toastEl.textContent = msg;
+                void toastEl.offsetWidth;
+                toastEl.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+            }
+
+            // ---------------- 1) Bắt đầu giữ ----------------
+            grid.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                if (press || drag) return;
+                const el = e.target.closest('.task-item');
+                if (!el || el.classList.contains('task-leaving')) return;
+                if (e.target.closest('button, input, a, select, textarea, label')) return; // giữ nguyên các nút Sửa/Xóa/checkbox
+                const col = el.closest('.day-col');
+                if (!col || col.classList.contains('locked')) return;                       // ngày đã khóa thì không di chuyển
+                const dateStr = col.dataset.date;
+                const task = (state.schedule[dateStr] || []).find(t => String(t.id) === el.dataset.taskId);
+                if (!task) return;
+
+                press = { el, dateStr, task, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, timer: null };
+                el.classList.add('task-pressing');
+                press.timer = setTimeout(activate, reducedMotion() ? 250 : HOLD_MS);
+            });
+
+            function cancelPress() {
+                if (!press) return;
+                clearTimeout(press.timer);
+                press.el.classList.remove('task-pressing');
+                press = null;
+            }
+
+            // ---------------- 2) Nhấc thẻ lên ----------------
+            function activate() {
+                if (!press) return;
+                const p = press;
+                press = null;
+                const el = p.el;
+                if (!el.isConnected) return;
+
+                const rect = el.getBoundingClientRect();
+                const ghost = el.cloneNode(true);
+                ghost.removeAttribute('data-task-id');
+                ghost.className = el.className
+                    .replace(/\b(task-appear|task-pop|task-just-completed|task-pressing|task-landed|task-reject)\b/g, '')
+                    .trim() + ' task-ghost';
+                ghost.style.cssText = `position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;right:auto;margin:0;`;
+
+                // Nền của thẻ gốc là màu trong suốt -> trộn với nền trắng để thẻ nổi không bị xuyên thấu
+                const m = (getComputedStyle(el).backgroundColor || '').match(/[\d.]+/g);
+                if (m && m.length >= 3) {
+                    const a = m.length >= 4 ? parseFloat(m[3]) : 1;
+                    const mix = (c) => Math.round(parseFloat(c) * a + 255 * (1 - a));
+                    ghost.style.backgroundColor = `rgb(${mix(m[0])}, ${mix(m[1])}, ${mix(m[2])})`;
+                }
+                document.body.appendChild(ghost);
+
+                el.classList.remove('task-pressing');
+                el.classList.add('task-origin');
+                document.body.classList.add('is-moving-task');
+
+                const preview = document.createElement('div');
+                preview.className = 'move-preview';
+                preview.innerHTML = '<span></span>';
+
+                drag = {
+                    el, ghost, preview, task: p.task, dateStr: p.dateStr, pointerId: p.pointerId,
+                    duration: parseInt(p.task.duration) || 60,
+                    x: p.startX, y: p.startY,
+                    offX: p.startX - rect.left, offY: p.startY - rect.top,
+                    target: null, raf: 0, targetCol: null
+                };
+                try { el.setPointerCapture(p.pointerId); } catch (_) {}
+                try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {}   // rung nhẹ trên điện thoại
+
+                updateDrag();
+                drag.raf = requestAnimationFrame(autoScrollTick);
+            }
+
+            // ---------------- 3) Đang kéo ----------------
+            function computeTarget() {
+                const g = drag;
+                const sr = scroller.getBoundingClientRect();
+                if (g.x < sr.left || g.x > sr.right || g.y < sr.top - 30 || g.y > sr.bottom + 30) return null;
+
+                let best = null, bestDist = Infinity;
+                grid.querySelectorAll('.day-col').forEach(c => {
+                    const r = c.getBoundingClientRect();
+                    const d = g.x < r.left ? r.left - g.x : (g.x > r.right ? g.x - r.right : 0);
+                    if (d < bestDist) { best = c; bestDist = d; }
+                });
+                if (!best) return null;
+
+                const rc = best.getBoundingClientRect();
+                const topPx = (g.y - g.offY) - rc.top;                  // mép trên của thẻ so với đầu lưới giờ
+                let mins = Math.round(gridPxToMinutes(topPx) / SNAP) * SNAP;
+                const minStart = START_HOUR * 60;
+                const maxStart = Math.max(minStart, END_HOUR * 60 - g.duration);
+                mins = Math.min(maxStart, Math.max(minStart, mins));
+
+                const dateStr = best.dataset.date;
+                const locked = best.classList.contains('locked');
+                const overlap = locked ? null : checkTaskOverlap(dateStr, mins, g.duration, g.task.id);
+                return {
+                    col: best, dateStr, mins, locked,
+                    overlap: overlap && overlap.hasOverlap ? overlap : null,
+                    unchanged: dateStr === g.dateStr && mins === timeToMins(g.task.startTime || '07:30'),
+                    valid: !locked && !(overlap && overlap.hasOverlap)
+                };
+            }
+
+            function updateDrag() {
+                const g = drag;
+                if (!g) return;
+                g.ghost.style.left = `${g.x - g.offX}px`;
+                g.ghost.style.top = `${g.y - g.offY}px`;
+
+                const t = computeTarget();
+                g.target = t;
+
+                if (g.targetCol && (!t || g.targetCol !== t.col)) g.targetCol.classList.remove('move-target');
+                g.targetCol = t ? t.col : null;
+
+                if (!t) { g.preview.remove(); return; }
+                t.col.classList.add('move-target');
+                if (g.preview.parentElement !== t.col) t.col.appendChild(g.preview);
+                g.preview.style.top = `${minutesToGridPx(t.mins)}px`;
+                g.preview.style.height = `${Math.max(28, (g.duration / 60) * HOUR_HEIGHT)}px`;
+                g.preview.classList.toggle('invalid', !t.valid);
+                g.preview.firstChild.textContent = t.locked ? 'Ngày đã khóa'
+                    : (t.overlap ? 'Trùng giờ' : `${minsToTime(t.mins)} – ${fmtEnd(t.mins + g.duration)}`);
+            }
+
+            // Tự cuộn khi kéo sát mép khung thời khóa biểu
+            function autoScrollTick() {
+                const g = drag;
+                if (!g) return;
+                const sr = scroller.getBoundingClientRect();
+                const k = (d) => Math.min(1, Math.max(0, d / EDGE));
+                const dy = k(EDGE - (g.y - sr.top)) * -1 + k(EDGE - (sr.bottom - g.y));
+                const dx = k(EDGE - (g.x - sr.left)) * -1 + k(EDGE - (sr.right - g.x));
+                if (dy || dx) {
+                    const bt = scroller.scrollTop, bl = scroller.scrollLeft;
+                    scroller.scrollTop += dy * 16;
+                    scroller.scrollLeft += dx * 16;
+                    if (scroller.scrollTop !== bt || scroller.scrollLeft !== bl) updateDrag();
+                }
+                g.raf = requestAnimationFrame(autoScrollTick);
+            }
+
+            // ---------------- 4) Thả / huỷ ----------------
+            function cleanupDragUI(g) {
+                cancelAnimationFrame(g.raf);
+                document.body.classList.remove('is-moving-task');
+                if (g.targetCol) g.targetCol.classList.remove('move-target');
+                g.preview.remove();
+                suppressClickUntil = performance.now() + 350;
+            }
+
+            function flyBack(g, shake) {
+                const done = () => {
+                    g.ghost.remove();
+                    g.el.classList.remove('task-origin');
+                    if (shake && g.el.isConnected) {
+                        g.el.classList.add('task-reject');
+                        setTimeout(() => g.el.classList.remove('task-reject'), 420);
+                    }
+                };
+                if (reducedMotion() || !g.el.isConnected) return done();
+                const r = g.el.getBoundingClientRect();
+                g.ghost.classList.add('flying-back');
+                g.ghost.style.left = `${r.left}px`;
+                g.ghost.style.top = `${r.top}px`;
+                g.ghost.style.width = `${r.width}px`;
+                g.ghost.style.height = `${r.height}px`;
+                setTimeout(done, 290);
+            }
+
+            function commitMove(g, t) {
+                const src = state.schedule[g.dateStr] || [];
+                const idx = src.findIndex(x => x.id === g.task.id);
+                if (idx < 0) { g.ghost.remove(); g.el.classList.remove('task-origin'); return; }
+                const [task] = src.splice(idx, 1);
+                task.startTime = minsToTime(t.mins);
+                if (!state.schedule[t.dateStr]) state.schedule[t.dateStr] = [];
+                state.schedule[t.dateStr].push(task);
+                saveData();
+                updateWeekView();
+                g.ghost.remove();
+                const landed = grid.querySelector(`[data-task-id="${CSS.escape(String(task.id))}"]`);
+                if (landed) playAnim(landed, 'task-landed');
+            }
+
+            function endDrag(commit) {
+                const g = drag;
+                if (!g) return;
+                drag = null;
+                const t = commit ? g.target : null;
+                cleanupDragUI(g);
+
+                if (t && t.valid && !t.unchanged) {
+                    // Thả hợp lệ: thẻ "đáp" vào đúng vị trí rồi mới ghi dữ liệu
+                    if (reducedMotion()) return commitMove(g, t);
+                    const rc = t.col.getBoundingClientRect();
+                    g.ghost.classList.add('settling');
+                    g.ghost.style.left = `${rc.left + 3}px`;
+                    g.ghost.style.top = `${rc.top + minutesToGridPx(t.mins)}px`;
+                    g.ghost.style.width = `${rc.width - 6}px`;
+                    g.ghost.style.height = `${Math.max(28, (g.duration / 60) * HOUR_HEIGHT)}px`;
+                    setTimeout(() => commitMove(g, t), 190);
+                    return;
+                }
+
+                if (t && !t.valid) {
+                    if (t.locked) toast('Ngày này đã khóa, không thể chuyển node vào.');
+                    else if (t.overlap) {
+                        const c = t.overlap.conflictingTask;
+                        toast(`Bị trùng ${t.overlap.overlapMins} phút với "${t.overlap.subjectName}" (${c.effectiveStartTime} - ${c.effectiveEndTime}).`);
+                    }
+                    return flyBack(g, true);
+                }
+                flyBack(g, false);   // thả lại chỗ cũ / thả ra ngoài / bấm Esc
+            }
+
+            // ---------------- Sự kiện toàn cục ----------------
+            window.addEventListener('pointermove', (e) => {
+                if (press && e.pointerId === press.pointerId) {
+                    if (Math.hypot(e.clientX - press.startX, e.clientY - press.startY) > MOVE_TOLERANCE) cancelPress();
+                    return;
+                }
+                if (drag && e.pointerId === drag.pointerId) {
+                    drag.x = e.clientX; drag.y = e.clientY;
+                    updateDrag();
+                }
+            });
+            window.addEventListener('pointerup', (e) => {
+                if (press && e.pointerId === press.pointerId) return cancelPress();
+                if (drag && e.pointerId === drag.pointerId) endDrag(true);
+            });
+            window.addEventListener('pointercancel', (e) => {
+                if (press && e.pointerId === press.pointerId) return cancelPress();
+                if (drag && e.pointerId === drag.pointerId) endDrag(false);
+            });
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && drag) { e.preventDefault(); endDrag(false); }
+            });
+            window.addEventListener('blur', () => { cancelPress(); endDrag(false); });
+
+            // Màn hình cảm ứng: khi đang kéo thì chặn cuộn trang; menu "giữ lâu" của trình duyệt cũng bị chặn
+            document.addEventListener('touchmove', (e) => {
+                if (drag && e.cancelable) e.preventDefault();
+            }, { passive: false });
+            window.addEventListener('contextmenu', (e) => {
+                if (press || drag) e.preventDefault();
+            });
+            // Nuốt cú click sinh ra ngay sau khi thả để không kích hoạt nhầm nút bên dưới
+            window.addEventListener('click', (e) => {
+                if (performance.now() < suppressClickUntil) { e.stopPropagation(); e.preventDefault(); }
+            }, true);
+        }
+
         function initUX() {
             // Click nền để đóng modal (mousedown để không đóng nhầm khi bôi đen text kéo ra ngoài)
             const closers = {
@@ -1059,6 +1454,7 @@
 
             initSpotlight();
             initUX();
+            initTaskLongPressMove();
             
             isPaletteCollapsed = true;
             applyPaletteLayout(false);
