@@ -418,6 +418,187 @@
                 scroll-behavior: auto !important;
             }
         }
+
+        /* =====================================================================
+           DAILY NOTES 2.0 – Indicator · Drawer · Card · Toast
+           ===================================================================== */
+        /* ---------- Day Note Indicator (header từng ngày) ---------- */
+        .day-note-btn {
+            position: relative; display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+            padding: 1px 7px; border-radius: 9999px; border: 1px solid transparent;
+            font: 700 10px/16px 'Plus Jakarta Sans', sans-serif; white-space: nowrap; cursor: pointer;
+            transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s var(--ease-out);
+        }
+        .day-note-btn::after { content: ''; position: absolute; inset: -6px -4px; } /* vùng chạm lớn hơn cho cảm ứng */
+        .day-note-btn:hover { transform: translateY(-1px); }
+        .day-note-btn:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+        .day-note-btn .lbl { overflow: hidden; text-overflow: ellipsis; }
+        .day-note-btn--empty { color: #94a3b8; border: 1px dashed #cbd5e1; background: transparent; }
+        .day-note-btn--empty:hover { color: #4f46e5; background: #fff; border-color: #c7d2fe; border-style: solid; }
+        .day-note-btn--has { color: #4338ca; background: #eef2ff; border-color: #c7d2fe; }
+        .day-note-btn--alert { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+        .day-note-btn--done { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+        .day-header-today .day-note-btn--empty { color: #94a3b8; border-color: #475569; }
+        .day-header-today .day-note-btn--empty:hover { color: #fff; background: rgba(255,255,255,.12); border-color: #94a3b8; }
+        .day-header-today .day-note-btn--has { color: #c7d2fe; background: rgba(129,140,248,.22); border-color: rgba(165,180,252,.35); }
+        .day-header-today .day-note-btn--alert { color: #fcd34d; background: rgba(245,158,11,.2); border-color: rgba(252,211,77,.35); }
+        .day-header-today .day-note-btn--done { color: #6ee7b7; background: rgba(16,185,129,.2); border-color: rgba(110,231,183,.35); }
+        .note-chip-pop { animation: chip-pop .4s var(--ease-spring); }
+        @keyframes chip-pop { 0% { transform: scale(.8); } 60% { transform: scale(1.12); } 100% { transform: none; } }
+        @media (pointer: coarse) { .day-note-btn { padding-top: 3px; padding-bottom: 3px; } }
+
+        /* ---------- Drawer ---------- */
+        .note-drawer { position: fixed; inset: 0; z-index: 45; display: none; }
+        .note-drawer.is-mounted { display: block; }
+        .note-drawer-backdrop {
+            position: absolute; inset: 0; background: rgba(15,23,42,.28); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+            opacity: 0; transition: opacity .28s ease; touch-action: none;
+        }
+        .note-drawer.is-open .note-drawer-backdrop { opacity: 1; }
+        .note-drawer-panel {
+            position: absolute; top: 0; right: 0; bottom: 0; width: min(500px, 100vw); display: flex; flex-direction: column;
+            background: #fff; border-left: 1px solid #e2e8f0; box-shadow: -24px 0 60px -20px rgba(15,23,42,.28);
+            transform: translateX(100%); transition: transform .38s var(--ease-out); outline: none;
+        }
+        .note-drawer.is-open .note-drawer-panel { transform: none; }
+        .note-list { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        .note-grab { display: none; }
+        @media (max-width: 639px) {
+            .note-drawer-panel {
+                top: auto; left: 0; right: 0; bottom: 0; width: auto; min-height: 60vh; max-height: 92vh; max-height: 92dvh;
+                border-left: none; border-top: 1px solid #e2e8f0; border-radius: 22px 22px 0 0;
+                box-shadow: 0 -20px 50px -20px rgba(15,23,42,.3); transform: translateY(100%);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            .note-grab { display: block; width: 38px; height: 4px; border-radius: 9999px; background: #cbd5e1; margin: 8px auto 0; }
+            .note-drawer-panel input, .note-drawer-panel select { font-size: 16px !important; } /* tránh iOS tự zoom */
+            .note-tool { width: 38px !important; height: 38px !important; }
+            .note-icon-btn { width: 40px !important; height: 40px !important; }
+            .note-check-hit { padding: 10px !important; margin: -8px -4px !important; }
+            .note-seg button { min-height: 40px; }
+        }
+
+        /* ---------- Note card ---------- */
+        .note-card {
+            border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; padding: 10px 12px; margin-bottom: 10px;
+            box-shadow: 0 1px 2px rgba(15,23,42,.03);
+            transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+        }
+        .note-card:hover { border-color: #cbd5e1; }
+        .note-card.is-expanded { border-color: #c7d2fe; box-shadow: 0 0 0 3px rgba(99,102,241,.08), 0 10px 26px -14px rgba(79,70,229,.3); }
+        .note-card.is-done { background: #f8fafc; }
+        .note-card.is-done .note-title, .note-card.is-done .note-preview, .note-card.is-done .note-title-input { text-decoration: line-through; color: #94a3b8; }
+        .note-card[data-priority="high"] { border-left: 3px solid #f59e0b; }
+        .note-card[data-priority="medium"] { border-left: 3px solid #a5b4fc; }
+        .note-card-main:focus-visible { outline: 2px solid #6366f1; outline-offset: 3px; border-radius: 8px; }
+        .note-preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+        .note-flash { animation: note-flash .8s ease-out; }
+        @keyframes note-flash { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.5); } 100% { box-shadow: 0 0 0 12px rgba(16,185,129,0); } }
+
+        .note-check-hit { display: inline-flex; padding: 2px; cursor: pointer; flex-shrink: 0; }
+        .note-check {
+            appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border: 2px solid #cbd5e1; border-radius: 7px; background: #fff;
+            display: grid; place-content: center; cursor: pointer; transition: background-color .2s ease, border-color .2s ease;
+        }
+        .note-check::before {
+            content: "\f00c"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 10px; color: #fff;
+            transform: scale(0); transition: transform .25s var(--ease-spring);
+        }
+        .note-check:hover { border-color: #6366f1; }
+        .note-check:checked { background: #10b981; border-color: #10b981; }
+        .note-check:checked::before { transform: scale(1); }
+        .note-check:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+
+        .note-icon-btn {
+            width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+            border-radius: 9px; color: #94a3b8; font-size: 12px; transition: background-color .15s ease, color .15s ease;
+        }
+        .note-icon-btn:hover { background: #f1f5f9; color: #334155; }
+        .note-chip {
+            display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px;
+            font: 700 10px/16px 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; color: #475569; max-width: 100%;
+        }
+        .note-chip.is-indigo { background: #eef2ff; color: #4338ca; }
+        .note-chip.is-amber { background: #fffbeb; color: #b45309; }
+        .note-chip.is-emerald { background: #ecfdf5; color: #047857; }
+
+        .note-title-input {
+            border: none; border-bottom: 1px dashed transparent; background: transparent; font: 700 14px/20px 'Plus Jakarta Sans', sans-serif;
+            color: #0f172a; padding: 6px 4px; outline: none; transition: border-color .15s ease;
+        }
+        .note-title-input:focus { border-bottom-color: #6366f1; }
+        .note-title-input::placeholder { color: #94a3b8; font-weight: 600; }
+        .note-toolbar {
+            display: flex; align-items: center; gap: 4px; padding: 5px; overflow-x: auto; background: #fff;
+            border: 1px solid #e2e8f0; border-bottom: none; border-radius: 10px 10px 0 0;
+        }
+        .note-tool {
+            width: 30px; height: 30px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+            border-radius: 8px; color: #334155; font-size: 12px; font-weight: 700; border: 1px solid transparent; transition: background-color .15s ease;
+        }
+        .note-tool:hover { background: #f1f5f9; border-color: #e2e8f0; }
+        .note-editor {
+            min-height: 84px; max-height: 260px; overflow-y: auto; padding: 10px 12px; font-size: 14px; line-height: 1.6; color: #1e293b;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0 0 10px 10px; outline: none; word-break: break-word;
+            transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+        }
+        .note-editor:focus { background: #fff; border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,.25); }
+        .note-opt-toggle {
+            display: inline-flex; align-items: center; gap: 6px; font: 700 11px/1 'Plus Jakarta Sans', sans-serif; color: #4f46e5;
+            padding: 6px 8px; margin-left: -8px; border-radius: 8px; transition: background-color .15s ease;
+        }
+        .note-opt-toggle:hover { background: #eef2ff; }
+        .note-label { display: block; font: 800 10px/1 'Plus Jakarta Sans', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
+        .note-input {
+            width: 100%; min-height: 36px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 10px;
+            font: 700 12px/18px 'Plus Jakarta Sans', sans-serif; color: #334155; outline: none;
+            transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+        }
+        .note-input:focus { background: #fff; border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,.25); }
+        .note-seg { display: flex; gap: 4px; padding: 3px; background: #f1f5f9; border-radius: 11px; }
+        .note-seg button {
+            flex: 1; padding: 7px 6px; border-radius: 8px; font: 700 11px/14px 'Plus Jakarta Sans', sans-serif; color: #64748b;
+            transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+        }
+        .note-seg button[aria-pressed="true"][data-value="low"] { background: #fff; color: #334155; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+        .note-seg button[aria-pressed="true"][data-value="medium"] { background: #eef2ff; color: #4338ca; box-shadow: 0 1px 3px rgba(79,70,229,.2); }
+        .note-seg button[aria-pressed="true"][data-value="high"] { background: #fffbeb; color: #b45309; box-shadow: 0 1px 3px rgba(245,158,11,.25); }
+        .note-reminder-box { padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fcfcfd; }
+        .note-switch { position: relative; display: inline-block; width: 38px; height: 22px; flex-shrink: 0; cursor: pointer; }
+        .note-switch input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+        .note-switch-track { position: absolute; inset: 0; border-radius: 9999px; background: #cbd5e1; transition: background-color .2s ease; }
+        .note-switch-track::after {
+            content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 9999px; background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s var(--ease-spring);
+        }
+        .note-switch input:checked + .note-switch-track { background: #4f46e5; }
+        .note-switch input:checked + .note-switch-track::after { transform: translateX(16px); }
+        .note-switch input:focus-visible + .note-switch-track { outline: 2px solid #6366f1; outline-offset: 2px; }
+
+        /* ---------- Toast nhắc nhở ---------- */
+        .toast-stack {
+            position: fixed; top: 16px; right: 16px; z-index: 70; display: flex; flex-direction: column; gap: 10px;
+            width: min(380px, calc(100vw - 32px)); pointer-events: none;
+        }
+        .app-toast {
+            pointer-events: auto; display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid #e2e8f0;
+            border-left: 4px solid #6366f1; border-radius: 16px; padding: 12px 14px;
+            box-shadow: 0 18px 44px -14px rgba(15,23,42,.3); animation: toast-in .4s var(--ease-out) backwards;
+        }
+        .app-toast.is-amber { border-left-color: #f59e0b; }
+        .app-toast.is-error { border-left-color: #e11d48; }
+        .app-toast.is-slate { border-left-color: #475569; }
+        .app-toast.is-leaving { animation: toast-out .25s ease forwards; pointer-events: none; }
+        @keyframes toast-in { from { opacity: 0; transform: translateY(-10px) scale(.97); } }
+        @keyframes toast-out { to { opacity: 0; transform: translateX(16px); } }
+        .app-toast .t-ico { width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; background: #eef2ff; color: #4f46e5; }
+        .app-toast.is-amber .t-ico { background: #fffbeb; color: #b45309; }
+        .app-toast.is-error .t-ico { background: #fff1f2; color: #e11d48; }
+        .app-toast.is-slate .t-ico { background: #f1f5f9; color: #475569; }
+        .app-toast .t-btn { padding: 6px 12px; border-radius: 9px; font: 700 11px/14px 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; color: #334155; transition: background-color .15s ease; }
+        .app-toast .t-btn:hover { background: #e2e8f0; }
+        .app-toast .t-btn.is-primary { background: #4f46e5; color: #fff; }
+        .app-toast .t-btn.is-primary:hover { background: #4338ca; }
     </style>
 </head>
 
@@ -479,6 +660,10 @@
                 </div>
                 
                 <div class="flex items-center gap-3">
+                    <button onclick="openNotifySettings()" class="relative w-10 h-10 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition flex items-center justify-center border border-slate-200/80" title="Cài đặt thông báo nhắc nhở" aria-label="Cài đặt thông báo nhắc nhở">
+                        <i class="fa-regular fa-bell"></i>
+                        <span id="notify-bell-dot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-slate-100"></span>
+                    </button>
                     <button onclick="openCopyModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-semibold text-xs tracking-wide transition flex items-center gap-2 border border-slate-200/80">
                         <i class="fa-solid fa-copy text-slate-500"></i> Áp Dụng Lịch
                     </button>
@@ -722,54 +907,88 @@
         </div>
     </div>
 
-    <!-- DAILY NOTES MODAL -->
-    <div id="modal-notes" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
-        <div class="absolute inset-0" onclick="closeDailyNotesPanel()"></div>
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-2xl modal-panel flex flex-col max-h-[90vh] relative z-10" id="modal-notes-content">
-            <div class="flex items-center justify-between mb-3 shrink-0">
-                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
-                        <i class="fa-regular fa-clipboard text-lg"></i>
+    <!-- DAILY NOTES DRAWER (thay thế modal cũ) -->
+    <div id="note-drawer" class="note-drawer" aria-hidden="true">
+        <div class="note-drawer-backdrop" id="note-drawer-backdrop"></div>
+        <aside id="note-drawer-panel" class="note-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="note-drawer-title" tabindex="-1">
+            <div class="note-grab" aria-hidden="true"></div>
+            <!-- Header -->
+            <div class="flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-slate-100 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+                        <i class="fa-regular fa-note-sticky text-lg"></i>
                     </div>
-                    <div>
-                        <div class="leading-tight">Ghi Chú Ngày</div>
-                        <div id="modal-notes-subtitle" class="text-[11px] font-semibold text-slate-500 mt-0.5">--</div>
+                    <div class="min-w-0">
+                        <h3 id="note-drawer-title" class="text-base font-extrabold text-slate-900 leading-tight">Ghi chú ngày</h3>
+                        <div id="note-drawer-subtitle" class="text-[11px] font-semibold text-slate-500 mt-0.5 truncate">--</div>
                     </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="note-save-status" class="text-[11px] font-semibold text-slate-400 hidden sm:inline-flex items-center gap-1.5" role="status" aria-live="polite"></span>
+                    <button type="button" onclick="closeDailyNotesPanel()" class="text-slate-400 hover:text-slate-700 transition w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100" title="Đóng (Esc)" aria-label="Đóng ghi chú">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="note-save-status-mobile" class="sm:hidden px-5 py-1.5 text-[11px] font-semibold text-slate-400 border-b border-slate-50 shrink-0" aria-hidden="true"></div>
+
+            <!-- Note list -->
+            <div id="notes-list-container" class="note-list flex-1 min-h-0 overflow-y-auto px-5 pt-4 pb-2"></div>
+
+            <!-- Footer -->
+            <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0 bg-white">
+                <button type="button" id="note-add-btn" onclick="NoteUI.addNote()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-2 shadow-md shadow-indigo-600/20">
+                    <i class="fa-solid fa-plus"></i> Thêm ghi chú
+                </button>
+                <button type="button" onclick="openNotifySettings()" class="px-3 py-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 font-semibold text-xs rounded-xl transition flex items-center gap-2" title="Cài đặt thông báo nhắc nhở">
+                    <i class="fa-regular fa-bell"></i> Thông báo
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- TOAST STACK -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <!-- NOTIFICATION SETTINGS MODAL -->
+    <div id="modal-notify-settings" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-md modal-panel" role="dialog" aria-modal="true" aria-labelledby="notify-settings-title">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="notify-settings-title" class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600"><i class="fa-regular fa-bell"></i></div>
+                    Thông báo nhắc nhở
                 </h3>
-                <button onclick="closeDailyNotesPanel()" class="text-slate-400 hover:text-slate-600 transition w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100">
+                <button type="button" onclick="closeNotifySettings()" class="text-slate-400 hover:text-slate-600 transition w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Đóng">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-
-            <!-- Editor Toolbar -->
-            <div class="flex items-center gap-1.5 mb-4 p-1.5 bg-slate-50 rounded-xl border border-slate-200 shrink-0 select-none overflow-x-auto">
-                <button type="button" onmousedown="event.preventDefault(); document.execCommand('fontSize', false, '3')" class="px-2.5 py-1 text-xs font-semibold rounded hover:bg-white hover:shadow-sm transition text-slate-700 border border-transparent hover:border-slate-200" title="Chữ thường">A</button>
-                <button type="button" onmousedown="event.preventDefault(); document.execCommand('fontSize', false, '5')" class="px-2.5 py-1 text-sm font-bold rounded hover:bg-white hover:shadow-sm transition text-slate-700 border border-transparent hover:border-slate-200" title="Chữ lớn">A+</button>
-                <div class="w-px h-4 bg-slate-300 mx-1"></div>
-                <button type="button" onmousedown="event.preventDefault(); document.execCommand('bold', false, null)" class="w-7 h-7 flex items-center justify-center rounded hover:bg-white hover:shadow-sm font-bold transition text-slate-700 border border-transparent hover:border-slate-200"><i class="fa-solid fa-bold text-xs"></i></button>
-                <button type="button" onmousedown="event.preventDefault(); document.execCommand('italic', false, null)" class="w-7 h-7 flex items-center justify-center rounded hover:bg-white hover:shadow-sm italic transition text-slate-700 border border-transparent hover:border-slate-200"><i class="fa-solid fa-italic text-xs"></i></button>
-                <button type="button" onmousedown="event.preventDefault(); document.execCommand('underline', false, null)" class="w-7 h-7 flex items-center justify-center rounded hover:bg-white hover:shadow-sm underline transition text-slate-700 border border-transparent hover:border-slate-200"><i class="fa-solid fa-underline text-xs"></i></button>
-                <div class="w-px h-4 bg-slate-300 mx-1"></div>
-                <button type="button" onmousedown="event.preventDefault(); document.execCommand('insertUnorderedList', false, null)" class="w-7 h-7 flex items-center justify-center rounded hover:bg-white hover:shadow-sm transition text-slate-700 border border-transparent hover:border-slate-200" title="Danh sách"><i class="fa-solid fa-list-ul text-xs"></i></button>
-                <div class="w-px h-4 bg-slate-300 mx-1"></div>
-                <div class="relative flex items-center justify-center hover:bg-white hover:shadow-sm border border-transparent hover:border-slate-200 rounded w-7 h-7 transition" title="Màu chữ">
-                    <input type="color" oninput="document.execCommand('foreColor', false, this.value)" class="w-5 h-5 p-0 border-0 rounded cursor-pointer bg-transparent">
+            <div class="space-y-3">
+                <div class="p-4 rounded-xl border border-slate-200/80 bg-slate-50 flex items-start justify-between gap-3">
+                    <div>
+                        <p class="font-bold text-sm text-slate-900">Thông báo trong ứng dụng</p>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">Thẻ nhắc nổi hiện ngay trên trang khi đến giờ nhắc.</p>
+                    </div>
+                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-full shrink-0">Luôn bật</span>
                 </div>
-            </div>
-
-            <!-- List Container -->
-            <div id="notes-list-container" class="flex-grow overflow-y-auto pr-1 -mr-1 space-y-0 relative">
-                <!-- Items injected here -->
-            </div>
-
-            <!-- Footer -->
-            <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between shrink-0 items-center">
-                <button onclick="addDailyNoteItem()" class="px-4 py-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-bold text-xs rounded-xl transition flex items-center gap-2 border border-indigo-100 shadow-sm">
-                    <i class="fa-solid fa-plus"></i> Thêm mục
+                <div class="p-4 rounded-xl border border-slate-200/80 bg-slate-50">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="font-bold text-sm text-slate-900">Thông báo trình duyệt</p>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Hiện thông báo hệ thống khi bạn đang ở tab hoặc cửa sổ khác.</p>
+                        </div>
+                        <label class="note-switch mt-0.5" title="Bật/tắt thông báo trình duyệt">
+                            <input type="checkbox" id="notify-system-toggle" onchange="toggleSystemNotify(this)" aria-label="Bật thông báo trình duyệt">
+                            <span class="note-switch-track"></span>
+                        </label>
+                    </div>
+                    <p id="notify-system-status" class="text-[11px] font-semibold text-slate-500 mt-2.5 leading-relaxed"></p>
+                </div>
+                <button type="button" onclick="testNotification()" class="w-full py-2.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-200 rounded-xl text-xs font-bold transition shadow-sm flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-paper-plane text-slate-500"></i> Gửi thông báo thử
                 </button>
-                <button onclick="closeDailyNotesPanel()" class="px-6 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition shadow-md shadow-slate-900/10">
-                    Lưu & Đóng
-                </button>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Nhắc nhở chỉ hoạt động khi trang Timetable còn mở (kể cả tab nền). Khi đã đóng hẳn trình duyệt, website không thể tự gửi thông báo vì chưa có máy chủ Push/Service Worker. Khi mở lại, các nhắc nhở đến hạn trong 12 giờ gần nhất sẽ được hiện bù.
+                </p>
             </div>
         </div>
     </div>
@@ -896,10 +1115,10 @@
         
         let isPaletteCollapsed = true;
         
-        // --- Daily Notes State ---
-        let currentNotesDateStr = null;
-
-        let currentDefaultNoteTime = "07:30";
+        // --- Hằng số lưu trữ ---
+        const STORAGE_KEY = 'timetable_pure_data_v3';
+        const STORAGE_BACKUP_KEY = 'timetable_pure_data_v3_backup_before_notes2';
+        const DATA_SCHEMA_VERSION = 2;
 
         // =====================================================================
         // UX HELPERS: motion, modal, số đếm, confetti, drag & drop
@@ -1013,16 +1232,6 @@
             });
         }
 
-        function removeNoteItem(el) {
-            if (!el || el.dataset.leaving) return;
-            el.dataset.leaving = '1';
-            const done = () => { el.remove(); checkEmptyNotes(); };
-            if (reducedMotion()) return done();
-            el.style.maxHeight = el.offsetHeight + 'px';
-            el.style.overflow = 'hidden';
-            el.classList.add('note-leave');
-            setTimeout(done, 260);
-        }
 
         // =====================================================================
         // NHẤN GIỮ ĐỂ DI CHUYỂN NODE (giống nhấn giữ app trên màn hình chính iPhone)
@@ -1320,6 +1529,7 @@
             const closers = {
                 'modal-task': () => closeTaskModal(),
                 'modal-copy': () => closeCopyModal(),
+                'modal-notify-settings': () => closeNotifySettings(),
                 'modal-custom-alert': () => closeAlertModal(),
                 'modal-custom-confirm': () => closeConfirmModal()
             };
@@ -1333,7 +1543,7 @@
                 if (e.key === 'Escape') {
                     const order = [
                         ['modal-custom-confirm', closeConfirmModal], ['modal-custom-alert', closeAlertModal],
-                        ['modal-notes', closeDailyNotesPanel], ['modal-task', closeTaskModal], ['modal-copy', closeCopyModal]
+                        ['modal-notify-settings', closeNotifySettings], ['note-drawer', closeDailyNotesPanel], ['modal-task', closeTaskModal], ['modal-copy', closeCopyModal]
                     ];
                     for (const [id, fn] of order) {
                         const m = document.getElementById(id);
@@ -1427,25 +1637,8 @@
         });
 
         function init() {
-            // Tương thích ngược: Đọc dữ liệu từ local storage và map schema cũ/mới
-            const savedData = localStorage.getItem('timetable_pure_data_v3');
-            if (savedData) {
-                try { 
-                    const parsed = JSON.parse(savedData);
-                    if (parsed.schedule !== undefined) {
-                        // Schema mới
-                        state.schedule = parsed.schedule;
-                        state.dailyNotes = parsed.dailyNotes || {};
-                    } else {
-                        // Schema cũ
-                        state.schedule = parsed;
-                        state.dailyNotes = {};
-                    }
-                } catch (e) {}
-            } else {
-                state.schedule = {};
-                state.dailyNotes = {};
-            }
+            // Đọc dữ liệu (tương thích schema cũ, migration ghi chú an toàn)
+            loadData();
 
             const today = dayjs();
             if (today.isBetween(DATE_MIN, DATE_MAX, 'day', '[]')) {
@@ -1455,6 +1648,7 @@
             initSpotlight();
             initUX();
             initTaskLongPressMove();
+            NoteSystem.init();
             
             isPaletteCollapsed = true;
             applyPaletteLayout(false);
@@ -1625,11 +1819,59 @@
         }
 
         function saveData() {
-            // Lưu kết hợp cả schedule và dailyNotes tương thích với cấu trúc mới
-            localStorage.setItem('timetable_pure_data_v3', JSON.stringify({
-                schedule: state.schedule,
-                dailyNotes: state.dailyNotes
-            }));
+            // Lưu schedule + dailyNotes (schemaVersion giúp migration về sau). Trả về true/false thay vì ném lỗi.
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    schemaVersion: DATA_SCHEMA_VERSION,
+                    schedule: state.schedule,
+                    dailyNotes: state.dailyNotes
+                }));
+                return true;
+            } catch (e) {
+                console.error('[Data] Không thể ghi localStorage', e);
+                const t = Date.now();
+                if (typeof Toast !== 'undefined' && t - (saveData._lastErr || 0) > 15000) {
+                    saveData._lastErr = t;
+                    Toast.show({ tone: 'error', icon: 'fa-triangle-exclamation', title: 'Không thể lưu dữ liệu',
+                        message: 'Bộ nhớ trình duyệt đầy hoặc đang bị chặn.', detail: 'Dữ liệu vẫn nằm trong phiên làm việc này; hệ thống sẽ thử lưu lại.', duration: 12000 });
+                }
+                return false;
+            }
+        }
+
+        // Đọc dữ liệu: xử lý rỗng / JSON lỗi / schema cũ, migration ghi chú an toàn (có sao lưu bản gốc)
+        function loadData() {
+            state.schedule = {};
+            state.dailyNotes = {};
+            let raw = null;
+            try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { console.error('[Data] Không đọc được localStorage', e); }
+            if (!raw) return;
+
+            let parsed;
+            try { parsed = JSON.parse(raw); }
+            catch (e) {
+                console.error('[Data] JSON lỗi – giữ lại bản sao để khôi phục', e);
+                try { localStorage.setItem(STORAGE_KEY + '_corrupt_backup', raw); } catch (_) {}
+                setTimeout(() => Toast.show({ tone: 'error', icon: 'fa-triangle-exclamation', title: 'Dữ liệu bị lỗi định dạng',
+                    message: 'Không đọc được dữ liệu đã lưu.', detail: 'Bản gốc được giữ trong khóa "' + STORAGE_KEY + '_corrupt_backup".', duration: 20000 }), 300);
+                return;
+            }
+            if (!parsed || typeof parsed !== 'object') return;
+
+            if (parsed.schedule !== undefined) {
+                // Schema có dailyNotes
+                state.schedule = (parsed.schedule && typeof parsed.schedule === 'object') ? parsed.schedule : {};
+                const mig = NoteStore.migrate(parsed.dailyNotes);
+                state.dailyNotes = mig.data;
+                if (mig.changed || parsed.schemaVersion !== DATA_SCHEMA_VERSION) {
+                    // Sao lưu bản gốc một lần trước khi ghi schema mới
+                    try { if (localStorage.getItem(STORAGE_BACKUP_KEY) === null) localStorage.setItem(STORAGE_BACKUP_KEY, raw); } catch (_) {}
+                    saveData();
+                }
+            } else {
+                // Schema cũ nhất: toàn bộ object là schedule
+                state.schedule = parsed;
+            }
         }
 
         function renderSubjects(animate = false) {
@@ -1780,10 +2022,13 @@
                 const percent = totalMins > 0 ? Math.round((compMins / totalMins) * 100) : 0;
 
                 const dayHeader = document.createElement('div');
-                dayHeader.className = `p-2.5 mx-1 rounded-xl text-center transition ${isToday ? 'bg-slate-900 text-white shadow-md shadow-slate-900/10' : 'bg-slate-50 text-slate-800 border border-slate-100'}`;
+                dayHeader.className = `p-2.5 mx-1 rounded-xl text-center transition ${isToday ? 'day-header-today bg-slate-900 text-white shadow-md shadow-slate-900/10' : 'bg-slate-50 text-slate-800 border border-slate-100'}`;
                 dayHeader.innerHTML = `
                     <div class="font-extrabold text-xs uppercase tracking-wider">${DAYS_OF_WEEK[i]}</div>
-                    <div class="text-xs font-bold mt-0.5 ${isToday ? 'text-slate-300' : 'text-slate-500'}">${currentDay.format('DD/MM')}</div>
+                    <div class="mt-0.5 flex items-center justify-between gap-1">
+                        <span class="text-xs font-bold ${isToday ? 'text-slate-300' : 'text-slate-500'}">${currentDay.format('DD/MM')}</span>
+                        <span class="min-w-0" data-note-slot="${dateStr}"></span>
+                    </div>
                     ${computedTasks.length > 0 ? `
                         <div class="mt-1.5 pt-1 border-t ${isToday ? 'border-slate-800' : 'border-slate-200/60'} flex items-center justify-between text-[10px] font-bold">
                             <span class="${isToday ? 'text-slate-400' : 'text-slate-400'}">${(compMins/60).toFixed(1)}h / ${(totalMins/60).toFixed(1)}h</span>
@@ -1915,7 +2160,7 @@
                             const reasonMsg = task.reason && task.reason.trim() !== "" ? task.reason : "Chưa có lý do được ghi.";
                             showAlertModal('Lý Do', reasonMsg);
                         } else {
-                            openDailyNotesPanel(dateStr, task.startTime);
+                            openDailyNotesPanel(dateStr, task.startTime, task.id);
                         }
                     });
 
@@ -1927,6 +2172,7 @@
 
             gridBody.appendChild(dayColumnsGrid);
             grid.appendChild(gridBody);
+            NoteIndicator.renderAll();   // chỉ điền chỉ báo ghi chú vào header, không đụng tới phần còn lại
 
             renderLiveTimeIndicator();
         }
@@ -2271,86 +2517,1212 @@
             closeModal('modal-custom-confirm');
         }
 
-        // --- CÁC HÀM XỬ LÝ DAILY NOTES ---
-        function openDailyNotesPanel(dateStr, defaultTime) {
-            currentNotesDateStr = dateStr;
-            currentDefaultNoteTime = defaultTime || "07:30";
-            
-            const dayObj = dayjs(dateStr);
-            const dayName = DAYS_OF_WEEK[dayObj.isoWeekday() - 1];
-            document.getElementById('modal-notes-subtitle').innerText = `${dayName} · ${dayObj.format('DD/MM/YYYY')}`;
-            
-            const container = document.getElementById('notes-list-container');
-            container.innerHTML = '';
-            
-            const items = state.dailyNotes[dateStr]?.items || [];
-            if (items.length === 0) {
-                checkEmptyNotes();
-            } else {
-                items.forEach(item => addDailyNoteItemHTML(item.time, item.content));
-            }
+        // =====================================================================
+        // DAILY NOTES 2.0
+        //  NoteSanitizer  : làm sạch HTML rich text
+        //  NoteStore      : Data Layer (state là nguồn dữ liệu chính, phát sự kiện thay đổi)
+        //  NoteAutosave   : Storage Layer (debounce 500ms, flush, trạng thái lưu)
+        //  NoteIndicator  : chỉ báo số ghi chú trên header từng ngày (cập nhật cục bộ)
+        //  NoteUI         : Drawer + Note Card (chỉ phản ánh state)
+        //  Toast          : thông báo nổi trong ứng dụng
+        //  ReminderService: kiểm tra giờ nhắc, chống lặp, Toast + Web Notifications
+        //  NoteSystem     : nối các lớp lại với nhau (Event Logic)
+        // =====================================================================
+        const noteEsc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const DT_FMT = 'YYYY-MM-DD[T]HH:mm';          // định dạng giờ local, khớp <input type="datetime-local">
 
-            openModal('modal-notes');
-        }
+        // ---------------------------------------------------------------------
+        // NoteSanitizer: chỉ giữ thẻ/thuộc tính định dạng an toàn
+        // ---------------------------------------------------------------------
+        const NoteSanitizer = (() => {
+            const ALLOWED = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'UL', 'OL', 'LI', 'BR', 'P', 'DIV', 'SPAN', 'FONT']);
+            const DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'SVG', 'MATH', 'TEMPLATE', 'NOSCRIPT', 'FORM',
+                'INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'IMG', 'VIDEO', 'AUDIO', 'BASE', 'CANVAS', 'APPLET', 'FRAME', 'FRAMESET', 'HEAD', 'TITLE']);
+            const BLOCK = new Set(['DIV', 'P', 'LI', 'UL', 'OL']);
+            const COLOR_RE = /^(#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}\s*(,\s*\d{1,3}\s*){2}(,\s*(0|1|0?\.\d+)\s*)?\)|[a-z]{3,20})$/i;
+            const STYLE_RULES = {
+                'color': COLOR_RE,
+                'font-size': /^(\d{1,3}(\.\d+)?(px|em|rem|%|pt)|xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large)$/i,
+                'font-weight': /^(bold|normal|[1-9]00)$/i,
+                'font-style': /^(italic|normal)$/i,
+                'text-decoration': /^(underline|line-through|none)( (underline|line-through))*$/i,
+                'text-decoration-line': /^(underline|line-through|none)( (underline|line-through))*$/i
+            };
 
-        function addDailyNoteItem() {
-            const msg = document.getElementById('empty-notes-msg');
-            if (msg) msg.remove();
-            const newEl = addDailyNoteItemHTML(currentDefaultNoteTime, '');
-            newEl.classList.add('note-enter');
-            newEl.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
-            const editor = newEl.querySelector('.note-content-input');
-            if (editor) editor.focus();
-        }
+            function parse(html) { return new DOMParser().parseFromString('<!doctype html><body>' + html, 'text/html'); } // inert: không chạy script/ảnh
 
-        function addDailyNoteItemHTML(time, content) {
-            const container = document.getElementById('notes-list-container');
-            const el = document.createElement('div');
-            el.className = 'note-item flex gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm relative group mb-3 transition';
-            el.innerHTML = `
-                <button type="button" onclick="removeNoteItem(this.parentElement)" class="absolute -right-2 -top-2 w-6 h-6 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-sm hover:bg-rose-500 hover:text-white z-10 border border-rose-100">
-                    <i class="fa-solid fa-xmark text-[10px]"></i>
-                </button>
-                <div class="shrink-0 mt-0.5">
-                    <input type="time" class="note-time-input w-[90px] bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900 transition" value="${time}">
-                </div>
-                <div class="flex-grow min-w-0 bg-slate-50/50 rounded-lg border border-slate-100 p-2 focus-within:bg-white focus-within:border-slate-300 transition">
-                    <div class="note-content-input w-full min-h-[40px] text-sm text-slate-800 focus:outline-none focus:ring-0 leading-relaxed" contenteditable="true" placeholder="Nhập ghi chú vào đây...">${content}</div>
-                </div>
-            `;
-            container.appendChild(el);
-            return el;
-        }
-
-        function checkEmptyNotes() {
-            const container = document.getElementById('notes-list-container');
-            if (container.querySelectorAll('.note-item').length === 0) {
-                container.innerHTML = '<div id="empty-notes-msg" class="text-xs text-slate-400 text-center py-6 font-medium italic">Chưa có ghi chú cho ngày này.</div>';
-            }
-        }
-
-        function closeDailyNotesPanel() {
-            if (!currentNotesDateStr) return;
-            
-            // Tự động lưu
-            const container = document.getElementById('notes-list-container');
-            const items = [];
-            container.querySelectorAll('.note-item').forEach(el => {
-                const time = el.querySelector('.note-time-input').value;
-                const content = el.querySelector('.note-content-input').innerHTML;
-                
-                // Chỉ lưu nếu có time hoặc content không rỗng
-                if (time || content.replace(/<[^>]*>?/gm, '').trim() !== '') {
-                    items.push({ id: Date.now() + Math.random(), time, content });
+            function copyAttrs(src, el) {
+                if (src.tagName === 'FONT') {
+                    const size = src.getAttribute('size'), color = src.getAttribute('color');
+                    if (size && /^[1-7]$/.test(size.trim())) el.setAttribute('size', size.trim());
+                    if (color && COLOR_RE.test(color.trim())) el.setAttribute('color', color.trim());
                 }
-            });
-            
-            if (!state.dailyNotes) state.dailyNotes = {};
-            state.dailyNotes[currentNotesDateStr] = { items };
-            saveData();
+                const style = src.getAttribute('style');
+                if (style) {
+                    style.split(';').forEach(rule => {
+                        const i = rule.indexOf(':'); if (i < 0) return;
+                        const prop = rule.slice(0, i).trim().toLowerCase(), val = rule.slice(i + 1).trim();
+                        if (STYLE_RULES[prop] && STYLE_RULES[prop].test(val)) el.style.setProperty(prop, val);
+                    });
+                }
+            }
 
-            closeModal('modal-notes', () => { currentNotesDateStr = null; });
+            function copyChildren(src, dst) {
+                src.childNodes.forEach(node => {
+                    if (node.nodeType === 3) { dst.appendChild(document.createTextNode(node.nodeValue)); return; }
+                    if (node.nodeType !== 1) return;
+                    const tag = node.tagName.toUpperCase();
+                    if (DROP.has(tag)) return;
+                    if (!ALLOWED.has(tag)) { copyChildren(node, dst); return; }   // thẻ lạ: bỏ thẻ, giữ nội dung chữ
+                    const el = document.createElement(tag.toLowerCase());
+                    copyAttrs(node, el);
+                    copyChildren(node, el);
+                    dst.appendChild(el);
+                });
+            }
+
+            function clean(html) {
+                if (!html) return '';
+                const out = document.createElement('div');   // phần tử rời, không gắn vào trang
+                copyChildren(parse(String(html)).body, out);
+                return out.innerHTML;
+            }
+
+            function toText(html) {
+                if (!html) return '';
+                let out = '';
+                (function walk(n) {
+                    n.childNodes.forEach(c => {
+                        if (c.nodeType === 3) { out += c.nodeValue; return; }
+                        if (c.nodeType !== 1) return;
+                        const tag = c.tagName.toUpperCase();
+                        if (DROP.has(tag)) return;
+                        if (tag === 'BR') { out += ' '; return; }
+                        const block = BLOCK.has(tag);
+                        if (block && out && !/\s$/.test(out)) out += ' ';
+                        walk(c);
+                        if (block) out += ' ';
+                    });
+                })(parse(String(html)).body);
+                return out.replace(/\s+/g, ' ').trim();
+            }
+            const isBlank = (html) => toText(html) === '';
+            return { clean, toText, isBlank };
+        })();
+
+        // ---------------------------------------------------------------------
+        // NoteStore – Data Layer
+        // ---------------------------------------------------------------------
+        const NoteStore = (() => {
+            const PRIORITIES = ['low', 'medium', 'high'];
+            const MAX_TITLE = 200;
+            const UPCOMING_MIN = 180;            // chuông "sắp đến giờ" khi còn <= 3 giờ
+            const OVERDUE_WINDOW_H = 48;         // chỉ cảnh báo quá hạn trong 48 giờ gần nhất (tránh làm rối lịch sử)
+            const RESCHEDULE_KEYS = new Set(['reminderEnabled', 'reminderOffset', 'reminderTime', 'time']);
+            const listeners = new Set();
+            let seq = 0;
+
+            const nowISO = () => new Date().toISOString();
+            const toTime = (v) => {
+                if (typeof v !== 'string') return '';
+                const m = v.trim().match(/^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/);
+                return m ? `${m[1]}:${m[2]}` : '';
+            };
+            const isLocalDT = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(v);
+            const validISO = (v) => typeof v === 'string' && v !== '' && !isNaN(new Date(v).getTime());
+            const dueMoment = (dateStr, note) => dayjs(`${dateStr}T${note.time}`);
+
+            function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+            function emit(evt) { listeners.forEach(fn => { try { fn(evt); } catch (e) { console.error('[NoteStore] listener lỗi', e); } }); }
+
+            function newId(used) {
+                let id;
+                do { id = 'n_' + Date.now().toString(36) + (++seq).toString(36) + Math.random().toString(36).slice(2, 6); } while (used.has(id));
+                used.add(id);
+                return id;
+            }
+            function collectIds() {
+                const used = new Set();
+                Object.values(state.dailyNotes || {}).forEach(e => (e && Array.isArray(e.items) ? e.items : []).forEach(n => { if (n && n.id != null) used.add(String(n.id)); }));
+                return used;
+            }
+
+            // Chuẩn hóa một note (cũ hoặc mới): bổ sung giá trị mặc định, giữ nguyên các thuộc tính lạ
+            function normalize(raw, used, stamp) {
+                const isObj = raw && typeof raw === 'object';
+                const src = isObj ? raw : { content: String(raw ?? '') };
+                const out = Object.assign({}, src);
+                const cleaned = NoteSanitizer.clean(typeof src.content === 'string' ? src.content : '');
+                const enabled = src.reminderEnabled === true;
+                const offsetOk = src.reminderOffset !== null && src.reminderOffset !== undefined && src.reminderOffset !== '' && Number.isFinite(+src.reminderOffset) && +src.reminderOffset >= 0;
+                let id = (typeof src.id === 'string' && src.id) ? src.id : null;
+                if (id && used.has(id)) id = null;                 // id trùng -> cấp id mới
+                if (!id) id = newId(used); else used.add(id);      // id cũ dạng số/float không ổn định -> cấp id chuỗi
+                const created = validISO(src.createdAt) ? src.createdAt : stamp;
+                const norm = {
+                    id,
+                    title: typeof src.title === 'string' ? src.title.slice(0, MAX_TITLE) : '',
+                    content: NoteSanitizer.isBlank(cleaned) ? '' : cleaned,
+                    time: toTime(src.time),
+                    priority: PRIORITIES.includes(src.priority) ? src.priority : 'low',
+                    completed: src.completed === true,
+                    reminderEnabled: enabled,
+                    reminderOffset: offsetOk ? Math.round(+src.reminderOffset) : null,
+                    reminderTime: isLocalDT(src.reminderTime) ? src.reminderTime : '',
+                    reminderNotifiedAt: validISO(src.reminderNotifiedAt) ? src.reminderNotifiedAt : null,
+                    linkedTaskId: (src.linkedTaskId === undefined || src.linkedTaskId === '' ) ? null : src.linkedTaskId,
+                    createdAt: created,
+                    updatedAt: validISO(src.updatedAt) ? src.updatedAt : created
+                };
+                Object.assign(out, norm);
+                const keys = Object.keys(norm);
+                const changed = !isObj || keys.some(k => JSON.stringify(src[k]) !== JSON.stringify(norm[k]));
+                return { note: out, changed };
+            }
+
+            // Migration toàn bộ dailyNotes: { [dateStr]: { items: [...] } }
+            function migrate(raw) {
+                if (raw === undefined || raw === null) return { data: {}, changed: false };
+                if (typeof raw !== 'object' || Array.isArray(raw)) return { data: {}, changed: true };
+                const data = {}, used = new Set(), stamp = nowISO();
+                let changed = false;
+                Object.keys(raw).forEach(dateStr => {
+                    const entry = raw[dateStr];
+                    if (entry && typeof entry === 'object' && Array.isArray(entry.items)) {
+                        const items = entry.items.map(it => { const r = normalize(it, used, stamp); if (r.changed) changed = true; return r.note; });
+                        if (!items.length) { changed = true; return; }
+                        data[dateStr] = Object.assign({}, entry, { items });
+                    } else {
+                        data[dateStr] = entry;   // cấu trúc lạ: giữ nguyên, không xóa dữ liệu
+                    }
+                });
+                return { data, changed };
+            }
+
+            function itemsOf(dateStr) { const e = state.dailyNotes && state.dailyNotes[dateStr]; return (e && Array.isArray(e.items)) ? e.items : []; }
+            function get(dateStr, id) { return itemsOf(dateStr).find(n => n.id === id) || null; }
+            function count(dateStr) { return itemsOf(dateStr).length; }
+
+            function list(dateStr) {
+                const items = itemsOf(dateStr).slice();
+                const idx = new Map(items.map((n, i) => [n.id, i]));
+                items.sort((a, b) => {
+                    const ta = a.time || '99:99', tb = b.time || '99:99';
+                    if (ta !== tb) return ta < tb ? -1 : 1;
+                    const ca = a.createdAt || '', cb = b.createdAt || '';
+                    if (ca !== cb) return ca < cb ? -1 : 1;
+                    return idx.get(a.id) - idx.get(b.id);
+                });
+                return items;
+            }
+
+            function forEach(cb) { Object.keys(state.dailyNotes || {}).forEach(d => itemsOf(d).forEach(n => cb(d, n))); }
+
+            function isOverdue(dateStr, note, now) {
+                if (note.completed || !note.time) return false;
+                const due = dueMoment(dateStr, note);
+                return due.isBefore(now) && now.diff(due, 'hour', true) <= OVERDUE_WINDOW_H;
+            }
+            function isBlankNote(n) {
+                return !String(n.title || '').trim() && NoteSanitizer.isBlank(n.content) && n.priority === 'low' && !n.reminderEnabled && !n.completed;
+            }
+
+            function summary(dateStr, now) {
+                now = now || dayjs();
+                const items = itemsOf(dateStr);
+                const s = { total: items.length, done: 0, pending: 0, high: 0, overdue: 0, upcoming: 0, state: 'empty' };
+                if (!s.total) return s;
+                items.forEach(n => {
+                    if (n.completed) { s.done++; return; }
+                    s.pending++;
+                    if (n.priority === 'high') s.high++;
+                    if (isOverdue(dateStr, n, now)) s.overdue++;
+                    if (n.reminderEnabled && !n.reminderNotifiedAt && isLocalDT(n.reminderTime)) {
+                        const diff = dayjs(n.reminderTime).diff(now, 'minute', true);
+                        if (diff > 0 && diff <= UPCOMING_MIN) s.upcoming++;
+                    }
+                });
+                s.state = s.overdue ? 'overdue' : s.upcoming ? 'upcoming' : s.high ? 'high' : s.pending ? 'has' : 'done';
+                return s;
+            }
+
+            function create(dateStr, init, meta) {
+                init = init || {}; meta = meta || {};
+                if (!state.dailyNotes) state.dailyNotes = {};
+                let entry = state.dailyNotes[dateStr];
+                if (!entry || !Array.isArray(entry.items)) entry = state.dailyNotes[dateStr] = { items: [] };
+                const stamp = nowISO();
+                const { note } = normalize(Object.assign({}, init, { id: undefined, createdAt: stamp, updatedAt: stamp }), collectIds(), stamp);
+                entry.items.push(note);
+                emit({ type: 'create', dateStr, id: note.id, source: meta.source || 'api' });
+                return note;
+            }
+
+            // Lên lịch lại nhắc nhở khi đổi giờ / bật-tắt / đổi giờ nhắc; không bao giờ nhắc ngay cho một mốc đã trôi qua
+            function reschedule(dateStr, note, changed) {
+                if (note.reminderNotifiedAt !== null) { note.reminderNotifiedAt = null; changed.push('reminderNotifiedAt'); }
+                if (!note.reminderEnabled) return;
+                if (note.reminderOffset !== null && note.time) {
+                    const rt = dueMoment(dateStr, note).subtract(note.reminderOffset, 'minute').format(DT_FMT);
+                    if (rt !== note.reminderTime) { note.reminderTime = rt; changed.push('reminderTime'); }
+                }
+                if (isLocalDT(note.reminderTime) && dayjs(note.reminderTime).valueOf() <= Date.now()) {
+                    note.reminderNotifiedAt = nowISO();       // mốc nhắc đã qua tại thời điểm chỉnh -> bỏ qua, không thông báo
+                    changed.push('reminderNotifiedAt');
+                }
+            }
+
+            function update(dateStr, id, patch, meta) {
+                meta = meta || {};
+                const note = get(dateStr, id);
+                if (!note) return null;
+                const changed = [];
+                const apply = (k, v) => { if (JSON.stringify(note[k]) !== JSON.stringify(v)) { note[k] = v; changed.push(k); } };
+                Object.keys(patch || {}).forEach(k => {
+                    const v = patch[k];
+                    switch (k) {
+                        case 'title': apply('title', String(v ?? '').slice(0, MAX_TITLE)); break;
+                        case 'content': { const c = NoteSanitizer.clean(String(v ?? '')); apply('content', NoteSanitizer.isBlank(c) ? '' : c); break; }
+                        case 'time': apply('time', toTime(v)); break;
+                        case 'priority': apply('priority', PRIORITIES.includes(v) ? v : 'low'); break;
+                        case 'completed': apply('completed', !!v); break;
+                        case 'reminderEnabled': apply('reminderEnabled', !!v); break;
+                        case 'reminderOffset': apply('reminderOffset', (v === null || v === '' || v === 'custom' || !Number.isFinite(+v) || +v < 0) ? null : Math.round(+v)); break;
+                        case 'reminderTime': apply('reminderTime', isLocalDT(v) ? v : ''); break;
+                        case 'reminderNotifiedAt': apply('reminderNotifiedAt', v ? String(v) : null); break;
+                        case 'linkedTaskId': apply('linkedTaskId', (v === '' || v === undefined) ? null : v); break;
+                    }
+                });
+                if (!changed.length) return note;
+                if (changed.some(k => RESCHEDULE_KEYS.has(k))) reschedule(dateStr, note, changed);
+                note.updatedAt = nowISO();
+                emit({ type: 'update', dateStr, id, keys: changed.slice(), source: meta.source || 'api' });
+                return note;
+            }
+
+            function remove(dateStr, id, meta) {
+                meta = meta || {};
+                const items = itemsOf(dateStr);
+                const index = items.findIndex(n => n.id === id);
+                if (index < 0) return null;
+                const [note] = items.splice(index, 1);
+                if (!items.length) delete state.dailyNotes[dateStr];
+                emit({ type: 'remove', dateStr, id, source: meta.source || 'api' });
+                return { note, index };
+            }
+
+            function restore(dateStr, note, meta) {   // hoàn tác xóa: giữ nguyên id
+                meta = meta || {};
+                if (!state.dailyNotes) state.dailyNotes = {};
+                let entry = state.dailyNotes[dateStr];
+                if (!entry || !Array.isArray(entry.items)) entry = state.dailyNotes[dateStr] = { items: [] };
+                if (collectIds().has(note.id)) return null;
+                entry.items.push(note);
+                emit({ type: 'create', dateStr, id: note.id, source: meta.source || 'undo' });
+                return note;
+            }
+
+            return { subscribe, migrate, get, list, count, forEach, summary, create, update, remove, restore,
+                     isOverdue, isBlankNote, dueMoment, isLocalDT, UPCOMING_MIN };
+        })();
+
+        // ---------------------------------------------------------------------
+        // NoteAutosave – Storage Layer (debounce + flush + trạng thái)
+        // ---------------------------------------------------------------------
+        const NoteAutosave = (() => {
+            const DEBOUNCE_MS = 500, RETRY_MS = 3000;
+            let timer = null, dirty = false, status = 'idle', lastSavedAt = null;
+            const subs = new Set();
+            const setStatus = (s) => { status = s; subs.forEach(fn => { try { fn(status, lastSavedAt); } catch (e) {} }); };
+
+            function commit() {
+                clearTimeout(timer); timer = null;
+                if (!dirty) return true;
+                const ok = saveData();
+                if (ok) { dirty = false; lastSavedAt = new Date(); setStatus('saved'); }
+                else { setStatus('error'); timer = setTimeout(commit, RETRY_MS); }   // thử lại, dữ liệu vẫn nằm trong state
+                return ok;
+            }
+            function schedule() {
+                dirty = true; setStatus('saving');
+                clearTimeout(timer); timer = setTimeout(commit, DEBOUNCE_MS);
+            }
+            return {
+                schedule, flush: commit,
+                onStatus: (fn) => subs.add(fn),
+                get status() { return status; }, get lastSavedAt() { return lastSavedAt; }, get isDirty() { return dirty; }
+            };
+        })();
+
+        // ---------------------------------------------------------------------
+        // NoteIndicator – chỉ báo trên header của từng ngày
+        // ---------------------------------------------------------------------
+        const NoteIndicator = (() => {
+            const VIEW = {
+                empty:    { cls: 'empty', icon: 'fa-solid fa-plus text-[8px]' },
+                has:      { cls: 'has', icon: 'fa-regular fa-note-sticky' },
+                done:     { cls: 'done', icon: 'fa-solid fa-circle-check' },
+                high:     { cls: 'alert', icon: 'fa-solid fa-flag' },
+                upcoming: { cls: 'alert', icon: 'fa-solid fa-bell' },
+                overdue:  { cls: 'alert', icon: 'fa-solid fa-circle-exclamation' }
+            };
+            function describe(sum, dateStr) {
+                const d = dayjs(dateStr).format('DD/MM');
+                if (!sum.total) return `Thêm ghi chú cho ngày ${d}`;
+                const parts = [`${sum.total} ghi chú`];
+                if (sum.done) parts.push(`${sum.done} đã xong`);
+                if (sum.overdue) parts.push(`${sum.overdue} quá hạn`);
+                if (sum.upcoming) parts.push(`${sum.upcoming} sắp đến giờ nhắc`);
+                if (sum.high) parts.push(`${sum.high} ưu tiên cao`);
+                return `Ngày ${d}: ` + parts.join(' · ');
+            }
+            function render(slot, dateStr, animate) {
+                const sum = NoteStore.summary(dateStr);
+                const sig = [sum.state, sum.total, sum.done].join(':');
+                if (slot.dataset.sig === sig) return;
+                slot.dataset.sig = sig;
+                const v = VIEW[sum.state] || VIEW.empty;
+                const label = sum.total ? `${sum.total} ghi chú` : 'Note';
+                const tip = noteEsc(describe(sum, dateStr));
+                slot.innerHTML = `<button type="button" class="day-note-btn day-note-btn--${v.cls}" data-note-open="${dateStr}" title="${tip}" aria-label="${tip}"><i class="${v.icon}"></i><span class="lbl">${label}</span></button>`;
+                if (animate && !reducedMotion()) playAnim(slot.firstChild, 'note-chip-pop');
+            }
+            function each(dateStr, animate) {
+                const sel = dateStr ? `[data-note-slot="${dateStr}"]` : '[data-note-slot]';
+                document.querySelectorAll(sel).forEach(s => render(s, s.dataset.noteSlot, animate));
+            }
+            return { renderAll: () => each(null, false), refresh: (d) => each(d, true), tick: () => each(null, false) };
+        })();
+
+        // ---------------------------------------------------------------------
+        // Toast – thông báo nổi trong ứng dụng
+        // ---------------------------------------------------------------------
+        // ---------------------------------------------------------------------
+        // NotifySound – tiếng "ping" dịu nhẹ (Web Audio, không cần file âm thanh), âm lượng 70%
+        // ---------------------------------------------------------------------
+        
+const NotifySound = (() => {
+    const VOLUME = 0.7;
+    let lastAt = 0;
+
+    // File MP3 nằm cùng thư mục với index.html
+    const audio = new Audio('./ping_sound.mp3');
+    audio.volume = VOLUME;
+    audio.preload = 'auto';
+
+    function unlock() {
+        // Không cần tạo AudioContext nữa.
+    }
+
+    function play() {
+        const now = Date.now();
+
+        // Nhiều nhắc nhở cùng lúc chỉ phát một lần
+        if (now - lastAt < 600) return false;
+        lastAt = now;
+
+        try {
+            audio.currentTime = 0;
+            audio.play().catch(e => {
+                console.warn('[NotifySound] Không phát được âm thanh:', e);
+            });
+            return true;
+        } catch (e) {
+            console.warn('[NotifySound] Không phát được âm thanh:', e);
+            return false;
         }
+    }
+
+    return { play, unlock };
+})();
+
+        const Toast = (() => {
+            const MAX = 4;
+            function show(o) {
+                const stack = document.getElementById('toast-stack');
+                if (!stack) return null;
+                if (o.key) stack.querySelectorAll('.app-toast').forEach(t => { if (t.dataset.key === o.key) t.remove(); });
+                while (stack.children.length >= MAX) stack.firstElementChild.remove();
+                const el = document.createElement('div');
+                el.className = `app-toast is-${o.tone || 'indigo'}`;
+                el.setAttribute('role', 'status');
+                if (o.key) el.dataset.key = o.key;
+                const mk = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text != null) n.textContent = text; return n; };
+
+                const ico = mk('div', 't-ico'); ico.innerHTML = `<i class="fa-solid ${noteEsc(o.icon || 'fa-bell')}"></i>`;
+                const body = mk('div', 'min-w-0 flex-1');
+                const head = mk('div', 'flex items-center justify-between gap-2');
+                head.appendChild(mk('span', 'text-[11px] font-extrabold uppercase tracking-wide text-slate-500', o.title || ''));
+                if (o.time) head.appendChild(mk('span', 'text-[10px] font-bold text-slate-400 shrink-0', o.time));
+                body.appendChild(head);
+                if (o.message) body.appendChild(mk('div', 'text-sm font-bold text-slate-900 mt-0.5 break-words', o.message));
+                if (o.detail) body.appendChild(mk('div', 'text-xs text-slate-500 mt-0.5 leading-relaxed', o.detail));
+
+                const close = () => { if (!el.isConnected || el.classList.contains('is-leaving')) return; el.classList.add('is-leaving'); setTimeout(() => el.remove(), reducedMotion() ? 0 : 250); };
+                if (o.actions && o.actions.length) {
+                    const row = mk('div', 'flex flex-wrap gap-2 mt-2.5');
+                    o.actions.forEach(a => {
+                        const b = mk('button', 't-btn' + (a.primary ? ' is-primary' : ''), a.label); b.type = 'button';
+                        b.addEventListener('click', () => { try { a.onClick && a.onClick(); } finally { close(); } });
+                        row.appendChild(b);
+                    });
+                    body.appendChild(row);
+                }
+                const x = mk('button', 'text-slate-300 hover:text-slate-600 w-6 h-6 flex items-center justify-center rounded-md shrink-0'); x.type = 'button';
+                x.setAttribute('aria-label', 'Đóng thông báo'); x.innerHTML = '<i class="fa-solid fa-xmark text-xs"></i>';
+                x.addEventListener('click', close);
+                el.append(ico, body, x);
+                stack.appendChild(el);
+                if (o.duration !== 0) setTimeout(close, o.duration || 8000);
+                return { close };
+            }
+            return { show };
+        })();
+
+        // ---------------------------------------------------------------------
+        // ReminderService – kiểm tra giờ nhắc, chống lặp, Toast + System Notification
+        // ---------------------------------------------------------------------
+        const ReminderService = (() => {
+            const TICK_MS = 20000;
+            const MAX_LATE_MIN = 12 * 60;           // nhắc bù tối đa 12 giờ; quá hạn hơn thì ghi nhận bỏ lỡ, không dồn thông báo
+            const SETTINGS_KEY = 'timetable_note_settings_v1';
+            const fired = new Set();                // chống lặp trong phiên (ngoài reminderNotifiedAt đã lưu)
+            let timer = null;
+            let settings = { systemNotify: false };
+
+            try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); if (s && typeof s === 'object') settings.systemNotify = s.systemNotify === true; } catch (e) {}
+            const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} };
+
+            const supported = () => typeof window !== 'undefined' && 'Notification' in window;
+            const permission = () => supported() ? Notification.permission : 'unsupported';
+            const systemEnabled = () => settings.systemNotify && permission() === 'granted';
+
+            function requestPermission() {
+                return new Promise(resolve => {
+                    try { const r = Notification.requestPermission(resolve); if (r && typeof r.then === 'function') r.then(resolve, () => resolve(Notification.permission)); }
+                    catch (e) { resolve(Notification.permission); }
+                });
+            }
+            async function enableSystem() {       // chỉ gọi từ thao tác chủ động của người dùng
+                if (!supported()) return { ok: false, reason: 'unsupported' };
+                let perm = Notification.permission;
+                if (perm === 'default') perm = await requestPermission();
+                settings.systemNotify = perm === 'granted';
+                saveSettings();
+                return { ok: perm === 'granted', reason: perm };
+            }
+            function disableSystem() { settings.systemNotify = false; saveSettings(); }
+
+            const fmtDur = (min) => {
+                min = Math.max(1, Math.round(min));
+                if (min >= 1440) return `${Math.round(min / 1440)} ngày`;
+                if (min >= 60) { const h = Math.floor(min / 60), m = min % 60; return m ? `${h} giờ ${m} phút` : `${h} giờ`; }
+                return `${min} phút`;
+            };
+            const noteLabel = (n) => (n.title || '').trim() || NoteSanitizer.toText(n.content).slice(0, 80) || 'Ghi chú không có tiêu đề';
+
+            function compose(dateStr, note, now) {
+                const label = noteLabel(note);
+                if (note.time) {
+                    const due = NoteStore.dueMoment(dateStr, note);
+                    const mins = due.diff(now, 'minute', true);
+                    if (mins > 0.5) return { message: `Sắp đến giờ: ${label}`, detail: `Còn ${fmtDur(mins)} nữa đến thời gian dự kiến (${note.time}).` };
+                    if (mins >= -1) return { message: `Đã đến giờ: ${label}`, detail: `Đã đến thời gian dự kiến (${note.time}).` };
+                    return { message: `Đã quá giờ: ${label}`, detail: `Đã quá thời gian dự kiến ${fmtDur(-mins)} (${note.time}).` };
+                }
+                return { message: `Nhắc nhở: ${label}`, detail: `Giờ nhắc ${dayjs(note.reminderTime).format('HH:mm DD/MM')}.` };
+            }
+
+            function systemNotify(title, body, tag, onClick) {
+                if (!systemEnabled()) return false;
+                try {
+                    const n = new Notification(title, { body, tag, icon: './favicon.jpg' });
+                    n.onclick = () => { try { window.focus(); } catch (e) {} onClick && onClick(); n.close(); };
+                    return true;
+                } catch (e) { console.warn('[Reminder] System Notification không khả dụng (Toast vẫn hiển thị)', e); return false; }
+            }
+
+            function deliver(item, now) {
+                const { dateStr, note } = item;
+                const c = compose(dateStr, note, now);
+                const open = () => NoteUI.open(dateStr, { focusNoteId: note.id });
+                Toast.show({
+                    tone: 'amber', icon: 'fa-bell', title: 'Nhắc nhở học tập', message: c.message, detail: c.detail, time: now.format('HH:mm'),
+                    key: 'reminder:' + note.id, duration: 45000,
+                    actions: [
+                        { label: 'Mở ghi chú', primary: true, onClick: open },
+                        { label: 'Hoàn thành', onClick: () => NoteStore.update(dateStr, note.id, { completed: true }, { source: 'toast' }) },
+                        { label: 'Bỏ qua' }
+                    ]
+                });
+                if (document.hidden || !document.hasFocus()) systemNotify('Nhắc nhở học tập', `${c.message}\n${c.detail}`, 'note-' + note.id, open);
+            }
+
+            function check() {
+                const now = dayjs();
+                const due = [];
+                NoteStore.forEach((dateStr, note) => {
+                    if (!note.reminderEnabled || note.completed || note.reminderNotifiedAt || !NoteStore.isLocalDT(note.reminderTime)) return;
+                    const rt = dayjs(note.reminderTime);
+                    if (!rt.isValid() || rt.isAfter(now)) return;
+                    const key = `${note.id}|${note.reminderTime}`;
+                    if (fired.has(key)) return;
+                    fired.add(key);
+                    due.push({ dateStr, note, rt, late: now.diff(rt, 'minute') });
+                });
+                if (due.length) {
+                    due.sort((a, b) => a.rt.valueOf() - b.rt.valueOf());
+                    const stamp = new Date().toISOString();
+                    due.forEach(d => NoteStore.update(d.dateStr, d.note.id, { reminderNotifiedAt: stamp }, { source: 'reminder' }));
+                    NoteAutosave.flush();             // ghi ngay để không bị nhắc lại sau khi tải lại trang
+                    const fresh = due.filter(d => d.late <= MAX_LATE_MIN);
+                    if (fresh.length) NotifySound.play();
+                    fresh.slice(0, 3).forEach(d => deliver(d, now));
+                    if (fresh.length > 3) {
+                        Toast.show({ tone: 'amber', icon: 'fa-bell', title: 'Nhắc nhở học tập', message: `Và ${fresh.length - 3} nhắc nhở khác`, detail: 'Mở ghi chú của từng ngày để xem chi tiết.', time: now.format('HH:mm'), duration: 20000 });
+                    }
+                }
+                NoteIndicator.tick();                 // trạng thái "sắp đến giờ / quá hạn" thay đổi theo thời gian
+            }
+
+            function start() {
+                if (timer) return;
+                timer = setInterval(check, TICK_MS);
+                document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+                window.addEventListener('focus', check);
+                check();
+            }
+
+            function test() {
+                const now = dayjs();
+                NotifySound.play();
+                Toast.show({ tone: 'amber', icon: 'fa-bell', title: 'Nhắc nhở học tập', message: 'Đây là thông báo thử', detail: 'Thông báo nhắc nhở sẽ hiển thị như thế này.', time: now.format('HH:mm'), duration: 8000 });
+                return systemNotify('Nhắc nhở học tập', 'Đây là thông báo thử từ Timetable.', 'note-test', null);
+            }
+
+            return { start, check, enableSystem, disableSystem, systemEnabled, permission, supported, test };
+        })();
+
+        // Cài đặt thông báo (modal)
+        function renderNotifySettings() {
+            const tg = document.getElementById('notify-system-toggle');
+            const st = document.getElementById('notify-system-status');
+            const dot = document.getElementById('notify-bell-dot');
+            const perm = ReminderService.permission(), on = ReminderService.systemEnabled();
+            if (tg) { tg.checked = on; tg.disabled = perm === 'unsupported'; }
+            if (dot) dot.classList.toggle('hidden', !on);
+            if (!st) return;
+            const msg = {
+                unsupported: ['text-slate-500', 'Trình duyệt này không hỗ trợ thông báo hệ thống. Nhắc nhở vẫn hiện trong ứng dụng.'],
+                denied: ['text-amber-700', 'Trình duyệt đang chặn thông báo cho trang này. Hãy cho phép trong cài đặt trang web rồi bật lại. Trong lúc đó, nhắc nhở vẫn hiện trong ứng dụng.'],
+                default: ['text-slate-500', 'Chưa bật. Gạt công tắc để cho phép thông báo trình duyệt.'],
+                granted: on ? ['text-emerald-600', 'Đã bật. Thông báo hệ thống sẽ hiện khi bạn đang ở tab hoặc cửa sổ khác.'] : ['text-slate-500', 'Đã cấp quyền nhưng đang tắt.']
+            }[perm] || ['text-slate-500', ''];
+            st.className = `text-[11px] font-semibold mt-2.5 leading-relaxed ${msg[0]}`;
+            st.textContent = msg[1];
+        }
+        function openNotifySettings() { renderNotifySettings(); openModal('modal-notify-settings'); }
+        function closeNotifySettings() { closeModal('modal-notify-settings'); }
+        async function toggleSystemNotify(cb) {
+            if (cb.checked) { const r = await ReminderService.enableSystem(); if (!r.ok) cb.checked = false; }
+            else ReminderService.disableSystem();
+            renderNotifySettings();
+            if (typeof NoteUI !== 'undefined') NoteUI.refreshHints();
+        }
+        function testNotification() {
+            const sent = ReminderService.test();
+            if (!sent && ReminderService.systemEnabled()) Toast.show({ tone: 'slate', icon: 'fa-circle-info', title: 'Thông báo hệ thống', message: 'Trình duyệt này không cho phép gửi trực tiếp.', detail: 'Nhắc nhở vẫn hiện trong ứng dụng.', duration: 6000 });
+        }
+
+        // ---------------------------------------------------------------------
+        // NoteUI – Drawer + Note Card (chỉ phản ánh state; mọi thay đổi đi qua NoteStore)
+        // ---------------------------------------------------------------------
+        const NoteUI = (() => {
+            const $ = (id) => document.getElementById(id);
+            const PRIORITY_LABELS = { low: 'Bình thường', medium: 'Cần chú ý', high: 'Ưu tiên cao' };
+            const OFFSETS = [[0, 'Đúng giờ'], [5, 'Trước 5 phút'], [10, 'Trước 10 phút'], [15, 'Trước 15 phút'], [30, 'Trước 30 phút'], [60, 'Trước 1 giờ'], [1440, 'Trước 1 ngày']];
+
+            let dateStr = null, isOpen = false, closeTimer = null;
+            let defaultTime = '', defaultTaskId = null;
+            let expandedId = null, opener = null;
+            const optionsOpen = new Set();      // note đang mở khu "Tùy chọn"
+            const optionsInit = new Set();      // note đã quyết định trạng thái ban đầu của khu "Tùy chọn"
+            const sessionNew = new Set();       // note tạo trong lần mở này (để dọn note trống khi đóng)
+            let savedRange = null, savedHost = null;
+
+            const listEl = () => $('notes-list-container');
+            const cardEl = (id) => listEl().querySelector(`[data-note-id="${CSS.escape(id)}"]`);
+            const scrollBehavior = () => reducedMotion() ? 'auto' : 'smooth';
+
+            // ----- tiện ích hiển thị -----
+            function chip(icon, text, tone) { return `<span class="note-chip${tone ? ' is-' + tone : ''}"><i class="${icon}"></i>${noteEsc(text)}</span>`; }
+
+            function linkedTaskInfo(note) {
+                if (note.linkedTaskId === null || note.linkedTaskId === undefined) return null;
+                const t = getCalculatedTasks(state.schedule[dateStr] || []).find(x => String(x.id) === String(note.linkedTaskId));
+                return t && SUBJECTS[t.subjectId] ? `${SUBJECTS[t.subjectId].name} · ${t.startTime}` : '';
+            }
+
+            function metaChips(note) {
+                const c = [];
+                if (note.time) c.push(chip('fa-regular fa-clock', note.time, ''));
+                if (note.reminderEnabled && NoteStore.isLocalDT(note.reminderTime))
+                    c.push(chip('fa-solid fa-bell', dayjs(note.reminderTime).format('HH:mm'), note.reminderNotifiedAt ? '' : 'indigo'));
+                if (note.priority === 'high') c.push(chip('fa-solid fa-flag', 'Ưu tiên cao', 'amber'));
+                else if (note.priority === 'medium') c.push(chip('fa-regular fa-flag', 'Cần chú ý', 'indigo'));
+                const link = linkedTaskInfo(note);
+                if (link !== null) c.push(chip('fa-solid fa-link', link || 'Môn đã bị xóa', ''));
+                if (note.completed) c.push(chip('fa-solid fa-circle-check', 'Hoàn thành', 'emerald'));
+                else if (NoteStore.isOverdue(dateStr, note, dayjs())) c.push(chip('fa-solid fa-circle-exclamation', 'Quá hạn', 'amber'));
+                return c.join('');
+            }
+
+            function hasOptions(n) { return !!(n.time || n.priority !== 'low' || n.reminderEnabled || (n.linkedTaskId !== null && n.linkedTaskId !== undefined)); }
+
+            function reminderStatus(n) {
+                if (!n.reminderEnabled) return { text: '', cls: '' };
+                if (!NoteStore.isLocalDT(n.reminderTime)) return { text: 'Chọn thời điểm nhắc.', cls: 'text-slate-500' };
+                const label = dayjs(n.reminderTime).format('HH:mm [ngày] DD/MM');
+                if (n.completed) return { text: 'Đã hoàn thành – sẽ không nhắc.', cls: 'text-emerald-600' };
+                if (n.reminderNotifiedAt) return { text: `Thời điểm nhắc (${label}) đã qua.`, cls: 'text-amber-700' };
+                if (dayjs(n.reminderTime).isAfter(dayjs())) return { text: `Sẽ nhắc lúc ${label}.`, cls: 'text-indigo-600' };
+                return { text: `Thời điểm nhắc (${label}) đã qua.`, cls: 'text-amber-700' };
+            }
+
+            function taskOptionsHTML(note) {
+                const tasks = getCalculatedTasks(state.schedule[dateStr] || [])
+                    .filter(t => t.subjectId !== 'other_break' && SUBJECTS[t.subjectId]).sort((a, b) => a.startMins - b.startMins);
+                const sel = note.linkedTaskId === null || note.linkedTaskId === undefined ? '' : String(note.linkedTaskId);
+                let html = `<option value="">Không liên kết</option>`;
+                tasks.forEach(t => { html += `<option value="${noteEsc(t.id)}"${String(t.id) === sel ? ' selected' : ''}>${noteEsc(SUBJECTS[t.subjectId].name)} · ${noteEsc(t.startTime)}</option>`; });
+                if (sel && !tasks.some(t => String(t.id) === sel)) html += `<option value="${noteEsc(sel)}" selected>Môn đã bị xóa / không còn</option>`;
+                return html;
+            }
+
+            const CLEAR_TIME_BTN = '<button type="button" data-act="clear-time" class="note-icon-btn" title="Xóa giờ" aria-label="Xóa giờ"><i class="fa-solid fa-xmark"></i></button>';
+            const reminderSig = (n) => [!!n.time, !!n.reminderEnabled, n.reminderOffset === null].join('|');   // phần nào của khung nhắc nhở phụ thuộc vào giờ
+
+            function reminderHTML(n) {
+                const custom = n.reminderOffset === null;
+                const st = reminderStatus(n);
+                let html = `<div class="note-reminder-box" data-sig="${reminderSig(n)}">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="note-label !mb-0 flex items-center gap-1.5"><i class="fa-regular fa-bell"></i> Nhắc nhở</span>
+                        <label class="note-switch"><input type="checkbox" data-field="reminderEnabled" aria-label="Bật nhắc nhở"${n.reminderEnabled ? ' checked' : ''}><span class="note-switch-track"></span></label>
+                    </div>`;
+                if (n.reminderEnabled) {
+                    const opts = OFFSETS.map(([m, l]) => `<option value="${m}"${!custom && n.reminderOffset === m ? ' selected' : ''}${n.time ? '' : ' disabled'}>${l}</option>`).join('')
+                        + `<option value="custom"${custom ? ' selected' : ''}>Chọn giờ nhắc riêng…</option>`;
+                    html += `<div class="mt-2.5 flex flex-wrap items-center gap-2">
+                        <select data-field="reminderOffset" class="note-input" style="width:auto;flex:1 1 150px" aria-label="Nhắc trước">${opts}</select>
+                        ${custom ? `<input type="datetime-local" data-field="reminderTime" class="note-input" style="width:auto;flex:1 1 190px" value="${noteEsc(n.reminderTime)}" aria-label="Thời điểm nhắc">` : ''}
+                    </div>
+                    ${!n.time ? '<p class="text-[11px] text-slate-400 mt-1.5">Đặt "Thời gian thực hiện" để dùng kiểu nhắc trước.</p>' : ''}
+                    <p class="text-[11px] font-semibold mt-1.5 ${st.cls}" data-role="reminder-status">${noteEsc(st.text)}</p>
+                    ${ReminderService.systemEnabled() ? '' : '<button type="button" data-act="open-notify-settings" data-role="notify-hint" class="text-[11px] font-bold text-indigo-600 hover:underline mt-1">Bật thông báo trình duyệt</button>'}`;
+                }
+                return html + '</div>';
+            }
+
+            function optionsHTML(n) {
+                const pri = ['low', 'medium', 'high'].map(p => `<button type="button" data-act="priority" data-value="${p}" aria-pressed="${n.priority === p}">${PRIORITY_LABELS[p]}</button>`).join('');
+                return `<div class="mt-2.5 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="note-label">Thời gian thực hiện</label>
+                            <div class="flex items-center gap-1">
+                                <input type="time" data-field="time" class="note-input" value="${noteEsc(n.time)}" aria-label="Thời gian thực hiện">
+                                ${n.time ? CLEAR_TIME_BTN : ''}
+                            </div></div>
+                        <div><label class="note-label">Môn học liên kết</label>
+                            <select data-field="linkedTaskId" class="note-input" aria-label="Môn học liên kết">${taskOptionsHTML(n)}</select></div>
+                    </div>
+                    <div><label class="note-label">Mức độ ưu tiên</label><div class="note-seg" role="group" aria-label="Mức độ ưu tiên">${pri}</div></div>
+                    ${reminderHTML(n)}
+                </div>`;
+            }
+
+            const TOOLS = [
+                ['fontSize', '3', 'A', 'Chữ thường', 'text-xs'], ['fontSize', '5', 'A+', 'Chữ lớn', 'text-sm font-extrabold'],
+                ['bold', null, '<i class="fa-solid fa-bold"></i>', 'In đậm'], ['italic', null, '<i class="fa-solid fa-italic"></i>', 'In nghiêng'],
+                ['underline', null, '<i class="fa-solid fa-underline"></i>', 'Gạch chân'], ['insertUnorderedList', null, '<i class="fa-solid fa-list-ul"></i>', 'Danh sách']
+            ];
+            function toolbarHTML() {
+                return `<div class="note-toolbar" role="toolbar" aria-label="Định dạng">` +
+                    TOOLS.map(([cmd, val, label, title, extra]) => `<button type="button" class="note-tool ${extra || ''}" data-cmd="${cmd}" data-val="${val ?? ''}" title="${title}" aria-label="${title}">${label}</button>`).join('') +
+                    `<span class="w-px h-4 bg-slate-200 mx-1 shrink-0"></span>
+                     <label class="note-tool relative cursor-pointer" title="Màu chữ"><input type="color" data-act="color" value="#0f172a" class="w-5 h-5 p-0 border-0 rounded cursor-pointer bg-transparent" aria-label="Màu chữ"></label></div>`;
+            }
+
+            function collapsedHTML(n) {
+                const title = (n.title || '').trim(), text = NoteSanitizer.toText(n.content);
+                const titleHtml = title ? noteEsc(title) : `<span class="italic font-medium text-slate-400">${text ? 'Không có tiêu đề' : 'Ghi chú trống'}</span>`;
+                return `<div class="flex items-start gap-2.5">
+                    <label class="note-check-hit"><input type="checkbox" class="note-check" data-act="toggle" aria-label="Đánh dấu hoàn thành"${n.completed ? ' checked' : ''}></label>
+                    <div class="note-card-main flex-1 min-w-0 cursor-pointer" data-act="expand" role="button" tabindex="0" aria-expanded="false" aria-label="Mở để chỉnh sửa ghi chú">
+                        <div class="note-title text-sm font-bold text-slate-900 truncate">${titleHtml}</div>
+                        ${text ? `<div class="note-preview text-xs text-slate-500 leading-relaxed mt-0.5">${noteEsc(text.slice(0, 300))}</div>` : ''}
+                        <div class="flex flex-wrap gap-1.5 mt-2 empty:hidden" data-role="chips">${metaChips(n)}</div>
+                    </div>
+                    <button type="button" class="note-icon-btn hover:!text-rose-600" data-act="delete" title="Xóa ghi chú" aria-label="Xóa ghi chú"><i class="fa-regular fa-trash-can"></i></button>
+                </div>`;
+            }
+
+            function expandedHTML(n) {
+                if (!optionsInit.has(n.id)) { optionsInit.add(n.id); if (hasOptions(n)) optionsOpen.add(n.id); }   // lần đầu: tự mở nếu note đã có tùy chọn
+                const open = optionsOpen.has(n.id);
+                return `<div class="flex items-center gap-2">
+                    <label class="note-check-hit"><input type="checkbox" class="note-check" data-act="toggle" aria-label="Đánh dấu hoàn thành"${n.completed ? ' checked' : ''}></label>
+                    <input type="text" data-field="title" class="note-title-input flex-1 min-w-0" placeholder="Tiêu đề (tùy chọn)" maxlength="200" autocomplete="off" aria-label="Tiêu đề" value="${noteEsc(n.title)}">
+                    <button type="button" class="note-icon-btn" data-act="collapse" title="Thu gọn" aria-label="Thu gọn"><i class="fa-solid fa-chevron-up"></i></button>
+                    <button type="button" class="note-icon-btn hover:!text-rose-600" data-act="delete" title="Xóa ghi chú" aria-label="Xóa ghi chú"><i class="fa-regular fa-trash-can"></i></button>
+                </div>
+                <div class="mt-2">${toolbarHTML()}<div class="note-content-input note-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Nội dung ghi chú" data-field="content" placeholder="Nhập nội dung ghi chú..."></div></div>
+                <div class="mt-3">
+                    <button type="button" class="note-opt-toggle" data-act="toggle-options" aria-expanded="${open}">
+                        <i class="fa-solid fa-sliders"></i> Tùy chọn: giờ, ưu tiên, nhắc nhở <i class="fa-solid fa-chevron-${open ? 'up' : 'down'} text-[9px]"></i>
+                    </button>
+                    <div data-role="options">${open ? optionsHTML(n) : ''}</div>
+                </div>`;
+            }
+
+            function buildCard(n) {
+                const el = document.createElement('div');
+                const expanded = expandedId === n.id;
+                el.className = 'note-card' + (expanded ? ' is-expanded' : '') + (n.completed ? ' is-done' : '');
+                el.dataset.noteId = n.id;
+                el.dataset.priority = n.priority;
+                el.innerHTML = expanded ? expandedHTML(n) : collapsedHTML(n);
+                if (expanded) el.querySelector('[data-field="content"]').innerHTML = n.content;   // n.content đã được sanitize ở Data Layer
+                return el;
+            }
+
+            function replaceCard(id, focusSel) {
+                const old = cardEl(id); if (!old) return null;
+                const n = NoteStore.get(dateStr, id);
+                if (!n) { old.remove(); return null; }
+                const fresh = buildCard(n);
+                old.replaceWith(fresh);
+                if (focusSel) { const t = fresh.querySelector(focusSel); if (t) t.focus({ preventScroll: true }); }
+                return fresh;
+            }
+
+            function emptyHTML() {
+                return `<div id="empty-notes-msg" class="text-center py-10 px-4">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mb-3"><i class="fa-regular fa-note-sticky text-xl"></i></div>
+                    <p class="text-sm font-bold text-slate-700">Chưa có ghi chú cho ngày này</p>
+                    <p class="text-xs text-slate-400 mt-1">Nhấn "Thêm ghi chú" để ghi lại việc cần làm hoặc nhắc nhở.</p></div>`;
+            }
+
+            function renderList() {
+                const list = listEl();
+                const items = NoteStore.list(dateStr);
+                list.innerHTML = '';
+                if (!items.length) { list.innerHTML = emptyHTML(); return; }
+                items.forEach(n => list.appendChild(buildCard(n)));
+            }
+
+            function renderHeader() {
+                const d = dayjs(dateStr);
+                const today = d.isSame(dayjs(), 'day') ? ' · Hôm nay' : '';
+                $('note-drawer-subtitle').textContent = `${DAYS_OF_WEEK[d.isoWeekday() - 1]} · ${d.format('DD/MM/YYYY')}${today}`;
+            }
+
+            function renderStatus(s, at) {
+                const map = {
+                    idle: ['text-slate-400', 'fa-regular fa-circle-check', 'Tự động lưu'],
+                    saving: ['text-slate-500', 'fa-solid fa-circle-notch fa-spin', 'Đang lưu...'],
+                    saved: ['text-emerald-600', 'fa-solid fa-circle-check', `Đã lưu lúc ${dayjs(at || new Date()).format('HH:mm')}`],
+                    error: ['text-rose-600', 'fa-solid fa-triangle-exclamation', 'Không thể lưu – có lỗi xảy ra']
+                }[s] || [];
+                const html = `<i class="${map[1]}"></i>${map[2]}`;
+                const a = $('note-save-status'), b = $('note-save-status-mobile');
+                if (a) { a.className = `text-[11px] font-semibold hidden sm:inline-flex items-center gap-1.5 ${map[0]}`; a.innerHTML = html; }
+                if (b) { b.className = `sm:hidden px-5 py-1.5 text-[11px] font-semibold border-b border-slate-50 shrink-0 flex items-center gap-1.5 ${map[0]}`; b.innerHTML = html; b.removeAttribute('aria-hidden'); }
+            }
+
+            // ----- mở / đóng -----
+            function open(d, opts) {
+                if (!d) return;
+                opts = opts || {};
+                clearTimeout(closeTimer);
+                if (isOpen && dateStr && dateStr !== d) { discardBlank(); NoteAutosave.flush(); }
+                const wasOpen = isOpen;
+                dateStr = d;
+                defaultTime = opts.defaultTime || '';
+                defaultTaskId = (opts.taskId === undefined) ? null : opts.taskId;
+                expandedId = opts.focusNoteId || null;
+                if (!wasOpen) { sessionNew.clear(); opener = opts.opener || document.activeElement; }
+                renderHeader();
+                renderList();
+                renderStatus(NoteAutosave.isDirty ? 'saving' : (NoteAutosave.status === 'error' ? 'error' : 'idle'), NoteAutosave.lastSavedAt);
+
+                const el = $('note-drawer');
+                el.classList.add('is-mounted');
+                void el.offsetWidth;
+                el.classList.add('is-open');
+                el.setAttribute('aria-hidden', 'false');
+                isOpen = true;
+                syncViewport();
+                const panel = $('note-drawer-panel');
+                if (opts.focusNoteId) {
+                    const c = cardEl(opts.focusNoteId);
+                    if (c) { c.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }
+                    else panel.focus({ preventScroll: true });
+                } else panel.focus({ preventScroll: true });
+            }
+
+            function discardBlank() {
+                if (!dateStr) return;
+                sessionNew.forEach(id => { const n = NoteStore.get(dateStr, id); if (n && NoteStore.isBlankNote(n)) NoteStore.remove(dateStr, id, { source: 'system' }); });
+                sessionNew.clear();
+            }
+
+            function close() {
+                if (!isOpen) return;
+                const closingDate = dateStr;
+                discardBlank();
+                const ok = NoteAutosave.flush();     // ghi mọi thay đổi còn trong hàng đợi debounce trước khi đóng
+                isOpen = false;
+                if (!ok) Toast.show({ tone: 'error', icon: 'fa-triangle-exclamation', title: 'Không thể lưu ghi chú', message: 'Ghi chú vẫn được giữ trong phiên này.', detail: 'Hệ thống sẽ tự thử lưu lại.', duration: 10000 });
+                const el = $('note-drawer');
+                el.classList.remove('is-open');
+                el.setAttribute('aria-hidden', 'true');
+                closeTimer = setTimeout(() => {
+                    el.classList.remove('is-mounted');
+                    listEl().innerHTML = '';
+                    dateStr = null; expandedId = null; optionsOpen.clear(); optionsInit.clear();
+                    let back = opener && opener.isConnected ? opener : document.querySelector(`[data-note-open="${closingDate}"]`);
+                    opener = null;
+                    if (back && back.focus) back.focus({ preventScroll: true });
+                }, reducedMotion() ? 0 : 380);
+            }
+
+            // ----- thao tác trên note -----
+            function patch(id, p) { return NoteStore.update(dateStr, id, p, { source: 'ui' }); }
+
+            function addNote() {
+                if (!dateStr) return;
+                for (const id of sessionNew) {            // đã có note trống vừa tạo -> dùng lại, không tạo thêm rác
+                    const n = NoteStore.get(dateStr, id);
+                    if (n && NoteStore.isBlankNote(n)) { setExpanded(id, true); return; }
+                }
+                const note = NoteStore.create(dateStr, { time: defaultTime, linkedTaskId: defaultTaskId }, { source: 'ui' });
+                sessionNew.add(note.id);
+                expandedId = note.id;
+                renderList();
+                const c = cardEl(note.id);
+                if (c) { c.classList.add('note-enter'); c.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }); const t = c.querySelector('[data-field="title"]'); if (t) t.focus({ preventScroll: true }); }
+            }
+
+            function setExpanded(id, focus) {
+                const prev = expandedId;
+                expandedId = id;
+                if (prev && prev !== id) replaceCard(prev);
+                const c = replaceCard(id);
+                if (!c) return;
+                c.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+                if (focus) { const t = c.querySelector('[data-field="title"]'); if (t) t.focus({ preventScroll: true }); }
+                else if (window.matchMedia && matchMedia('(pointer: fine)').matches) {
+                    const ed = c.querySelector('[data-field="content"]');
+                    if (ed) { ed.focus({ preventScroll: true }); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+                }
+            }
+            function collapse(id) { if (expandedId === id) expandedId = null; replaceCard(id); }
+
+            function deleteNote(id) {
+                const res = NoteStore.remove(dateStr, id, { source: 'ui' });
+                if (!res) return;
+                sessionNew.delete(id); optionsOpen.delete(id); optionsInit.delete(id); if (expandedId === id) expandedId = null;
+                const el = cardEl(id);
+                const done = () => { if (el) el.remove(); if (!listEl().querySelector('.note-card')) listEl().innerHTML = emptyHTML(); };
+                if (!el || reducedMotion()) done();
+                else { el.style.maxHeight = el.offsetHeight + 'px'; el.style.overflow = 'hidden'; el.classList.add('note-leave'); setTimeout(done, 260); }
+                if (!NoteStore.isBlankNote(res.note)) {
+                    const d = dateStr, t = (res.note.title || '').trim() || NoteSanitizer.toText(res.note.content).slice(0, 60) || 'Ghi chú không có tiêu đề';
+                    Toast.show({ tone: 'slate', icon: 'fa-trash-can', title: 'Đã xóa ghi chú', message: t, duration: 7000, key: 'undo-delete',
+                        actions: [{ label: 'Hoàn tác', primary: true, onClick: () => { NoteStore.restore(d, res.note, { source: 'undo' }); } }] });
+                }
+            }
+
+            function defaultCustomDT() {
+                const now = dayjs();
+                if (now.isSame(dateStr, 'day')) { const m = now.add(10, 'minute'); return m.add((5 - m.minute() % 5) % 5, 'minute').format(DT_FMT); }
+                return `${dateStr}T07:30`;
+            }
+
+            function refreshReminderStatus(card, n) {
+                const el = card && card.querySelector('[data-role="reminder-status"]');
+                if (!el) return;
+                const st = reminderStatus(n);
+                el.className = `text-[11px] font-semibold mt-1.5 ${st.cls}`;
+                el.textContent = st.text;
+            }
+            function syncCardMeta(card, n) {     // cập nhật tại chỗ, không dựng lại card (giữ nguyên caret khi đang gõ)
+                card.dataset.priority = n.priority;
+                card.classList.toggle('is-done', n.completed);
+                const chips = card.querySelector('[data-role="chips"]'); if (chips) chips.innerHTML = metaChips(n);
+            }
+
+            // Ô giờ (<input type="time">) KHÔNG bao giờ được dựng lại khi đang gõ: dựng lại sẽ mất focus + mất trạng thái nhập dở
+            // (caret nhảy về ô giờ, số đầu bị reset). Mọi phần phụ thuộc vào giờ được cập nhật tại chỗ ở đây.
+            const isPartialInput = (t) => t.value === '' && !!t.validity && t.validity.badInput;   // một ô giờ/phút còn trống, chưa thành giá trị hợp lệ
+
+            function syncTimeDependents(card, n) {
+                syncCardMeta(card, n);
+                const ti = card.querySelector('[data-field="time"]');
+                if (ti && ti.parentElement) {
+                    const row = ti.parentElement, btn = row.querySelector('[data-act="clear-time"]');
+                    if (n.time && !btn) row.insertAdjacentHTML('beforeend', CLEAR_TIME_BTN);
+                    else if (!n.time && btn) btn.remove();
+                }
+                const box = card.querySelector('.note-reminder-box');
+                if (box && box.dataset.sig !== reminderSig(n)) box.outerHTML = reminderHTML(n);    // chỉ dựng lại khung nhắc nhở, không đụng tới ô giờ
+                refreshReminderStatus(card, n);
+            }
+
+            function commitTime(card, t) {
+                if (isPartialInput(t)) return null;                      // đang gõ dở -> chờ đủ giờ + phút
+                const id = card.dataset.noteId, n0 = NoteStore.get(dateStr, id); if (!n0) return null;
+                const p = { time: t.value };
+                if (!t.value && n0.reminderEnabled && n0.reminderOffset !== null) p.reminderOffset = null;   // xóa giờ -> chuyển sang giờ nhắc riêng
+                const n = (n0.time === toTimeStr(t.value) && !('reminderOffset' in p)) ? n0 : patch(id, p);
+                if (n) syncTimeDependents(card, n);
+                return n;
+            }
+            const toTimeStr = (v) => (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d/.test(v)) ? v.slice(0, 5) : '';
+
+            function execFormat(btn) {
+                const host = btn.closest('.note-card').querySelector('[data-field="content"]');
+                if (!host) return;
+                if (document.activeElement !== host) { restoreSelection(host); }
+                document.execCommand(btn.dataset.cmd, false, btn.dataset.val || null);
+                host.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            function restoreSelection(host) {
+                host.focus({ preventScroll: true });
+                if (savedRange && savedHost === host) { const s = getSelection(); s.removeAllRanges(); s.addRange(savedRange); }
+            }
+
+            // ----- sự kiện trong danh sách (event delegation) -----
+            function bind() {
+                const list = listEl(), panel = $('note-drawer-panel');
+                const cardOf = (t) => t.closest && t.closest('.note-card');
+
+                list.addEventListener('input', (e) => {
+                    const t = e.target, card = cardOf(t); if (!card) return;
+                    const id = card.dataset.noteId, f = t.dataset && t.dataset.field;
+                    if (!f) return;
+                    let n = null;
+                    if (f === 'title') n = patch(id, { title: t.value });
+                    else if (f === 'content') n = patch(id, { content: t.innerHTML });
+                    else if (f === 'time') { commitTime(card, t); return; }
+                    else if (f === 'reminderTime') { if (isPartialInput(t)) return; n = patch(id, { reminderTime: t.value }); }
+                    if (n) { if (f !== 'title' && f !== 'content') { syncCardMeta(card, n); refreshReminderStatus(card, n); } }
+                });
+
+                list.addEventListener('change', (e) => {
+                    const t = e.target, card = cardOf(t); if (!card) return;
+                    const id = card.dataset.noteId, f = t.dataset && t.dataset.field, a = t.dataset && t.dataset.act;
+                    if (a === 'toggle') {
+                        const n = patch(id, { completed: t.checked });
+                        if (n && n.completed) playAnim(card, 'note-flash');
+                        const fresh = replaceCard(id, '[data-act="toggle"]');
+                        if (fresh && n && n.completed && !reducedMotion()) playAnim(fresh, 'note-flash');
+                        return;
+                    }
+                    if (f === 'time') { commitTime(card, t); return; }      // cập nhật tại chỗ, không dựng lại card
+                    if (f === 'reminderEnabled') {
+                        const n = NoteStore.get(dateStr, id); if (!n) return;
+                        if (t.checked) {
+                            if (n.time) patch(id, { reminderEnabled: true, reminderOffset: n.reminderOffset !== null ? n.reminderOffset : 15 });
+                            else patch(id, { reminderEnabled: true, reminderOffset: null, reminderTime: n.reminderTime || defaultCustomDT() });
+                        } else patch(id, { reminderEnabled: false });
+                        optionsOpen.add(id);
+                        syncCardMeta(card, NoteStore.get(dateStr, id));
+                        replaceCard(id, '[data-field="reminderEnabled"]');
+                        return;
+                    }
+                    if (f === 'reminderOffset') {
+                        const n = NoteStore.get(dateStr, id); if (!n) return;
+                        if (t.value === 'custom') patch(id, { reminderOffset: null, reminderTime: n.reminderTime || defaultCustomDT() });
+                        else patch(id, { reminderOffset: Number(t.value) });
+                        syncCardMeta(card, NoteStore.get(dateStr, id));
+                        replaceCard(id, '[data-field="reminderOffset"]');
+                        return;
+                    }
+                    if (f === 'reminderTime') {
+                        if (isPartialInput(t)) return;
+                        const n = patch(id, { reminderTime: t.value });
+                        if (n) { syncCardMeta(card, n); refreshReminderStatus(card, n); }
+                        return;
+                    }
+                    if (f === 'linkedTaskId') {
+                        const task = getCalculatedTasks(state.schedule[dateStr] || []).find(x => String(x.id) === t.value);
+                        const n = patch(id, { linkedTaskId: t.value === '' ? null : (task ? task.id : t.value) });
+                        if (n) syncCardMeta(card, n);
+                    }
+                });
+
+                list.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-act], [data-cmd]'); if (!btn) return;
+                    if (btn.dataset.cmd) { execFormat(btn); return; }
+                    const card = cardOf(btn); if (!card) return;
+                    const id = card.dataset.noteId, a = btn.dataset.act;
+                    if (a === 'toggle' || a === 'color') return;                // xử lý ở 'change' / 'input'
+                    if (a === 'expand') setExpanded(id, false);
+                    else if (a === 'collapse') collapse(id);
+                    else if (a === 'delete') deleteNote(id);
+                    else if (a === 'toggle-options') {
+                        if (optionsOpen.has(id)) optionsOpen.delete(id); else optionsOpen.add(id);
+                        const n = NoteStore.get(dateStr, id), box = card.querySelector('[data-role="options"]');
+                        const open = optionsOpen.has(id);
+                        if (box && n) box.innerHTML = open ? optionsHTML(n) : '';
+                        btn.setAttribute('aria-expanded', String(!!open));
+                        btn.lastElementChild.className = `fa-solid fa-chevron-${open ? 'up' : 'down'} text-[9px]`;
+                    }
+                    else if (a === 'priority') {
+                        const n = patch(id, { priority: btn.dataset.value });
+                        btn.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+                        if (n) syncCardMeta(card, n);
+                    }
+                    else if (a === 'clear-time') {
+                        const ti = card.querySelector('[data-field="time"]');
+                        if (ti) { ti.value = ''; commitTime(card, ti); ti.focus({ preventScroll: true }); }
+                    }
+                    else if (a === 'open-notify-settings') openNotifySettings();
+                });
+
+                // giữ vùng chọn của editor khi bấm nút định dạng
+                list.addEventListener('mousedown', (e) => { if (e.target.closest('[data-cmd]')) e.preventDefault(); });
+                list.addEventListener('pointerdown', (e) => {
+                    const c = e.target.closest('[data-act="color"]');
+                    if (c) { const host = cardOf(c).querySelector('[data-field="content"]'); const s = getSelection(); if (s.rangeCount && host.contains(s.anchorNode)) { savedRange = s.getRangeAt(0).cloneRange(); savedHost = host; } }
+                });
+                list.addEventListener('input', (e) => {
+                    if (!e.target.matches || !e.target.matches('[data-act="color"]')) return;
+                    const host = savedHost && savedHost.isConnected ? savedHost : null; if (!host) return;
+                    restoreSelection(host);
+                    document.execCommand('foreColor', false, e.target.value);
+                    host.dispatchEvent(new Event('input', { bubbles: true }));
+                });
+                document.addEventListener('selectionchange', () => {
+                    if (!isOpen) return;
+                    const s = getSelection(); if (!s.rangeCount) return;
+                    const node = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement);
+                    const host = node && node.closest && node.closest('[data-field="content"]');
+                    if (host && list.contains(host)) { savedRange = s.getRangeAt(0).cloneRange(); savedHost = host; }
+                });
+
+                // Dán / thả: chỉ nhận nội dung đã làm sạch (chặn HTML lạ chèn thẳng vào DOM)
+                list.addEventListener('paste', (e) => {
+                    const ed = e.target.closest && e.target.closest('[data-field="content"]'); if (!ed) return;
+                    e.preventDefault();
+                    const cd = e.clipboardData; if (!cd) return;
+                    const html = cd.getData('text/html');
+                    if (html) document.execCommand('insertHTML', false, NoteSanitizer.clean(html));
+                    else document.execCommand('insertText', false, cd.getData('text/plain'));
+                });
+                list.addEventListener('dragover', (e) => { if (e.target.closest && e.target.closest('[data-field="content"]')) e.preventDefault(); });
+                list.addEventListener('drop', (e) => {
+                    const ed = e.target.closest && e.target.closest('[data-field="content"]'); if (!ed) return;
+                    e.preventDefault();
+                    const text = e.dataTransfer && e.dataTransfer.getData('text/plain');
+                    if (text) { ed.focus({ preventScroll: true }); document.execCommand('insertText', false, text); }
+                });
+
+                list.addEventListener('keydown', (e) => {
+                    const t = e.target;
+                    if (t.dataset && t.dataset.field === 'title' && e.key === 'Enter') {
+                        e.preventDefault();
+                        const ed = cardOf(t).querySelector('[data-field="content"]');
+                        if (ed) { ed.focus({ preventScroll: true }); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+                    } else if (t.dataset && t.dataset.act === 'expand' && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault(); setExpanded(cardOf(t).dataset.noteId, false);
+                    }
+                });
+
+                // backdrop đóng; không cho cuộn trang phía sau
+                const bd = $('note-drawer-backdrop');
+                bd.addEventListener('pointerdown', (e) => { e.preventDefault(); close(); });
+                bd.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+
+                // giữ Tab trong drawer
+                panel.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Tab') return;
+                    const f = [...panel.querySelectorAll('button, input, select, textarea, [contenteditable="true"], [tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null);
+                    if (!f.length) return;
+                    const first = f[0], last = f[f.length - 1], cur = document.activeElement;
+                    if (e.shiftKey && (cur === first || cur === panel)) { e.preventDefault(); last.focus(); }
+                    else if (!e.shiftKey && cur === last) { e.preventDefault(); first.focus(); }
+                });
+
+                // bàn phím ảo trên điện thoại: đẩy bottom sheet lên trên bàn phím
+                if (window.visualViewport) { visualViewport.addEventListener('resize', syncViewport); visualViewport.addEventListener('scroll', syncViewport); }
+            }
+
+            function syncViewport() {
+                const panel = $('note-drawer-panel'), vv = window.visualViewport;
+                if (!panel) return;
+                const mobile = window.matchMedia('(max-width: 639px)').matches;
+                if (!mobile || !vv || !isOpen) { panel.style.removeProperty('bottom'); panel.style.removeProperty('max-height'); return; }
+                panel.style.bottom = Math.max(0, window.innerHeight - vv.height - vv.offsetTop) + 'px';
+                panel.style.maxHeight = Math.round(vv.height * 0.96) + 'px';
+            }
+
+            // thay đổi dữ liệu không xuất phát từ Drawer (nhắc nhở, toast, hoàn tác...)
+            function onDataChange(evt) {
+                if (!isOpen || evt.dateStr !== dateStr || evt.source === 'ui') return;
+                if (evt.type === 'update') {
+                    if (evt.keys.length === 1 && evt.keys[0] === 'reminderNotifiedAt') { const c = cardEl(evt.id), n = NoteStore.get(dateStr, evt.id); if (c && n) { refreshReminderStatus(c, n); syncCardMeta(c, n); } }
+                    else replaceCard(evt.id);
+                } else renderList();
+            }
+            function refreshHints() {   // sau khi bật/tắt thông báo trình duyệt, ẩn/hiện gợi ý trong card
+                if (!isOpen) return;
+                document.querySelectorAll('[data-role="notify-hint"]').forEach(b => { if (ReminderService.systemEnabled()) b.remove(); });
+            }
+
+            return { open, close, addNote, bind, renderStatus, onDataChange, refreshHints, get isOpen() { return isOpen; } };
+        })();
+
+        // API công khai giữ tương thích tên hàm cũ
+        function openDailyNotesPanel(dateStr, defaultTime, taskId) { NoteUI.open(dateStr, { defaultTime, taskId }); }
+        function closeDailyNotesPanel() { NoteUI.close(); }
+
+        // ---------------------------------------------------------------------
+        // NoteSystem – Event Logic: nối Data ↔ Storage ↔ Indicator ↔ UI ↔ Reminder
+        // ---------------------------------------------------------------------
+        const NoteSystem = {
+            init() {
+                if (NoteSystem._ready) return;
+                NoteSystem._ready = true;
+
+                // 1) Một lần nhấn vào khu Note trên header ngày -> mở Drawer (ủy quyền sự kiện, không phụ thuộc lần render lại)
+                const grid = document.getElementById('timetable-grid');
+                grid.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-note-open]');
+                    if (!btn) return;
+                    e.preventDefault(); e.stopPropagation();
+                    NoteUI.open(btn.dataset.noteOpen, { opener: btn });
+                });
+
+                // 2) Mỗi thay đổi dữ liệu: lưu (debounce) -> cập nhật chỉ báo của đúng ngày -> cập nhật Drawer
+                NoteStore.subscribe(() => NoteAutosave.schedule());
+                NoteStore.subscribe((evt) => NoteIndicator.refresh(evt.dateStr));
+                NoteStore.subscribe((evt) => NoteUI.onDataChange(evt));
+                NoteAutosave.onStatus((s, at) => NoteUI.renderStatus(s, at));
+                NoteUI.bind();
+
+                // 3) Đảm bảo dữ liệu được ghi khi đóng trang / chuyển tab
+                const flush = () => NoteAutosave.flush();
+                window.addEventListener('pagehide', flush);
+                window.addEventListener('beforeunload', flush);
+                document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+                renderNotifySettings();
+                ReminderService.start();
+            }
+        };
 
         // --- CẤU HÌNH BIỂU ĐỒ ---
         Chart.defaults.color = '#64748b';
