@@ -1217,24 +1217,87 @@
             sc.scrollTo({ top: Math.max(0, minutesToGridPx(mins) - 150), behavior: (smooth && !reducedMotion()) ? 'smooth' : 'auto' });
         }
 
-        // Vùng thả: preview vạch giờ snap 15 phút, không nhấp nháy khi rê qua thẻ con
+        // =====================================================================
+        // SNAP THÔNG MINH THEO TỐC ĐỘ KÉO
+        // Kéo nhanh / biên độ lớn  -> mốc 15 phút (thô, di chuyển nhanh)
+        // Kéo chậm / gần dừng      -> mốc 5 phút  (tinh, chỉnh chính xác)
+        // Có "độ trễ" (hysteresis) để mốc không nhảy qua lại khi tốc độ dao động.
+        // 1px = 1 phút (HOUR_HEIGHT = 60) nên ngưỡng tính bằng px/ms.
+        // =====================================================================
+        function createSpeedSnap(opts) {
+            const o = Object.assign({
+                coarse: 15,          // mốc khi kéo nhanh
+                fine: 5,             // mốc khi kéo chậm
+                window: 150,         // đo tốc độ trên quãng đường đi được trong ngần này ms gần nhất
+                fastAbove: 0.075,     // > ~75 px/s  => về mốc 15' NGAY LẬP TỨC
+                slowBelow: 0.05,     // < ~50 px/s  => bắt đầu tính giờ để sang mốc 5'
+                dwell: 500           // phải chậm/đứng liên tục ngần này ms mới sang mốc 5'
+            }, opts || {});
+            let lx = 0, ly = 0, slowSince = 0, step = o.coarse;
+            let segs = [];           // [{t, d}] các đoạn di chuyển gần đây
+
+            function speedNow(t) {
+                const from = t - o.window;
+                while (segs.length && segs[0].t < from) segs.shift();
+                if (!segs.length) return 0;       // đứng yên => không có đoạn nào => 0
+                let d = 0;
+                for (const s of segs) d += s.d;
+                // Chia cho khoảng thời gian thực tế (tối thiểu 60ms) để cú kéo vừa bắt đầu không bị đo thấp
+                const span = Math.min(o.window, Math.max(60, t - segs[0].t + 16));
+                return d / span;
+            }
+            const api = {
+                get step() { return step; },
+                reset(x, y) {
+                    lx = x || 0; ly = y || 0; segs = [];
+                    slowSince = performance.now(); step = o.coarse;
+                },
+                // Gọi mỗi khi con trỏ di chuyển
+                feed(x, y) {
+                    const t = performance.now();
+                    const d = Math.hypot(x - lx, y - ly);
+                    lx = x; ly = y;
+                    if (d > 0) segs.push({ t, d });
+                    return api.evaluate();
+                },
+                // Đang tự cuộn (con trỏ đứng yên nhưng lưới chạy nhanh) -> giữ mốc 15'
+                boost() {
+                    const t = performance.now();
+                    segs.push({ t, d: o.fastAbove * o.window * 2 });
+                    slowSince = 0; step = o.coarse;
+                    return step;
+                },
+                // Gọi định kỳ (kể cả khi con trỏ đứng yên) để cập nhật mốc
+                evaluate() {
+                    const t = performance.now();
+                    const v = speedNow(t);
+                    if (v > o.fastAbove) {            // nhanh lên -> sang 15' ngay, không chờ
+                        step = o.coarse; slowSince = 0;
+                    } else if (step === o.coarse) {
+                        if (v < o.slowBelow) {        // chậm -> phải chậm đủ lâu mới sang 5'
+                            if (!slowSince) slowSince = t;
+                            else if (t - slowSince >= o.dwell) { step = o.fine; slowSince = 0; }
+                        } else slowSince = 0;         // tốc độ trung bình -> giữ nguyên, huỷ đếm giờ
+                    }
+                    return step;
+                }
+            };
+            return api;
+        }
+
+        // Vùng thả: preview vạch giờ snap thông minh (15' khi kéo nhanh, 5' khi kéo chậm), không nhấp nháy khi rê qua thẻ con
         function attachDropZone(col, dateStr) {
             let preview = null;
+            const snap = createSpeedSnap();
+            let snapActive = false, idleTimer = null, lastEv = null;
             const getDropMins = (e) => {
                 const rect = col.getBoundingClientRect();
                 const dropPx = Math.max(0, e.clientY - rect.top);
                 const dropMins = Math.floor(gridPxToMinutes(dropPx));
-                return Math.min(23 * 60 + 45, Math.max(START_HOUR * 60, Math.floor(dropMins / 15) * 15));
+                const step = snap.step;
+                return Math.min(23 * 60 + 55, Math.max(START_HOUR * 60, Math.floor(dropMins / step) * step));
             };
-            const clear = () => {
-                col.classList.remove('drag-over');
-                if (preview) { preview.remove(); preview = null; }
-            };
-            col.__clearDrop = clear;
-            col.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
-                col.classList.add('drag-over');
+            const render = (e) => {
                 const mins = getDropMins(e);
                 if (!preview) {
                     preview = document.createElement('div');
@@ -1243,11 +1306,41 @@
                     col.appendChild(preview);
                 }
                 preview.style.top = `${minutesToGridPx(mins)}px`;
-                preview.firstChild.textContent = minsToTime(mins);
+                preview.firstChild.textContent = snap.step < 15 ? `${minsToTime(mins)} · mốc ${snap.step}'` : minsToTime(mins);
+            };
+            // Con trỏ đứng yên thì sự kiện dragover thưa/không có -> tự đánh giá lại để chuyển sang mốc 5'
+            const scheduleIdleCheck = () => {
+                clearTimeout(idleTimer);
+                idleTimer = setTimeout(() => {
+                    if (!snapActive || !lastEv) return;
+                    const before = snap.step;
+                    snap.evaluate();
+                    if (snap.step !== before) render(lastEv);
+                    scheduleIdleCheck();
+                }, 60);
+            };
+            const clear = () => {
+                col.classList.remove('drag-over');
+                if (preview) { preview.remove(); preview = null; }
+                snapActive = false; lastEv = null;
+                clearTimeout(idleTimer);
+            };
+            col.__clearDrop = clear;
+            col.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+                col.classList.add('drag-over');
+                if (!snapActive) { snap.reset(e.clientX, e.clientY); snapActive = true; }
+                else if (e.clientX !== (lastEv && lastEv.clientX) || e.clientY !== (lastEv && lastEv.clientY)) snap.feed(e.clientX, e.clientY);
+                else snap.evaluate();   // trình duyệt lặp lại dragover dù chuột không nhúc nhích
+                lastEv = { clientX: e.clientX, clientY: e.clientY };
+                render(lastEv);
+                scheduleIdleCheck();
             });
             col.addEventListener('dragleave', (e) => { if (!col.contains(e.relatedTarget)) clear(); });
             col.addEventListener('drop', (e) => {
                 e.preventDefault();
+                snap.evaluate();
                 const mins = getDropMins(e);
                 clear();
                 if (state.draggedSubjectId) openTaskModal(dateStr, state.draggedSubjectId, null, minsToTime(mins));
@@ -1264,7 +1357,7 @@
         function initTaskLongPressMove() {
             const HOLD_MS = 420;       // thời gian giữ để nhấc thẻ
             const MOVE_TOLERANCE = 8;  // nhúc nhích quá ngưỡng này khi đang giữ => huỷ (để còn cuộn trang)
-            const SNAP = 15;           // làm tròn 15 phút (giống thả từ bảng môn học)
+            // Mốc làm tròn do createSpeedSnap quyết định: 15' khi kéo nhanh, 5' khi kéo chậm
             const EDGE = 70;           // vùng mép để tự cuộn
             const scroller = document.getElementById('timetable-scroll-container');
             const grid = document.getElementById('timetable-grid');
@@ -1355,8 +1448,10 @@
                     duration: parseInt(p.task.duration) || 60,
                     x: p.startX, y: p.startY,
                     offX: p.startX - rect.left, offY: p.startY - rect.top,
-                    target: null, raf: 0, targetCol: null
+                    target: null, raf: 0, targetCol: null,
+                    snap: createSpeedSnap(), lastStep: 15
                 };
+                drag.snap.reset(p.startX, p.startY);
                 try { el.setPointerCapture(p.pointerId); } catch (_) {}
                 try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {}   // rung nhẹ trên điện thoại
 
@@ -1380,6 +1475,7 @@
 
                 const rc = best.getBoundingClientRect();
                 const topPx = (g.y - g.offY) - rc.top;                  // mép trên của thẻ so với đầu lưới giờ
+                const SNAP = g.snap.step;
                 let mins = Math.round(gridPxToMinutes(topPx) / SNAP) * SNAP;
                 const minStart = START_HOUR * 60;
                 const maxStart = Math.max(minStart, END_HOUR * 60 - g.duration);
@@ -1415,7 +1511,7 @@
                 g.preview.style.height = `${Math.max(28, (g.duration / 60) * HOUR_HEIGHT)}px`;
                 g.preview.classList.toggle('invalid', !t.valid);
                 g.preview.firstChild.textContent = t.locked ? 'Ngày đã khóa'
-                    : (t.overlap ? 'Trùng giờ' : `${minsToTime(t.mins)} – ${fmtEnd(t.mins + g.duration)}`);
+                    : (t.overlap ? 'Trùng giờ' : `${minsToTime(t.mins)} – ${fmtEnd(t.mins + g.duration)}` + (g.snap.step < 15 ? ` · mốc ${g.snap.step}'` : ''));
             }
 
             // Tự cuộn khi kéo sát mép khung thời khóa biểu
@@ -1426,6 +1522,9 @@
                 const k = (d) => Math.min(1, Math.max(0, d / EDGE));
                 const dy = k(EDGE - (g.y - sr.top)) * -1 + k(EDGE - (sr.bottom - g.y));
                 const dx = k(EDGE - (g.x - sr.left)) * -1 + k(EDGE - (sr.right - g.x));
+                if (dy || dx) g.snap.boost();           // đang tự cuộn => coi là kéo nhanh
+                else if (g.snap.evaluate() !== g.lastStep) updateDrag();   // đứng yên/chậm lại => đổi mốc dù chưa có pointermove
+                g.lastStep = g.snap.step;
                 if (dy || dx) {
                     const bt = scroller.scrollTop, bl = scroller.scrollLeft;
                     scroller.scrollTop += dy * 16;
@@ -1517,6 +1616,8 @@
                 }
                 if (drag && e.pointerId === drag.pointerId) {
                     drag.x = e.clientX; drag.y = e.clientY;
+                    drag.snap.feed(e.clientX, e.clientY);
+                    drag.lastStep = drag.snap.step;
                     updateDrag();
                 }
             });
