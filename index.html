@@ -102,6 +102,17 @@
             background-color: rgba(250, 250, 250, 0.7); 
         }
 
+        /* BTVN Trường: tên môn mờ nằm phía sau nội dung thẻ */
+        .hw-watermark {
+            position: absolute; inset: 0; z-index: 0; pointer-events: none; user-select: none;
+            display: flex; align-items: center; justify-content: center;
+            container-type: inline-size; overflow: hidden;
+            font-weight: 900; line-height: 1; letter-spacing: -0.02em; white-space: nowrap;
+            opacity: 0.13; color: currentColor;
+        }
+        .task-item.has-hw-watermark > *:not(.hw-watermark) { position: relative; z-index: 1; }
+        .hw-subject-option.is-selected { background: #0f172a; color: #fff; }
+
         /* Time Blocking Absolute Position Card */
         .task-item {
             position: absolute;
@@ -806,7 +817,7 @@
 
     <!-- TASK MODAL -->
     <div id="modal-task" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-md modal-panel" id="modal-task-content">
+        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-md modal-panel max-h-[90vh] overflow-y-auto overscroll-contain" id="modal-task-content">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="modal-task-title">
                     <i class="fa-regular fa-clock text-slate-500"></i> Thiết Lập Môn Học
@@ -892,6 +903,17 @@
                         <input type="time" id="school-afternoon-end" value="17:00" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
                     </div>
                 </div>
+            </div>
+
+            <!-- HW SUBJECT FIELD (chỉ cho BTVN Trường) -->
+            <div id="hw-subject-field" class="hidden mb-6 space-y-2">
+                <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">Môn học</label>
+                <input type="hidden" id="input-hw-subject" value="">
+                <button type="button" id="btn-hw-subject" onclick="toggleHwSubjectList()" class="w-full flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-slate-900 transition">
+                    <span id="hw-subject-label" class="text-slate-400 font-semibold">Chọn môn...</span>
+                    <i id="hw-subject-caret" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
+                </button>
+                <div id="hw-subject-list" class="hidden border border-slate-200 rounded-xl bg-white divide-y divide-slate-100 shadow-sm max-h-48 overflow-y-auto overscroll-contain"></div>
             </div>
 
             <!-- REASON FIELD (For other_study / other_break) -->
@@ -2145,6 +2167,18 @@
                         `;
                     }
 
+                    if (task.subjectId === 'school_hw' && HW_SUBJECTS.includes(task.hwSubject)) {
+                        const len = task.hwSubject.length;
+                        const maxPx = Math.max(20, Math.min(heightPx * 0.8, 90));
+                        const wm = document.createElement('div');
+                        wm.className = 'hw-watermark';
+                        wm.setAttribute('aria-hidden', 'true');
+                        wm.style.fontSize = `min(${maxPx}px, ${(92 / (len * 0.7)).toFixed(1)}cqw)`;
+                        wm.textContent = task.hwSubject;
+                        taskEl.classList.add('has-hw-watermark');
+                        taskEl.insertBefore(wm, taskEl.firstChild);
+                    }
+
                     taskEl.dataset.taskId = task.id;
                     if (opts.popTaskId === task.id) taskEl.classList.add('task-pop');
                     else if (opts.completedTaskId === task.id) taskEl.classList.add('task-just-completed');
@@ -2217,6 +2251,61 @@
             hideModalError();
         }
 
+        // ---- BTVN Trường: chọn môn ----
+        const HW_SUBJECTS = ['Lí', 'Hóa', 'Toán', 'Văn', 'Anh', 'Tin', 'Sử', 'Địa', 'GDQP'];
+
+        function setHwSubject(name) {
+            const valid = HW_SUBJECTS.includes(name) ? name : '';
+            document.getElementById('input-hw-subject').value = valid;
+            const label = document.getElementById('hw-subject-label');
+            label.textContent = valid || 'Chọn môn...';
+            label.className = valid ? 'text-slate-900 font-bold' : 'text-slate-400 font-semibold';
+            document.querySelectorAll('#hw-subject-list .hw-subject-option').forEach(b => {
+                b.classList.toggle('is-selected', b.dataset.subject === valid);
+            });
+        }
+
+        function toggleHwSubjectList(forceOpen) {
+            const list = document.getElementById('hw-subject-list');
+            const open = typeof forceOpen === 'boolean' ? forceOpen : list.classList.contains('hidden');
+            list.classList.toggle('hidden', !open);
+            document.getElementById('hw-subject-caret').style.transform = open ? 'rotate(180deg)' : '';
+            if (open) {
+                const sel = list.querySelector('.is-selected');
+                if (sel) list.scrollTop = sel.offsetTop - 8;
+                requestAnimationFrame(() => list.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+            }
+        }
+
+        function selectHwSubject(name) {
+            setHwSubject(name);
+            toggleHwSubjectList(false);
+            hideModalError();
+        }
+
+        function initHwSubjectList() {
+            const list = document.getElementById('hw-subject-list');
+            if (list.dataset.ready) return;
+            list.innerHTML = HW_SUBJECTS.map(n =>
+                `<button type="button" data-subject="${n}" onclick="selectHwSubject('${n}')" class="hw-subject-option block w-full text-left px-3.5 py-2 text-sm font-bold text-slate-800 hover:bg-slate-100 transition">${n}</button>`
+            ).join('');
+            list.dataset.ready = '1';
+        }
+
+        document.addEventListener('wheel', (e) => {
+            const panel = document.getElementById('modal-task-content');
+            if (!panel || !document.getElementById('modal-task').classList.contains('is-open')) return;
+            const list = e.target.closest && e.target.closest('#hw-subject-list');
+            const box = list || panel;
+            const canScroll = box.scrollHeight > box.clientHeight;
+            const atTop = box.scrollTop <= 0 && e.deltaY < 0;
+            const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 1 && e.deltaY > 0;
+            if (!panel.contains(e.target) || !canScroll || atTop || atBottom) {
+                if (list && canScroll && !(atTop || atBottom)) return;
+                e.preventDefault();
+            }
+        }, { passive: false });
+
         function openTaskModal(dateStr, subjectId, taskId = null, overrideStartTime = null) {
             state.targetDropDate = dateStr;
             state.draggedSubjectId = subjectId;
@@ -2284,6 +2373,16 @@
             } else {
                 document.getElementById('reason-task-field').classList.add('hidden');
                 document.getElementById('input-task-reason').value = '';
+            }
+
+            if (subjectId === 'school_hw') {
+                initHwSubjectList();
+                document.getElementById('hw-subject-field').classList.remove('hidden');
+                setHwSubject((isEditing && existingTask && existingTask.hwSubject) ? existingTask.hwSubject : '');
+                toggleHwSubjectList(false);
+            } else {
+                document.getElementById('hw-subject-field').classList.add('hidden');
+                setHwSubject('');
             }
 
             hideModalError();
@@ -2366,10 +2465,13 @@
                 reason = document.getElementById('input-task-reason').value.trim();
             }
 
+            const hwSubject = state.draggedSubjectId === 'school_hw' ? document.getElementById('input-hw-subject').value : '';
+
             if (isEditing) {
                 const task = state.schedule[dateStr].find(t => t.id === state.editingTaskId);
                 if (task) { 
                     task.subjectId = state.draggedSubjectId; 
+                    if (hwSubject) task.hwSubject = hwSubject; else delete task.hwSubject;
                     task.startTime = candidateStartTime; 
                     task.duration = candidateDuration; 
                     if (state.draggedSubjectId === 'other_study' || state.draggedSubjectId === 'other_break') {
@@ -2383,6 +2485,7 @@
                 if (state.draggedSubjectId === 'other_study' || state.draggedSubjectId === 'other_break') {
                     newTask.reason = reason;
                 }
+                if (hwSubject) newTask.hwSubject = hwSubject;
                 state.schedule[dateStr].push(newTask);
                 animCtx.popTaskId = newTask.id;
             }
