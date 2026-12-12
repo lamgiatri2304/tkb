@@ -610,6 +610,179 @@
         .app-toast .t-btn:hover { background: #e2e8f0; }
         .app-toast .t-btn.is-primary { background: #4f46e5; color: #fff; }
         .app-toast .t-btn.is-primary:hover { background: #4338ca; }
+
+        /* =====================================================================
+           TIỆN ÍCH · POMODORO (đĩa than)
+           ===================================================================== */
+        .pomo-card { position: relative; overflow: hidden; --pomo-accent: #0f172a; }
+        .pomo-card[data-phase="break"] { --pomo-accent: #059669; }
+        .pomo-blob {
+            position: absolute; border-radius: 50%; filter: blur(70px); opacity: .45;
+            pointer-events: none; z-index: 0; animation: pomo-float 16s ease-in-out infinite alternate;
+        }
+        @keyframes pomo-float { to { transform: translate(34px, -26px) scale(1.14); } }
+
+        .pomo-stage svg { display: block; overflow: visible; filter: drop-shadow(0 24px 32px rgba(15,23,42,.08)); }
+        .pomo-ring-progress { stroke: var(--pomo-accent); transition: stroke .5s ease; }
+        #pomo-arm { filter: drop-shadow(0 1.2px 1.2px rgba(15, 23, 42, .28)); will-change: transform; }
+
+        .pomo-time {
+            font-variant-numeric: tabular-nums; font-size: clamp(64px, 9vw, 100px);
+            line-height: 1; letter-spacing: -.045em; font-weight: 800; color: #0f172a;
+        }
+        .pomo-time.is-swap { animation: pomo-time-in .45s var(--ease-out); }
+        @keyframes pomo-time-in { from { opacity: .2; transform: translateY(8px) scale(.98); } }
+
+        .pomo-badge {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+            font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+            background: rgba(15, 23, 42, .06); color: #0f172a; transition: background-color .4s ease, color .4s ease;
+        }
+        .pomo-card[data-phase="break"] .pomo-badge { background: rgba(5, 150, 105, .12); color: #047857; }
+        .pomo-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+        .pomo-card[data-status="running"] .pomo-badge-dot { animation: pomo-pulse 1.6s ease-in-out infinite; }
+        @keyframes pomo-pulse { 0%,100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; } 50% { box-shadow: 0 0 0 5px transparent; opacity: .55; } }
+
+        .pomo-dot { width: 10px; height: 10px; border-radius: 50%; background: #e2e8f0;
+            transition: background-color .4s ease, transform .4s var(--ease-spring); }
+        .pomo-dot.is-done { background: #0f172a; transform: scale(1.1); }
+        .pomo-card[data-phase="break"] .pomo-dot.is-done { background: #059669; }
+        .pomo-dot.is-active { background: #94a3b8; animation: pomo-pulse 1.6s ease-in-out infinite; color: #94a3b8; }
+
+        .pomo-main-btn {
+            position: relative; overflow: hidden; min-width: 168px; height: 56px; padding: 0 28px;
+            border-radius: 18px; background: #0f172a; color: #fff; font-weight: 700; font-size: 15px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 10px 24px -8px rgba(15, 23, 42, .45);
+            transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out), background-color .3s ease;
+        }
+        .pomo-main-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -10px rgba(15, 23, 42, .5); }
+        .pomo-main-btn.is-morph { animation: pomo-morph .65s var(--ease-spring); }
+        @keyframes pomo-morph {
+            0% { transform: scale(1); } 30% { transform: scale(1.1, .88); }
+            60% { transform: scale(.96, 1.05); } 100% { transform: scale(1); }
+        }
+        .pomo-ripple {
+            position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .35);
+            transform: scale(0); animation: pomo-ripple .7s ease-out forwards; pointer-events: none;
+        }
+        @keyframes pomo-ripple { to { transform: scale(1); opacity: 0; } }
+        .pomo-round-btn {
+            width: 56px; height: 56px; border-radius: 18px; background: rgba(255,255,255,.85);
+            border: 1px solid #e2e8f0; color: #475569; display: inline-flex; align-items: center; justify-content: center;
+            transition: all .25s var(--ease-out);
+        }
+        .pomo-round-btn:hover { color: #0f172a; border-color: #cbd5e1; transform: translateY(-2px); box-shadow: 0 10px 20px -10px rgba(15,23,42,.3); }
+
+        .pomo-panel-box { background: rgba(255,255,255,.7); border: 1px solid #e2e8f0; border-radius: 16px; backdrop-filter: blur(6px); }
+
+        .pomo-menu {
+            position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 30; background: #fff;
+            border: 1px solid #e2e8f0; border-radius: 16px; padding: 6px;
+            box-shadow: 0 24px 48px -16px rgba(15, 23, 42, .25);
+            opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top; pointer-events: none;
+            transition: opacity .2s ease, transform .3s var(--ease-out);
+        }
+        .pomo-menu.is-open { opacity: 1; transform: none; pointer-events: auto; }
+        .pomo-menu-item { width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; transition: background-color .15s ease; }
+        .pomo-menu-item:hover:not(:disabled) { background: #f1f5f9; }
+        .pomo-menu-item:disabled { opacity: .55; cursor: default; }
+        .pomo-mini-disc { width: 34px; height: 34px; border-radius: 50%; flex: none; position: relative;
+            background: radial-gradient(circle, var(--c1, #cbd5e1) 0 26%, #0f172a 27%); }
+
+        .pomo-switch { width: 40px; height: 24px; border-radius: 999px; background: #cbd5e1; position: relative; flex: none; transition: background-color .3s ease; }
+        .pomo-switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .3s var(--ease-spring); }
+        .pomo-switch[aria-checked="true"] { background: #0f172a; }
+        .pomo-switch[aria-checked="true"]::after { transform: translateX(16px); }
+
+        .pomo-range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; outline: none; cursor: pointer;
+            background: linear-gradient(to right, #0f172a var(--v, 70%), #e2e8f0 var(--v, 70%)); }
+        .pomo-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+            border: 2px solid #0f172a; box-shadow: 0 2px 6px rgba(15,23,42,.25); transition: transform .2s var(--ease-spring); }
+        .pomo-range::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        .pomo-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #0f172a; }
+
+        #pomo-yt-host { position: fixed; left: -9999px; top: 0; width: 200px; height: 200px; opacity: 0; pointer-events: none; overflow: hidden; }
+
+        /* ---- Tinh chỉnh giao diện Pomodoro ---- */
+        .pomo-blob { opacity: .28; filter: blur(80px); }
+        .pomo-switch { width: 36px; height: 22px; }
+        .pomo-switch::after { width: 16px; height: 16px; }
+        .pomo-switch[aria-checked="true"]::after { transform: translateX(14px); }
+        .pomo-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; margin-right: 4px; }
+        .pomo-eq i { width: 3px; height: 3px; border-radius: 2px; background: #cbd5e1; transition: background-color .3s ease, height .4s var(--ease-out); }
+        .pomo-card[data-status="running"][data-phase="focus"] .pomo-eq i { background: #0f172a; animation: pomo-eq 1s ease-in-out infinite; }
+        .pomo-eq i:nth-child(2) { animation-delay: -.3s !important; } .pomo-eq i:nth-child(3) { animation-delay: -.6s !important; } .pomo-eq i:nth-child(4) { animation-delay: -.15s !important; }
+        @keyframes pomo-eq { 0%,100% { height: 4px; } 50% { height: 16px; } }
+        .pomo-dot { width: 12px; height: 12px; }
+        .pomo-panel-box { background: rgba(248,250,252,.8); box-shadow: 0 1px 2px rgba(15,23,42,.03); }
+        .pomo-stat-bar { display: flex; gap: 6px; margin-top: 14px; }
+        .pomo-stat-bar i { flex: 1; height: 5px; border-radius: 99px; background: #e2e8f0; transition: background-color .4s ease; }
+        .pomo-stat-bar i.on { background: #0f172a; }
+
+        /* ---- Phối màu ấm: ink nâu đen + hổ phách → san hô (giờ nghỉ: lục) ---- */
+        .pomo-card { --pomo-accent: #e8734a; --pc1: #1c1917; --pc2: #e0603f; --pamb: #f59e0b; --pg: linear-gradient(135deg, #f59e0b, #e8734a); }
+        .pomo-card[data-phase="break"] { --pomo-accent: #059669; --pc1: #064e3b; --pc2: #10b981; --pamb: #10b981; --pg: linear-gradient(135deg, #34d399, #059669); }
+        .pomo-time, #pomo-today-time, #pomo-today-sessions, #pomo-today-cycle {
+            background: linear-gradient(115deg, var(--pc1) 38%, var(--pc2) 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+        }
+        #view-tools .grid.sm\:grid-cols-3 { --pc1: #1c1917; --pc2: #e0603f; --pamb: #f59e0b; --pg: linear-gradient(135deg, #f59e0b, #e8734a); }
+        #view-tools .grid.sm\:grid-cols-3 .uppercase, #pomo-track-btn .uppercase { color: #b45309; letter-spacing: .09em; }
+        #view-tools .grid.sm\:grid-cols-3 .uppercase i { color: var(--pamb); }
+        #view-tools .grid.sm\:grid-cols-3 p { color: #78716c; }
+        .pomo-badge { background: rgba(245, 158, 11, .13); color: #b45309; }
+        .pomo-card[data-phase="break"] .pomo-badge { background: rgba(16, 185, 129, .13); color: #047857; }
+        #pomo-status-text { color: #a8a29e; }
+        #pomo-sub { color: #78716c; }
+        #pomo-track-name, .pomo-card h3 { color: #1c1917; }
+        #pomo-track-btn > span:first-child { background: var(--pg); color: #fff; box-shadow: 0 6px 14px -6px rgba(224, 96, 63, .55); }
+        .pomo-dot.is-done, .pomo-card[data-phase="break"] .pomo-dot.is-done { background: var(--pg); }
+        .pomo-dot.is-active { background: var(--pamb); color: var(--pamb); }
+        .pomo-stat-bar i.on { background: var(--pg); }
+        .pomo-eq i { background: #d6d3d1; }
+        .pomo-card[data-status="running"][data-phase="focus"] .pomo-eq i { background: var(--pomo-accent); }
+        .pomo-main-btn { background: linear-gradient(135deg, #292524, #0f172a); box-shadow: 0 12px 26px -10px rgba(224, 96, 63, .45); }
+        .pomo-main-btn:hover { box-shadow: 0 18px 32px -12px rgba(224, 96, 63, .55); }
+        .pomo-round-btn { color: #78716c; }
+        .pomo-round-btn:hover { color: #e0603f; border-color: #fdba74; }
+        .pomo-switch[aria-checked="true"] { background: var(--pg); }
+        .pomo-card label { color: #57534e; }
+        .pomo-range { background: linear-gradient(to right, #f59e0b 0, #e8734a var(--v, 70%), #e7e5e4 var(--v, 70%)); }
+        .pomo-range::-webkit-slider-thumb { border-color: #e8734a; }
+        .pomo-range::-moz-range-thumb { border-color: #e8734a; }
+        #pomo-volume-text, #pomo-mute { color: #78716c; }
+
+        /* ===== Đĩa than v2 + thanh âm lượng mượt ===== */
+        .pomo-deck { position: relative; width: 100%; height: 100%; }
+        .pomo-deck > *, .pomo-inner > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+        .pomo-stage svg { filter: none; overflow: visible; }
+        #pomo-vinyl { transform-origin: 40% 54%; will-change: transform; }
+        #pomo-arm, #pomo-arm-sh { transform-origin: 90% 16%; will-change: transform; }
+        .pomo-deck .pomo-sheen {
+            inset: auto; left: 6%; top: 20%; width: 68%; height: 68%; border-radius: 50%; mix-blend-mode: screen;
+            background: conic-gradient(from 205deg, transparent 0 5%, rgba(255,255,255,.22) 12%, transparent 22% 50%, rgba(255,255,255,.16) 62%, transparent 72%);
+            -webkit-mask: radial-gradient(circle closest-side, transparent 32%, #000 33%);
+            mask: radial-gradient(circle closest-side, transparent 32%, #000 33%);
+        }
+        .pomo-deck .pomo-armsh { opacity: .2; transform: translate(2.8%, 4.4%); transition: transform 1.1s cubic-bezier(.34,1.25,.5,1), opacity 1.1s ease; }
+        .pomo-deck.is-down .pomo-armsh { opacity: .34; transform: translate(.9%, 1.6%); }
+        .pomo-inner { transform: translateY(-2%) scale(.9); }
+        .pomo-panel-box { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(250,250,249,.92); }
+
+        .pv { position: relative; flex: 1 1 auto; min-width: 0; height: 28px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
+        .pv-rail { position: absolute; left: 9px; right: 9px; top: 50%; height: 6px; margin-top: -3px; border-radius: 99px; background: #e7e5e4; box-shadow: inset 0 1px 1px rgba(28,25,23,.08); }
+        .pv-fill { position: absolute; inset: 0; border-radius: 99px; background: linear-gradient(90deg, #f59e0b, #e8734a); clip-path: inset(0 30% 0 0 round 99px); }
+        .pv-thumb { position: absolute; left: 9px; top: 50%; width: 0; height: 0; will-change: transform; }
+        .pv-knob { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #e8734a;
+            box-shadow: 0 2px 6px rgba(28,25,23,.25); transition: transform .22s var(--ease-spring), box-shadow .22s ease; }
+        .pv:hover .pv-knob { transform: scale(1.12); }
+        .pv.is-drag .pv-knob { transform: scale(1.22); box-shadow: 0 0 0 6px rgba(232,115,74,.16), 0 4px 10px rgba(28,25,23,.28); }
+        .pv:focus-visible .pv-knob { box-shadow: 0 0 0 4px rgba(232,115,74,.3), 0 2px 6px rgba(28,25,23,.25); }
+        .pv-tip { position: absolute; left: 50%; bottom: 26px; transform: translate(-50%, 4px); padding: 3px 7px; border-radius: 8px; background: #1c1917; color: #fff;
+            font: 700 11px/1 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .2s var(--ease-out); }
+        .pv.is-drag .pv-tip { opacity: 1; transform: translate(-50%, 0); }
     </style>
 </head>
 
@@ -624,7 +797,7 @@
                 <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-slate-900/10">
                     <i class="fa-solid fa-calendar-week text-sm"></i>
                 </div>
-                <div>
+                <div class="hidden sm:block">
                     <h1 class="font-extrabold text-2xl tracking-tight text-slate-900">
                         Timetable
                     </h1>
@@ -637,11 +810,14 @@
                 <!-- Sliding Pill Indicator -->
                 <div id="main-tabs-pill" class="absolute left-0 top-0 rounded-xl bg-slate-900 shadow-[0_4px_12px_rgba(15,23,42,0.15)] pointer-events-none origin-center -z-10" style="width: 0;"></div>
                 
-                <button onclick="switchTab('planner')" id="tab-planner" class="relative z-10 px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors duration-200 text-white">
+                <button onclick="switchTab('planner')" id="tab-planner" class="relative z-10 px-3.5 sm:px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors duration-200 text-white">
                     <i class="fa-solid fa-table-cells-large text-xs"></i> Lịch Học
                 </button>
-                <button onclick="switchTab('stats')" id="tab-stats" class="relative z-10 px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors duration-200 text-slate-600 hover:text-slate-900">
+                <button onclick="switchTab('stats')" id="tab-stats" class="relative z-10 px-3.5 sm:px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors duration-200 text-slate-600 hover:text-slate-900">
                     <i class="fa-solid fa-chart-line text-xs"></i> Thống Kê
+                </button>
+                <button onclick="switchTab('tools')" id="tab-tools" class="relative z-10 px-3.5 sm:px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors duration-200 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-toolbox text-xs"></i> Tiện Ích
                 </button>
             </nav>
         </div>
@@ -813,7 +989,108 @@
                 </div>
             </div>
         </div>
+
+        <!-- TOOLS VIEW (Tiện ích) -->
+        <div id="view-tools" class="hidden flex-col gap-8">
+            
+
+            <section id="pomo-root" class="luxury-card pomo-card p-5 sm:p-8" data-phase="focus" data-status="idle" aria-label="Pomodoro">
+                <div class="pomo-blob" style="width:340px;height:340px;left:-90px;top:-70px;background:#fde68a"></div>
+                <div class="pomo-blob" style="width:300px;height:300px;right:-70px;bottom:-90px;background:#fecdd3;animation-delay:-7s"></div>
+
+                <div class="relative z-10">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-md shadow-slate-900/10"><i class="fa-solid fa-record-vinyl text-sm"></i></div>
+                            <div>
+                                <h3 class="font-extrabold text-lg tracking-tight text-slate-900">Pomodoro</h3>
+                                <p class="text-xs text-slate-400 font-medium">Học sâu · nghỉ đúng lúc</p>
+                            </div>
+                        </div>
+                        <nav id="pomo-mode-nav" class="relative flex bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 isolate" aria-label="Chế độ Pomodoro">
+                            <div id="pomo-mode-pill" class="absolute left-0 top-0 rounded-xl bg-slate-900 shadow-[0_4px_12px_rgba(15,23,42,0.15)] pointer-events-none origin-center -z-10" style="width: 0;"></div>
+                            <button type="button" id="pomo-mode-25-5" data-mode="25-5" class="relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 text-white">25 · 5</button>
+                            <button type="button" id="pomo-mode-50-10" data-mode="50-10" class="relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 text-slate-600 hover:text-slate-900">50 · 10</button>
+                        </nav>
+                    </div>
+
+                    <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                        <!-- Bàn đĩa than -->
+                        <div class="pomo-stage mx-auto w-full max-w-[500px] aspect-square"><div id="pomo-svg" class="pomo-deck" role="img" aria-label="Máy quay đĩa than"></div></div>
+
+                        <!-- Bảng điều khiển -->
+                        <div class="flex flex-col">
+                            <div class="flex items-center gap-3">
+                                <span class="pomo-badge"><span class="pomo-badge-dot"></span><span id="pomo-phase-text">Tập trung</span></span>
+                                <span id="pomo-status-text" class="text-xs font-semibold text-slate-400">Sẵn sàng</span>
+                            </div>
+                            <div id="pomo-time" class="pomo-time mt-4" role="timer" aria-live="off">25:00</div>
+                            <p id="pomo-sub" class="text-sm text-slate-500 mt-3 font-medium"></p>
+                            <div id="pomo-dots" class="flex items-center gap-2 mt-4" aria-hidden="true"></div>
+
+                            <div class="flex items-center gap-3 mt-7">
+                                <button type="button" id="pomo-reset" class="pomo-round-btn" title="Đặt lại" aria-label="Đặt lại"><i class="fa-solid fa-rotate-left"></i></button>
+                                <button type="button" id="pomo-main" class="pomo-main-btn"><i id="pomo-main-icon" class="fa-solid fa-play text-xs"></i><span id="pomo-main-label">Bắt đầu</span></button>
+                                <button type="button" id="pomo-skip" class="pomo-round-btn" title="Bỏ qua phiên này" aria-label="Bỏ qua phiên này"><i class="fa-solid fa-forward-step"></i></button>
+                            </div>
+                            
+
+                            <!-- Chọn nhạc + âm lượng -->
+                            <div class="pomo-panel-box p-4 mt-6">
+                                <div class="relative" id="pomo-track-wrap">
+                                    <button type="button" id="pomo-track-btn" class="w-full flex items-center gap-3 text-left" aria-haspopup="listbox" aria-expanded="false">
+                                        <span class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600 flex-none"><i class="fa-solid fa-music text-sm"></i></span>
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Chọn nhạc</span>
+                                            <span id="pomo-track-name" class="block text-sm font-bold text-slate-900 truncate">—</span>
+                                        </span>
+                                        <span class="pomo-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                                        <i class="fa-solid fa-chevron-down text-xs text-slate-400 ml-1"></i>
+                                    </button>
+                                    <div id="pomo-track-menu" class="pomo-menu" role="listbox"></div>
+                                </div>
+                                <div class="flex items-center gap-3 mt-4">
+                                    <button type="button" id="pomo-mute" class="w-8 text-slate-500 hover:text-slate-900 transition" aria-label="Tắt/bật tiếng"><i id="pomo-mute-icon" class="fa-solid fa-volume-high"></i></button>
+                                    <div id="pomo-volume" class="pv" role="slider" tabindex="0" aria-label="Âm lượng" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><div class="pv-rail"><div class="pv-fill"></div></div><div class="pv-thumb"><div class="pv-knob"><span class="pv-tip">70</span></div></div></div>
+                                    <span id="pomo-volume-text" class="w-9 text-right text-xs font-bold text-slate-500 tabular-nums">70</span>
+                                </div>
+                                <p id="pomo-music-msg" class="hidden mt-3 text-xs font-medium text-amber-600 leading-relaxed"></p>
+                            </div>
+
+                            <!-- Tuỳ chọn -->
+                            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 mt-5 pt-5 border-t border-slate-200/70">
+                                <label class="inline-flex items-center gap-2.5 text-xs font-semibold text-slate-600 cursor-pointer select-none"><button type="button" role="switch" id="pomo-opt-auto" class="pomo-switch" aria-checked="true" aria-label="Tự chuyển phiên"></button>Tự chuyển phiên</label>
+                                <label class="inline-flex items-center gap-2.5 text-xs font-semibold text-slate-600 cursor-pointer select-none"><button type="button" role="switch" id="pomo-opt-chime" class="pomo-switch" aria-checked="true" aria-label="Âm báo"></button>Âm báo</label>
+                                <label class="inline-flex items-center gap-2.5 text-xs font-semibold text-slate-600 cursor-pointer select-none"><button type="button" role="switch" id="pomo-opt-notify" class="pomo-switch" aria-checked="false" aria-label="Thông báo"></button>Thông báo</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tích lũy trong ngày -->
+            <div class="grid sm:grid-cols-3 gap-6">
+                <div class="luxury-card p-6">
+                    <span class="flex items-center gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-hourglass-half text-[10px]"></i>Tích lũy hôm nay</span>
+                    <div id="pomo-today-time" class="text-3xl font-extrabold text-slate-900 mt-2 tabular-nums">0:00:00</div>
+                    <p class="text-xs text-slate-400 mt-2 leading-relaxed">Chỉ tính thời gian tập trung. Tự xóa khi sang ngày mới.</p>
+                </div>
+                <div class="luxury-card p-6">
+                    <span class="flex items-center gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-circle-check text-[10px]"></i>Phiên hoàn thành</span>
+                    <div id="pomo-today-sessions" class="text-3xl font-extrabold text-slate-900 mt-2 tabular-nums">0</div>
+                    <p class="text-xs text-slate-400 mt-2">Phiên tập trung chạy hết giờ hôm nay.</p>
+                </div>
+                <div class="luxury-card p-6">
+                    <span class="flex items-center gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-arrows-rotate text-[10px]"></i>Chu kỳ hiện tại</span>
+                    <div id="pomo-today-cycle" class="text-3xl font-extrabold text-slate-900 mt-2 tabular-nums">0/4</div>
+                    <div id="pomo-cycle-bar" class="pomo-stat-bar"><i></i><i></i><i></i><i></i></div>
+                </div>
+            </div>
+        </div>
     </main>
+
+    <!-- Trình phát âm thanh YouTube (ẩn hoàn toàn, chỉ lấy tiếng) -->
+    <div id="pomo-yt-host" aria-hidden="true"><div id="pomo-yt"></div></div>
 
     <!-- TASK MODAL -->
     <div id="modal-task" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
@@ -1689,7 +1966,7 @@
             // Đo lại pill sau khi font tải xong (tránh lệch vị trí)
             if (document.fonts && document.fonts.ready) {
                 document.fonts.ready.then(() => {
-                    animateActivePill('main-tabs-pill', document.getElementById('view-planner').classList.contains('hidden') ? 'tab-stats' : 'tab-planner', true);
+                    animateActivePill('main-tabs-pill', activeMainTabBtn(), true);
                     animateActivePill('daily-chart-pill', state.dailyChartMode === 'day' ? 'btn-chart-day' : 'btn-chart-week', true);
                 });
             }
@@ -1751,7 +2028,7 @@
         window.addEventListener('resize', () => {
             clearTimeout(window.resizePillTimer);
             window.resizePillTimer = setTimeout(() => {
-                const activeMainTab = document.getElementById('view-planner').classList.contains('hidden') ? 'tab-stats' : 'tab-planner';
+                const activeMainTab = activeMainTabBtn();
                 animateActivePill('main-tabs-pill', activeMainTab, true);
                 
                 const activeChartTab = state.dailyChartMode === 'day' ? 'btn-chart-day' : 'btn-chart-week';
@@ -1871,42 +2148,47 @@
             document.documentElement.addEventListener('mouseleave', () => { spotlight.style.opacity = '0'; });
         }
 
+        const MAIN_VIEWS = { planner: 'view-planner', stats: 'view-stats', tools: 'view-tools' };
+        const MAIN_BTNS = { planner: 'tab-planner', stats: 'tab-stats', tools: 'tab-tools' };
+        function activeMainTabId() {
+            for (const k in MAIN_VIEWS) {
+                const el = document.getElementById(MAIN_VIEWS[k]);
+                if (el && !el.classList.contains('hidden')) return k;
+            }
+            return 'planner';
+        }
+        function activeMainTabBtn() { return MAIN_BTNS[activeMainTabId()]; }
+
         function switchTab(tabId) {
-            const viewPlanner = document.getElementById('view-planner');
-            const viewStats = document.getElementById('view-stats');
+            if (!MAIN_VIEWS[tabId]) tabId = 'planner';
             const scrollBox = document.getElementById('timetable-scroll-container');
-            const current = viewPlanner.classList.contains('hidden') ? 'stats' : 'planner';
+            const current = activeMainTabId();
             const changed = current !== tabId;
 
             if (current === 'planner' && scrollBox) savedPlannerScroll = scrollBox.scrollTop;
 
-            viewPlanner.classList.add('hidden');
-            viewStats.classList.add('hidden');
-
-            const btnPlanner = document.getElementById('tab-planner');
-            const btnStats = document.getElementById('tab-stats');
+            Object.values(MAIN_VIEWS).forEach(id => document.getElementById(id).classList.add('hidden'));
 
             // CHỈ thay đổi màu text/icon, màu background đã được quản lý bởi pill riêng
-            btnPlanner.className = 'relative z-10 px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors duration-200 ' + 
-                (tabId === 'planner' ? 'text-white' : 'text-slate-600 hover:text-slate-900');
-
-            btnStats.className = 'relative z-10 px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors duration-200 ' + 
-                (tabId === 'stats' ? 'text-white' : 'text-slate-600 hover:text-slate-900');
-
-            if (tabId === 'planner') {
-                viewPlanner.classList.remove('hidden');
-                if (scrollBox) scrollBox.scrollTop = savedPlannerScroll;
-                renderLiveTimeIndicator();
-                if (changed) playAnim(viewPlanner, 'view-enter');
-            } else {
-                viewStats.classList.remove('hidden');
-                viewStats.classList.add('flex');
-                renderCharts();
-                if (changed) playAnim(viewStats, 'view-enter');
+            for (const k in MAIN_BTNS) {
+                document.getElementById(MAIN_BTNS[k]).className = 'relative z-10 px-3.5 sm:px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors duration-200 ' +
+                    (tabId === k ? 'text-white' : 'text-slate-600 hover:text-slate-900');
             }
 
+            const view = document.getElementById(MAIN_VIEWS[tabId]);
+            view.classList.remove('hidden');
+            if (tabId === 'planner') {
+                if (scrollBox) scrollBox.scrollTop = savedPlannerScroll;
+                renderLiveTimeIndicator();
+            } else {
+                view.classList.add('flex');
+                if (tabId === 'stats') renderCharts();
+                if (tabId === 'tools' && window.PomodoroUI) window.PomodoroUI.onShow();
+            }
+            if (changed) playAnim(view, 'view-enter');
+
             requestAnimationFrame(() => {
-                animateActivePill('main-tabs-pill', tabId === 'planner' ? 'tab-planner' : 'tab-stats');
+                animateActivePill('main-tabs-pill', MAIN_BTNS[tabId]);
                 // Pill của nhóm "Theo Ngày/Theo Tuần" chỉ đo được khi tab Thống kê đã hiện
                 if (tabId === 'stats') {
                     animateActivePill('daily-chart-pill', state.dailyChartMode === 'day' ? 'btn-chart-day' : 'btn-chart-week', true);
@@ -4134,6 +4416,659 @@ const NotifySound = (() => {
         }
 
         window.onload = init;
+    </script>
+
+    <script>
+    /* =====================================================================
+       TIỆN ÍCH · POMODORO ĐĨA THAN
+       ===================================================================== */
+    (() => {
+        'use strict';
+
+        // ---------- CẤU HÌNH NHẠC (sửa ở đây để thêm / đổi bài) ----------
+        // start / end tính bằng GIÂY trong video. Nếu có `end`, bài sẽ lặp lại từ `start` khi chạm `end`.
+        const TRACKS = {
+            '25-5': [
+                {
+                    id: 'morning-in-dalat', title: 'Morning in DaLat', sub: 'YouTube · XFirr6JdJ20',
+                    videoId: 'XFirr6JdJ20', start: 51, end: null,
+                    label: ['#fcd34d', '#fb7185']
+                }
+            ],
+            '50-10': []   // chưa có nhạc: đĩa vẫn quay, chỉ chưa phát tiếng
+        };
+        const MODES = { '25-5': { focus: 25, break: 5 }, '50-10': { focus: 50, break: 10 } };
+        const CYCLE_LEN = 4;
+
+        const SETTINGS_KEY = 'timetable_pomodoro_settings_v1';
+        const DAY_KEY = 'timetable_pomodoro_day_v1';
+
+        const $ = (id) => document.getElementById(id);
+        const pad = (n) => String(n).padStart(2, '0');
+        const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+        const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+        const fmtClock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`; };
+        const fmtHMS = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
+        const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+        const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bộ nhớ đầy / bị chặn */ } };
+
+        // ---------- Dữ liệu ----------
+        const settings = Object.assign(
+            { mode: '25-5', volume: 70, muted: false, auto: true, chime: true, notify: false, track: {} },
+            readJSON(SETTINGS_KEY) || {}
+        );
+        if (!MODES[settings.mode]) settings.mode = '25-5';
+        if (typeof settings.track !== 'object' || !settings.track) settings.track = {};
+        const saveSettings = () => writeJSON(SETTINGS_KEY, settings);
+
+        // Dữ liệu tích lũy chỉ thuộc về MỘT ngày: sang ngày mới là bỏ.
+        let day = readJSON(DAY_KEY);
+        if (!day || day.date !== todayKey()) day = { date: todayKey(), focusMs: 0, sessions: 0 };
+        const saveDay = () => writeJSON(DAY_KEY, day);
+        saveDay();
+
+        // ---------- Trạng thái đồng hồ ----------
+        const st = {
+            mode: settings.mode, phase: 'focus', status: 'idle',   // idle | running | paused
+            total: 0, remaining: 0, endAt: 0, accounted: 0,
+            freshMusic: true, timer: null, lastSave: 0
+        };
+        const phaseMs = () => MODES[st.mode][st.phase] * 60000;
+        const trackList = () => TRACKS[st.mode] || [];
+        const currentTrack = () => {
+            const list = trackList();
+            return list.find(t => t.id === settings.track[st.mode]) || list[0] || null;
+        };
+        const baseTitle = document.title;
+
+        // =================================================================
+        // ÂM THANH YOUTUBE (chỉ phát tiếng, iframe ẩn ngoài màn hình)
+        // =================================================================
+        const Music = (() => {
+            let player = null, ready = false, apiP = null, playerP = null;
+            let loadedKey = null, wantPlay = false, curTrack = null, fadeT = null, fadeDelayT = null, loopT = null;
+            let onError = () => {};
+
+            const effVol = () => (settings.muted ? 0 : settings.volume);
+
+            function loadApi() {
+                if (window.YT && window.YT.Player) return Promise.resolve();
+                if (apiP) return apiP;
+                apiP = new Promise((resolve, reject) => {
+                    const prev = window.onYouTubeIframeAPIReady;
+                    window.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') prev(); resolve(); };
+                    const s = document.createElement('script');
+                    s.src = 'https://www.youtube.com/iframe_api';
+                    s.onerror = () => { apiP = null; reject(new Error('api')); onError('net'); };
+                    document.head.appendChild(s);
+                });
+                return apiP;
+            }
+
+            function ensurePlayer(videoId) {
+                if (playerP) return playerP;
+                playerP = loadApi().then(() => new Promise((resolve) => {
+                    const vars = { autoplay: 0, controls: 0, disablekb: 1, fs: 0, playsinline: 1, rel: 0, modestbranding: 1 };
+                    if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+                    player = new YT.Player('pomo-yt', {
+                        width: 200, height: 200, videoId, playerVars: vars,
+                        events: {
+                            onReady: () => { ready = true; player.setVolume(0); resolve(); },
+                            onStateChange: (e) => {
+                                if (e.data === YT.PlayerState.PLAYING) { try { player.setPlaybackQuality('tiny'); } catch (x) {} }   // 144p: tiết kiệm dữ liệu
+                                // Hết bài / hết video: quay lại đầu đoạn để lặp
+                                if (e.data === YT.PlayerState.ENDED && wantPlay && curTrack) {
+                                    player.seekTo(curTrack.start, true); player.playVideo();
+                                }
+                            },
+                            onError: (e) => onError(e.data)
+                        }
+                    });
+                })).catch((err) => { playerP = null; throw err; });
+                return playerP;
+            }
+
+            function fadeTo(target, ms, delay, done) {
+                clearInterval(fadeT); clearTimeout(fadeDelayT);
+                const go = () => {
+                    if (!ready) return;
+                    const from = player.getVolume();
+                    const t0 = performance.now();
+                    fadeT = setInterval(() => {
+                        const k = clamp((performance.now() - t0) / ms, 0, 1);
+                        const e = 1 - Math.pow(1 - k, 3);
+                        player.setVolume(Math.round(from + (target - from) * e));
+                        if (k >= 1) { clearInterval(fadeT); if (done) done(); }
+                    }, 40);
+                };
+                if (delay) fadeDelayT = setTimeout(go, delay); else go();
+            }
+
+            function startLoop() {
+                clearInterval(loopT);
+                loopT = setInterval(() => {
+                    if (!ready || !wantPlay || !curTrack || !curTrack.end) return;
+                    try { if (player.getCurrentTime() >= curTrack.end - 0.25) player.seekTo(curTrack.start, true); } catch (e) {}
+                }, 400);
+            }
+
+            async function play(track, { fresh = false, fadeDelay = 0 } = {}) {
+                if (!track) return;
+                wantPlay = true; curTrack = track;
+                try { await ensurePlayer(track.videoId); } catch (e) { return; }
+                if (!wantPlay) return;
+                const key = `${track.videoId}@${track.start}`;
+                if (fresh || loadedKey !== key) {
+                    player.setVolume(0);
+                    player.loadVideoById({ videoId: track.videoId, startSeconds: track.start, suggestedQuality: 'tiny' });
+                    loadedKey = key;
+                } else {
+                    player.playVideo();
+                }
+                startLoop();
+                fadeTo(effVol(), 1000, fadeDelay);
+            }
+
+            function pause(forget) {
+                wantPlay = false; clearInterval(loopT);
+                if (forget) loadedKey = null;   // lần phát sau bắt đầu lại từ đầu đoạn
+                if (!ready) return;
+                fadeTo(0, 700, 0, () => { if (!wantPlay) { try { player.pauseVideo(); } catch (e) {} } });
+            }
+
+            function applyVolume() {
+                if (!ready || !wantPlay) return;
+                clearInterval(fadeT); clearTimeout(fadeDelayT);
+                player.setVolume(effVol());
+            }
+
+            return {
+                play, pause, applyVolume,
+                prewarm: (t) => { if (t) ensurePlayer(t.videoId).catch(() => {}); },
+                setErrorHandler: (fn) => { onError = fn; }
+            };
+        })();
+
+        // =================================================================
+        // BÀN ĐĨA THAN (SVG)
+        // =================================================================
+        const CX = 40, CY = 54, R = 34, RING_R = 37.6, RING_LEN = 2 * Math.PI * RING_R;
+        const PX = 90, PY = 16;                       // trục tonearm
+        const ARM_REST = -72, ARM_SPAN = -14;         // độ: lúc nghỉ / quét từ rãnh ngoài vào rãnh trong
+        const SPIN_DPS = 100;                         // ~16 vòng/phút: chậm, dễ nhìn
+
+        let vinylG, armG, armSh, ringEl, ledEl;
+        let spinAng = 0, omega = 0, omegaT = 0, spinTarget = 0, spinRaf = 0, spinLast = 0;
+        let armDown = false, armSwingUntil = 0;
+
+        function buildStage() {
+            let strobe = '', grooves = '', gaps = '';
+            for (let i = 0; i < 72; i++) { const a = i * Math.PI / 36; strobe += `<circle cx="${(CX + 35.9 * Math.cos(a)).toFixed(2)}" cy="${(CY + 35.9 * Math.sin(a)).toFixed(2)}" r=".25"/>`; }
+            for (let i = 0, r = 12.6; r <= 33.3; r += .55, i++) grooves += `<circle cx="${CX}" cy="${CY}" r="${r.toFixed(2)}" stroke-opacity="${(.035 + .045 * Math.abs(Math.sin(i * 1.9))).toFixed(3)}"/>`;
+            [20.4, 26.4, 31.2].forEach(r => gaps += `<circle cx="${CX}" cy="${CY}" r="${r}" stroke="#000" stroke-opacity=".55" stroke-width=".7"/><circle cx="${CX}" cy="${CY}" r="${r + .55}" stroke="#fff" stroke-opacity=".16" stroke-width=".3"/>`);
+            const screws = [[5, 5], [95, 5], [5, 95], [95, 95]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="1.1"/><path d="M${x - .7} ${y}h1.4" transform="rotate(${i * 40 + 15} ${x} ${y})" stroke-width=".3"/>`).join('');
+            const V = '<svg viewBox="0 0 100 100" aria-hidden="true">';
+            const sil = `<g transform="translate(${PX} ${PY}) rotate(172)" fill="#0f172a" stroke="#0f172a"><rect x="-13" y="-3.6" width="8" height="7.2" rx="1.8"/><path d="M0 0C16-1.3 34-1.9 50 0" fill="none" stroke-width="1.7" stroke-linecap="round"/><g transform="translate(50 0) rotate(6)"><rect y="-3.1" width="11" height="6.2" rx="1.7"/></g><circle r="6.2"/></g>`;
+            $('pomo-svg').innerHTML = `
+            ${V}<defs>
+                <linearGradient id="pwTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a34"/><stop offset=".45" stop-color="#6b4020"/><stop offset="1" stop-color="#4c2a14"/></linearGradient>
+                <linearGradient id="pwFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2812"/><stop offset="1" stop-color="#26130a"/></linearGradient>
+                <linearGradient id="pwEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".65"/><stop offset=".12" stop-color="#ffd9a0" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+                <filter id="pwGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".007 .42" numOctaves="3" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 .1  0 0 0 0 .045  0 0 0 0 .015  0 0 0 1.7 -.6"/></filter>
+                <filter id="pwShadow" x="-10%" y="-10%" width="120%" height="125%"><feGaussianBlur stdDeviation="2.2"/></filter>
+                <clipPath id="pwClip"><rect x=".5" y=".5" width="99" height="95.5" rx="7"/></clipPath>
+            </defs>
+            <rect x="3" y="8" width="94" height="92" rx="8" fill="#1c1009" opacity=".32" filter="url(#pwShadow)"/>
+            <rect x=".5" y="4" width="99" height="95.5" rx="7" fill="url(#pwFront)"/>
+            <rect x="8" y="98" width="11" height="2.4" rx="1" fill="#120a05"/><rect x="81" y="98" width="11" height="2.4" rx="1" fill="#120a05"/>
+            <rect x=".5" y=".5" width="99" height="95.5" rx="7" fill="url(#pwTop)"/>
+            <g clip-path="url(#pwClip)"><rect width="100" height="100" filter="url(#pwGrain)" opacity=".75"/></g>
+            <rect x=".5" y=".5" width="99" height="95.5" rx="7" fill="url(#pwEdge)"/>
+            <rect x=".5" y=".5" width="99" height="95.5" rx="7" fill="none" stroke="#2a1409" stroke-opacity=".7" stroke-width=".5"/>
+            <rect x="1.7" y="1.7" width="96.6" height="93.1" rx="6" fill="none" stroke="#ffd9a0" stroke-opacity=".22" stroke-width=".4"/></svg>
+            <div class="pomo-inner">${V}<defs>
+                <linearGradient id="pdDeck" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efe6d6"/><stop offset="1" stop-color="#cdbea6"/></linearGradient>
+                <linearGradient id="pdAlu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".5" stop-color="#dbe2ec"/><stop offset="1" stop-color="#b8c2d1"/></linearGradient>
+                <radialGradient id="pdKnob" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cbd5e1"/></radialGradient>
+                <filter id="pdSh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx=".6" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity=".28"/></filter>
+            </defs>
+            <rect x=".5" y=".5" width="99" height="99" rx="6" fill="url(#pdDeck)" stroke="#5a3a1c" stroke-width=".8"/>
+            <rect x="1.8" y="1.8" width="96.4" height="96.4" rx="5" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width=".5"/>
+            <g fill="#d4b06a" stroke="#8a6a2a" stroke-width=".25">${screws}</g>
+            <circle cx="${CX}" cy="${CY}" r="37" fill="url(#pdAlu)" filter="url(#pdSh)"/>
+            <circle cx="${CX}" cy="${CY}" r="36.4" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".3"/>
+            <circle cx="${CX}" cy="${CY}" r="34.8" fill="#0b1220"/>
+            <g fill="#64748b" fill-opacity=".8">${strobe}</g>
+            <g transform="translate(80.6 75.5) rotate(12)"><rect x="-2.6" y="-1.7" width="5.2" height="3.4" rx="1.4" fill="#cbd5e1" stroke="#94a3b8" stroke-width=".3"/><rect x="-1.4" y="-.7" width="2.8" height="1.4" rx=".7" fill="#94a3b8"/></g>
+            <g transform="translate(87 89)"><circle r="6" fill="none" stroke="#cbd5e1" stroke-width=".35" stroke-dasharray=".4 1.6"/><circle r="4.6" fill="url(#pdKnob)" stroke="#cbd5e1" stroke-width=".4"/><text y="1" text-anchor="middle" font-size="2.7" font-weight="800" fill="#64748b">33⅓</text></g>
+            <circle cx="78" cy="92" r="1.9" fill="#e2e8f0" stroke="#cbd5e1" stroke-width=".3"/><circle id="pomoLed" cx="78" cy="92" r="1" fill="#cbd5e1"/></svg>
+            ${V}<g transform="rotate(-90 ${CX} ${CY})" fill="none"><circle cx="${CX}" cy="${CY}" r="${RING_R}" stroke="#5a3a1c" stroke-opacity=".2" stroke-width=".9"/><circle id="pomoRing" class="pomo-ring-progress" cx="${CX}" cy="${CY}" r="${RING_R}" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="${RING_LEN.toFixed(2)}" stroke-dashoffset="${RING_LEN.toFixed(2)}"/></g></svg>
+            ${V.replace('<svg', '<svg id="pomo-vinyl"')}<defs>
+                <radialGradient id="pdVinyl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1f2937"/><stop offset=".62" stop-color="#0b1220"/><stop offset="1" stop-color="#151c2b"/></radialGradient>
+                <linearGradient id="pomoLabel" x1="0" y1="0" x2="1" y2="1"><stop id="pomoLabelA" offset="0" stop-color="#cbd5e1"/><stop id="pomoLabelB" offset="1" stop-color="#94a3b8"/></linearGradient>
+                <radialGradient id="pdGloss" cx=".3" cy=".25" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+                <path id="pdLblTop" d="M${CX - 7.2} ${CY}A7.2 7.2 0 0 1 ${CX + 7.2} ${CY}"/><path id="pdLblBot" d="M${CX - 8.9} ${CY}A8.9 8.9 0 0 0 ${CX + 8.9} ${CY}"/>
+            </defs>
+            <circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#pdVinyl)"/><circle cx="${CX}" cy="${CY}" r="33.7" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".3"/>
+            <g fill="none"><g stroke="#fff" stroke-width=".2">${grooves}</g>${gaps}</g>
+            <circle cx="${CX}" cy="${CY}" r="11" fill="url(#pomoLabel)"/><circle cx="${CX}" cy="${CY}" r="11" fill="url(#pdGloss)"/>
+            <circle cx="${CX}" cy="${CY}" r="10.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".3"/>
+            <g font-size="1.9" font-weight="800" fill="#fff" fill-opacity=".95" text-anchor="middle" letter-spacing=".3"><text><textPath href="#pdLblTop" startOffset="50%" id="pomoLabelText"></textPath></text><text><textPath href="#pdLblBot" startOffset="50%" id="pomoLabelText2"></textPath></text></g>
+            <circle cx="${CX}" cy="${CY - 4.6}" r=".8" fill="#fff" fill-opacity=".9"/>
+            <circle cx="${CX}" cy="${CY}" r="1.4" fill="#f1f5f9" stroke="#94a3b8" stroke-width=".25"/><circle cx="${CX}" cy="${CY}" r=".55" fill="#64748b"/></svg>
+            <div class="pomo-sheen"></div>
+            <div class="pomo-armsh">${V.replace('<svg', '<svg id="pomo-arm-sh" style="transform:rotate(' + ARM_REST + 'deg)"')}<defs><filter id="pdBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".7"/></filter></defs><g filter="url(#pdBlur)">${sil}</g></svg></div>
+            ${V.replace('<svg', '<svg id="pomo-arm" style="transform:rotate(' + ARM_REST + 'deg)"')}<defs>
+                <linearGradient id="pdMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset=".5" stop-color="#94a3b8"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+                <radialGradient id="pdPivot" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cbd5e1"/></radialGradient>
+            </defs>
+            <g transform="translate(${PX} ${PY}) rotate(172)">
+                <rect x="-13" y="-3.6" width="8" height="7.2" rx="1.8" fill="url(#pdMetal)" stroke="#64748b" stroke-width=".3"/><path d="M-11 -3.4V3.4M-9.3 -3.4V3.4" stroke="#475569" stroke-opacity=".5" stroke-width=".3"/>
+                <rect x="-5" y="-1.1" width="5" height="2.2" fill="#94a3b8"/>
+                <path d="M0 0C16-1.3 34-1.9 50 0" fill="none" stroke="#475569" stroke-width="1.5" stroke-linecap="round"/><path d="M2-.6C17-1.8 34-2.4 48-.6" fill="none" stroke="#e2e8f0" stroke-width=".4" stroke-linecap="round"/>
+                <g transform="translate(50 0) rotate(6)"><rect y="-3.1" width="11" height="6.2" rx="1.7" fill="#0f172a"/><rect x="1.6" y="-1.9" width="3.2" height="3.8" rx=".8" fill="#f59e0b"/><path d="M9 2.8 12.2 5.2" stroke="#94a3b8" stroke-width=".6" stroke-linecap="round"/></g>
+                <circle cx="58" r=".8" fill="#f59e0b"/>
+                <circle r="6.2" fill="url(#pdPivot)" stroke="#94a3b8" stroke-width=".5"/><circle r="3.4" fill="#e2e8f0" stroke="#94a3b8" stroke-width=".3"/><circle r="1.7" fill="#334155"/>
+            </g></svg></div>`;
+            vinylG = $('pomo-vinyl'); armG = $('pomo-arm'); armSh = $('pomo-arm-sh'); ringEl = $('pomoRing'); ledEl = $('pomoLed');
+        }
+
+        function setLabel() {
+            const t = currentTrack();
+            $('pomoLabelA').setAttribute('stop-color', t ? t.label[0] : '#cbd5e1');
+            $('pomoLabelB').setAttribute('stop-color', t ? t.label[1] : '#94a3b8');
+            $('pomoLabelText').textContent = (t ? t.title : 'Chưa có nhạc').toUpperCase().slice(0, 22);
+            $('pomoLabelText2').textContent = `✦ ${st.mode.replace('-', ' · ')} ✦`;
+        }
+
+        function spinLoop(now) {
+            const dt = clamp((now - spinLast) / 1000, 0, 0.05); spinLast = now;
+            // Hai tầng làm mượt nối tiếp => đường cong chữ S: khởi động từ từ, tăng tốc êm, dừng lại có quán tính
+            const tau = spinTarget > 0 ? 0.55 : 0.95;
+            omegaT += (spinTarget - omegaT) * (1 - Math.exp(-dt / tau));
+            omega += (omegaT - omega) * (1 - Math.exp(-dt / tau));
+            spinAng = (spinAng + omega * dt) % 360;
+            vinylG.style.transform = `rotate(${spinAng.toFixed(2)}deg)`;
+            if (spinTarget === 0 && omega < 0.3) { omega = 0; omegaT = 0; spinRaf = 0; return; }
+            spinRaf = requestAnimationFrame(spinLoop);
+        }
+        function setSpin(target) {
+            spinTarget = reduced() && target ? 30 : target;
+            if (!spinRaf) { spinLast = performance.now(); spinRaf = requestAnimationFrame(spinLoop); }
+        }
+
+        function setArm(deg, swing) {
+            let tr;
+            if (swing) { tr = 'transform 1.1s cubic-bezier(.34,1.25,.5,1)'; armSwingUntil = performance.now() + 1150; }
+            else if (performance.now() >= armSwingUntil) tr = 'transform .45s linear';
+            else return;
+            [armG, armSh].forEach(a => { a.style.transition = tr; a.style.transform = `rotate(${deg}deg)`; });
+            $('pomo-svg').classList.toggle('is-down', armDown);
+        }
+
+        function progress() { return st.total ? clamp(1 - st.remaining / st.total, 0, 1) : 0; }
+
+        // =================================================================
+        // RENDER
+        // =================================================================
+        let lastTimeText = '';
+        function renderTime() {
+            const txt = fmtClock(st.remaining);
+            const el = $('pomo-time');
+            if (txt !== lastTimeText) {
+                lastTimeText = txt; el.textContent = txt;
+                document.title = st.status === 'running' ? `${txt} · ${st.phase === 'focus' ? 'Tập trung' : 'Nghỉ'}` : baseTitle;
+            }
+            const p = progress();
+            ringEl.style.strokeDashoffset = (RING_LEN * (1 - p)).toFixed(2);
+            if (armDown) setArm(ARM_SPAN * p, false);
+        }
+        function renderStats() {
+            $('pomo-today-time').textContent = fmtHMS(day.focusMs);
+            $('pomo-today-sessions').textContent = day.sessions;
+            $('pomo-today-cycle').textContent = `${cycleDone()}/${CYCLE_LEN}`;
+            [...$('pomo-cycle-bar').children].forEach((b, i) => b.classList.toggle('on', i < cycleDone()));
+        }
+        function cycleDone() {
+            return (st.phase === 'break' && day.sessions > 0 && day.sessions % CYCLE_LEN === 0) ? CYCLE_LEN : day.sessions % CYCLE_LEN;
+        }
+        function renderDots() {
+            const done = cycleDone(), box = $('pomo-dots');
+            if (box.children.length !== CYCLE_LEN) box.innerHTML = '<span class="pomo-dot"></span>'.repeat(CYCLE_LEN);
+            [...box.children].forEach((d, i) => {
+                d.classList.toggle('is-done', i < done);
+                d.classList.toggle('is-active', i === done && st.phase === 'focus' && st.status !== 'idle');
+            });
+        }
+        function renderControls(morph) {
+            const root = $('pomo-root');
+            root.dataset.phase = st.phase; root.dataset.status = st.status;
+            $('pomo-phase-text').textContent = st.phase === 'focus' ? 'Tập trung' : 'Nghỉ ngơi';
+            $('pomo-status-text').textContent = st.status === 'running' ? 'Đang chạy' : st.status === 'paused' ? 'Tạm dừng' : 'Sẵn sàng';
+            $('pomo-sub').textContent = st.phase === 'focus'
+                ? `Phiên #${day.sessions + 1} hôm nay · ${MODES[st.mode].focus} phút`
+                : `Nghỉ ${MODES[st.mode].break} phút · đứng dậy, uống nước, nhìn xa`;
+            $('pomo-main-label').textContent = st.status === 'running' ? 'Tạm dừng' : st.status === 'paused' ? 'Tiếp tục' : (st.phase === 'focus' ? 'Bắt đầu' : 'Bắt đầu nghỉ');
+            $('pomo-main-icon').className = `fa-solid ${st.status === 'running' ? 'fa-pause' : 'fa-play'} text-xs`;
+            { const on = st.status === 'running', c = st.phase === 'focus' ? '#f59e0b' : '#10b981'; ledEl.setAttribute('fill', on ? c : '#cbd5e1'); ledEl.style.filter = on ? `drop-shadow(0 0 1.3px ${c})` : 'none'; }
+            renderDots(); renderStats();
+            if (morph) { const b = $('pomo-main'); b.classList.remove('is-morph'); void b.offsetWidth; b.classList.add('is-morph'); }
+        }
+        function renderMsg(text) {
+            const m = $('pomo-music-msg'); m.textContent = text || ''; m.classList.toggle('hidden', !text);
+        }
+
+        // Đồng bộ đĩa quay / tonearm / nhạc với trạng thái
+        function syncPlayback() {
+            const playing = st.status === 'running' && st.phase === 'focus';
+            setSpin(playing ? SPIN_DPS : 0);
+            if (playing !== armDown) {
+                armDown = playing;
+                setArm(playing ? ARM_SPAN * progress() : ARM_REST, true);
+            }
+            const t = currentTrack();
+            if (playing && t) { Music.play(t, { fresh: st.freshMusic, fadeDelay: 650 }); st.freshMusic = false; }
+            else Music.pause(false);
+        }
+
+        // =================================================================
+        // ĐIỀU KHIỂN ĐỒNG HỒ
+        // =================================================================
+        function setPhase(phase) {
+            st.phase = phase; st.total = phaseMs(); st.remaining = st.total; st.accounted = 0;
+        }
+        function startTicking() { clearInterval(st.timer); st.timer = setInterval(tick, 250); }
+        function stopTicking() { clearInterval(st.timer); st.timer = null; }
+
+        function rollover() {
+            if (day.date !== todayKey()) { day = { date: todayKey(), focusMs: 0, sessions: 0 }; saveDay(); renderStats(); renderDots(); }
+        }
+
+        function tick() {
+            rollover();
+            if (st.status !== 'running') return;
+            st.remaining = st.endAt - Date.now();
+            const elapsed = clamp(st.total - st.remaining, 0, st.total);
+            if (st.phase === 'focus' && elapsed > st.accounted) { day.focusMs += elapsed - st.accounted; st.accounted = elapsed; }
+            if (st.remaining <= 0) { st.remaining = 0; renderTime(); complete(); return; }
+            renderTime();
+            $('pomo-today-time').textContent = fmtHMS(day.focusMs);
+            if (Date.now() - st.lastSave > 5000) { st.lastSave = Date.now(); saveDay(); }
+        }
+
+        function start() {
+            if (st.status === 'running') return;
+            ensureAudio();
+            st.status = 'running'; st.endAt = Date.now() + st.remaining; st.lastSave = Date.now();
+            startTicking(); renderControls(true); renderTime(); syncPlayback();
+        }
+        function pause() {
+            if (st.status !== 'running') return;
+            tick();
+            if (st.status !== 'running') return;
+            st.remaining = Math.max(0, st.endAt - Date.now());
+            st.status = 'paused'; stopTicking(); saveDay();
+            renderControls(true); renderTime(); syncPlayback();
+            document.title = baseTitle;
+        }
+        function resetAll() {
+            stopTicking(); st.status = 'idle'; st.freshMusic = true;
+            setPhase('focus'); saveDay();
+            renderControls(true); lastTimeText = ''; renderTime(); syncPlayback();
+            document.title = baseTitle;
+        }
+        function goNext(running) {
+            setPhase(st.phase === 'focus' ? 'break' : 'focus');
+            if (running) { st.status = 'running'; st.endAt = Date.now() + st.remaining; startTicking(); }
+            else { st.status = 'idle'; stopTicking(); }
+            lastTimeText = ''; renderControls(true); renderTime(); syncPlayback();
+            const t = $('pomo-time'); t.classList.remove('is-swap'); void t.offsetWidth; t.classList.add('is-swap');
+            saveDay();
+        }
+        function complete() {
+            if (st.phase === 'focus') {
+                day.sessions += 1; saveDay();
+                if (typeof confetti === 'function' && !reduced()) confetti({ particleCount: 70, spread: 70, origin: { y: .7 } });
+                notify('Hết phiên tập trung', `Nghỉ ${MODES[st.mode].break} phút nhé.`);
+            } else {
+                notify('Hết giờ nghỉ', 'Sẵn sàng cho phiên tập trung tiếp theo.');
+            }
+            if (settings.chime) chime();
+            goNext(settings.auto);
+        }
+        function skip() {
+            if (st.status === 'running') {
+                st.remaining = st.endAt - Date.now();
+                if (st.remaining <= 0) return;            // sắp hết giờ: để tick() tự chuyển phiên
+                const el = clamp(st.total - st.remaining, 0, st.total);
+                if (st.phase === 'focus' && el > st.accounted) { day.focusMs += el - st.accounted; st.accounted = el; }
+            }
+            if (st.status === 'idle' && st.phase === 'focus' && st.remaining === st.total) { goNext(false); return; }
+            goNext(st.status === 'running');
+        }
+        function toggle() { st.status === 'running' ? pause() : start(); }
+
+        // =================================================================
+        // ÂM BÁO / THÔNG BÁO
+        // =================================================================
+        let audioCtx = null;
+        function ensureAudio() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            } catch (e) {}
+        }
+        function chime() {
+            if (!audioCtx) return;
+            const t0 = audioCtx.currentTime;
+            [659.25, 830.61, 987.77].forEach((f, i) => {
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.type = 'sine'; o.frequency.value = f;
+                const t = t0 + i * 0.16;
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+                o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 1);
+            });
+        }
+        function notify(title, body) {
+            if (!settings.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
+            try { new Notification(title, { body }); } catch (e) {}
+        }
+
+        // =================================================================
+        // UI: chế độ, chọn nhạc, âm lượng, tuỳ chọn
+        // =================================================================
+        function applyMode(mode) {
+            st.mode = mode; settings.mode = mode; saveSettings();
+            stopTicking(); st.status = 'idle'; st.freshMusic = true;
+            setPhase('focus'); lastTimeText = '';
+            setLabel(); renderTrackUI(); renderMsg('');
+            renderControls(true); renderTime(); syncPlayback();
+            animateActivePill('pomo-mode-pill', `pomo-mode-${mode}`);
+            ['25-5', '50-10'].forEach(m => {
+                const b = $(`pomo-mode-${m}`);
+                b.className = 'relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 ' + (m === mode ? 'text-white' : 'text-slate-600 hover:text-slate-900');
+            });
+        }
+        function requestMode(mode) {
+            if (mode === st.mode) return;
+            const dirty = st.status !== 'idle' || st.remaining !== st.total;
+            if (!dirty) return applyMode(mode);
+            const run = () => applyMode(mode);
+            if (typeof showConfirmModal === 'function') showConfirmModal('Đổi chế độ Pomodoro', 'Phiên hiện tại sẽ được đặt lại. Thời gian đã tích lũy trong ngày vẫn được giữ.', run);
+            else if (confirm('Đổi chế độ sẽ đặt lại phiên hiện tại. Tiếp tục?')) run();
+        }
+
+        function renderTrackUI() {
+            const list = trackList(), t = currentTrack(), menu = $('pomo-track-menu');
+            $('pomo-track-name').textContent = t ? t.title : 'Chưa có nhạc cho chế độ này';
+            menu.innerHTML = list.length ? list.map(x => `
+                <button type="button" role="option" data-id="${x.id}" aria-selected="${t && t.id === x.id}" class="pomo-menu-item">
+                    <span class="pomo-mini-disc" style="--c1:${x.label[0]}"></span>
+                    <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-900 truncate">${x.title}</span><span class="block text-xs text-slate-400 truncate">${x.sub || ''}</span></span>
+                    ${t && t.id === x.id ? '<i class="fa-solid fa-check text-xs text-slate-900"></i>' : ''}
+                </button>`).join('')
+                : `<button type="button" class="pomo-menu-item" disabled><span class="pomo-mini-disc"></span><span class="text-sm font-semibold text-slate-500">Chưa có nhạc — sẽ bổ sung sau</span></button>`;
+        }
+        function toggleMenu(force) {
+            const menu = $('pomo-track-menu');
+            const open = typeof force === 'boolean' ? force : !menu.classList.contains('is-open');
+            menu.classList.toggle('is-open', open);
+            $('pomo-track-btn').setAttribute('aria-expanded', open);
+        }
+        function pickTrack(id) {
+            toggleMenu(false);
+            if (currentTrack() && currentTrack().id === id) return;
+            settings.track[st.mode] = id; saveSettings();
+            st.freshMusic = true; renderMsg('');
+            setLabel(); renderTrackUI(); Music.pause(true);
+            if (st.status === 'running' && st.phase === 'focus') syncPlayback();
+        }
+
+        // Thanh âm lượng tự vẽ: pointer events + nội suy theo khung hình (rAF); chỉ ghi transform/clip-path nên không gây layout.
+        const Vol = (() => {
+            const el = $('pomo-volume'), rail = el.querySelector('.pv-rail'), fill = el.querySelector('.pv-fill'), thumb = el.querySelector('.pv-thumb'), tip = el.querySelector('.pv-tip');
+            let shown = settings.muted ? 0 : settings.volume, target = shown, railW = 0, drag = false, dirty = false, raf = 0, last = 0, lastApply = 0, saveT = 0, lastInt = -1;
+            const eff = () => settings.muted ? 0 : settings.volume;
+            const measure = () => { railW = rail.clientWidth || railW; };
+            function paint() {
+                thumb.style.transform = `translate3d(${(shown / 100 * railW).toFixed(2)}px,0,0)`;
+                fill.style.clipPath = `inset(0 ${(100 - shown).toFixed(2)}% 0 0 round 99px)`;
+                const v = Math.round(shown);
+                if (v === lastInt) return;
+                lastInt = v;
+                tip.textContent = v; $('pomo-volume-text').textContent = v;
+                el.setAttribute('aria-valuenow', v);
+                $('pomo-mute-icon').className = 'fa-solid ' + (v === 0 ? 'fa-volume-xmark' : v < 45 ? 'fa-volume-low' : 'fa-volume-high');
+            }
+            function frame(now) {
+                raf = 0;
+                const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+                const k = reduced() ? 1 : 1 - Math.exp(-dt / (drag ? .03 : .09));
+                shown += (target - shown) * k;
+                if (Math.abs(target - shown) < .05) shown = target;
+                paint();
+                if (dirty && now - lastApply > 40) { dirty = false; lastApply = now; Music.applyVolume(); clearTimeout(saveT); saveT = setTimeout(saveSettings, 250); }
+                if (shown !== target || dirty) raf = requestAnimationFrame(frame);
+            }
+            const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+            function userSet(v) {
+                target = clamp(v, 0, 100);
+                const iv = Math.round(target);
+                if (iv !== settings.volume || settings.muted) { settings.volume = iv; settings.muted = false; dirty = true; }
+                kick();
+            }
+            const fromX = (x) => { const r = rail.getBoundingClientRect(); return r.width ? (x - r.left) / r.width * 100 : target; };
+            el.addEventListener('pointerdown', (e) => {
+                if (e.button > 0) return;
+                measure(); drag = true; el.classList.add('is-drag');
+                try { el.setPointerCapture(e.pointerId); } catch (_) {}
+                el.focus({ preventScroll: true }); userSet(fromX(e.clientX)); e.preventDefault();
+            });
+            el.addEventListener('pointermove', (e) => { if (drag) userSet(fromX(e.clientX)); });
+            const end = () => { if (!drag) return; drag = false; el.classList.remove('is-drag'); kick(); };
+            el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+            el.addEventListener('keydown', (e) => {
+                const step = e.shiftKey ? 10 : 2; let v = null;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowUp') v = target + step;
+                else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') v = target - step;
+                else if (e.key === 'PageUp') v = target + 10; else if (e.key === 'PageDown') v = target - 10;
+                else if (e.key === 'Home') v = 0; else if (e.key === 'End') v = 100;
+                if (v === null) return;
+                e.preventDefault(); userSet(v);
+            });
+            if (window.ResizeObserver) new ResizeObserver(() => { measure(); paint(); }).observe(rail);
+            return { sync() { target = eff(); measure(); if (!raf && shown === target) { paint(); } kick(); }, measure };
+        })();
+        function renderVolume() { Vol.sync(); }
+        function setSwitch(id, on) { $(id).setAttribute('aria-checked', String(!!on)); }
+
+        function onMusicError(code) {
+            const embed = [101, 150, 153].includes(code);
+            const offline = code === 'net';
+            let msg = 'Không phát được nhạc từ YouTube.';
+            if (offline) msg = 'Không tải được trình phát YouTube. Kiểm tra kết nối mạng rồi thử lại.';
+            else if (embed) msg = 'YouTube không cho nhúng video này. Nếu bạn đang mở trực tiếp file index.html (file://), hãy chạy trang qua http://localhost hoặc hosting.';
+            else if (code === 100) msg = 'Video không còn tồn tại hoặc đang ở chế độ riêng tư.';
+            else if (location.protocol === 'file:') msg += ' Hãy thử chạy trang qua http://localhost thay vì mở file trực tiếp.';
+            renderMsg(msg);
+        }
+
+        function init() {
+            if (!$('pomo-root')) return;
+            buildStage();
+            Music.setErrorHandler(onMusicError);
+            setPhase('focus');
+            setLabel(); renderTrackUI(); renderVolume();
+            setSwitch('pomo-opt-auto', settings.auto); setSwitch('pomo-opt-chime', settings.chime);
+            setSwitch('pomo-opt-notify', settings.notify && 'Notification' in window && Notification.permission === 'granted');
+            renderControls(false); renderTime();
+
+            ['25-5', '50-10'].forEach(m => $(`pomo-mode-${m}`).addEventListener('click', () => requestMode(m)));
+            $('pomo-main').addEventListener('click', (e) => {
+                const b = e.currentTarget, r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2;
+                const rip = document.createElement('span');
+                rip.className = 'pomo-ripple';
+                rip.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+                b.appendChild(rip); setTimeout(() => rip.remove(), 750);
+                toggle();
+            });
+            $('pomo-reset').addEventListener('click', resetAll);
+            $('pomo-skip').addEventListener('click', skip);
+
+            $('pomo-track-btn').addEventListener('click', () => toggleMenu());
+            $('pomo-track-menu').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) pickTrack(b.dataset.id); });
+            document.addEventListener('click', (e) => { if (!e.target.closest('#pomo-track-wrap')) toggleMenu(false); });
+
+            $('pomo-mute').addEventListener('click', () => {
+                settings.muted = !settings.muted;
+                if (!settings.muted && settings.volume === 0) settings.volume = 50;
+                renderVolume(); Music.applyVolume(); saveSettings();
+            });
+
+            $('pomo-opt-auto').addEventListener('click', () => { settings.auto = !settings.auto; setSwitch('pomo-opt-auto', settings.auto); saveSettings(); });
+            $('pomo-opt-chime').addEventListener('click', () => { settings.chime = !settings.chime; setSwitch('pomo-opt-chime', settings.chime); saveSettings(); if (settings.chime) { ensureAudio(); chime(); } });
+            $('pomo-opt-notify').addEventListener('click', async () => {
+                if (settings.notify) { settings.notify = false; setSwitch('pomo-opt-notify', false); saveSettings(); return; }
+                if (!('Notification' in window)) return renderMsg('Trình duyệt này không hỗ trợ thông báo.');
+                let perm = Notification.permission;
+                if (perm === 'default') perm = await Notification.requestPermission();
+                settings.notify = perm === 'granted'; setSwitch('pomo-opt-notify', settings.notify); saveSettings();
+                renderMsg(perm === 'denied' ? 'Thông báo đang bị chặn trong cài đặt trình duyệt.' : '');
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.code !== 'Space' || e.repeat) return;
+                const v = $('view-tools'); if (!v || v.classList.contains('hidden')) return;
+                const tg = e.target, tag = tg && tg.tagName;
+                if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(tag) || (tg && tg.isContentEditable)) return;
+                if (document.querySelector('.modal-backdrop.is-open')) return;
+                e.preventDefault(); toggle();
+            });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleMenu(false); });
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); else saveDay(); });
+            window.addEventListener('pagehide', saveDay);
+            window.addEventListener('resize', () => animateActivePill('pomo-mode-pill', `pomo-mode-${st.mode}`, true));
+
+            // Cập nhật giao diện nút chế độ lần đầu
+            ['25-5', '50-10'].forEach(m => {
+                $(`pomo-mode-${m}`).className = 'relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 ' + (m === st.mode ? 'text-white' : 'text-slate-600 hover:text-slate-900');
+            });
+            setInterval(rollover, 30000);
+        }
+
+        // Gọi khi chuyển sang tab Tiện ích
+        window.PomodoroUI = {
+            onShow() {
+                requestAnimationFrame(() => animateActivePill('pomo-mode-pill', `pomo-mode-${st.mode}`, true));
+                Music.prewarm(currentTrack() || (TRACKS['25-5'] || [])[0]);   // nạp sẵn trình phát để bấm là có tiếng
+            }
+        };
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    })();
     </script>
 </body>
 </html>
