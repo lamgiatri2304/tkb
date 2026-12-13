@@ -110,6 +110,7 @@
             font-weight: 900; line-height: 1; letter-spacing: -0.02em; white-space: nowrap;
             opacity: 0.13; color: currentColor;
         }
+        .hw-watermark > span { display: block; max-width: 100%; overflow: hidden; }
         .task-item.has-hw-watermark > *:not(.hw-watermark) { position: relative; z-index: 1; }
         .hw-subject-option.is-selected { background: #0f172a; color: #fff; }
 
@@ -630,6 +631,17 @@
             font-variant-numeric: tabular-nums; font-size: clamp(64px, 9vw, 100px);
             line-height: 1; letter-spacing: -.045em; font-weight: 800; color: #0f172a;
         }
+        .pomo-clockrow { position: relative; container-type: inline-size; }
+        .pomo-subject { position: absolute; right: 0; top: 50%; transform: translateY(-50%); max-width: 170px; text-align: right; pointer-events: none; }
+        .pomo-subject .ps-label { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #a8a29e; }
+        .pomo-subject .ps-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+        .pomo-subject .ps-name { display: block; font-size: 19px; font-weight: 800; line-height: 1.2; margin-top: 5px; color: #1c1917; overflow-wrap: anywhere; }
+        .pomo-subject .ps-meta { display: block; font-size: 12px; font-weight: 600; margin-top: 3px; color: #78716c; font-variant-numeric: tabular-nums; }
+        /* Khung hẹp: không đủ chỗ bên phải đồng hồ → xuống dưới, canh trái */
+        @container (max-width: 470px) {
+            .pomo-subject { position: static; transform: none; max-width: none; text-align: left; margin-top: 12px; }
+            .pomo-subject .ps-label { justify-content: flex-start; }
+        }
         .pomo-time.is-swap { animation: pomo-time-in .45s var(--ease-out); }
         @keyframes pomo-time-in { from { opacity: .2; transform: translateY(8px) scale(.98); } }
 
@@ -946,7 +958,7 @@
                             -- %
                         </h3>
                     </div>
-                    <span class="text-xs text-slate-400 mt-4 border-t border-slate-100 pt-3">Mức độ tăng/giảm hiệu suất</span>
+                    <span class="text-xs text-slate-400 mt-4 border-t border-slate-100 pt-3">Số giờ đã học xong tăng/giảm so với tuần trước</span>
                 </div>
             </div>
 
@@ -1022,7 +1034,10 @@
                                     <button type="button" id="pomo-mode-50-10" data-mode="50-10" class="relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 text-slate-600 hover:text-slate-900">50 · 10</button>
                                 </nav>
                             </div>
-                            <div id="pomo-time" class="pomo-time mt-4" role="timer" aria-live="off">25:00</div>
+                            <div class="pomo-clockrow mt-4">
+                                <div id="pomo-time" class="pomo-time" role="timer" aria-live="off">25:00</div>
+                                <div id="pomo-subject" class="pomo-subject" aria-live="polite"></div>
+                            </div>
                             <p id="pomo-sub" class="text-sm text-slate-500 mt-3 font-medium"></p>
                             <div id="pomo-dots" class="flex items-center gap-2 mt-4" aria-hidden="true"></div>
 
@@ -2548,12 +2563,15 @@
 
                     if (task.subjectId === 'school_hw' && HW_SUBJECTS.includes(task.hwSubject)) {
                         const len = task.hwSubject.length;
-                        const maxPx = Math.max(20, Math.min(heightPx * 0.8, 90));
+                        const maxPx = Math.max(16, Math.min(heightPx * 0.5, 44)); // giới hạn cỡ chữ tối đa 44px, kể cả ô rất cao
                         const wm = document.createElement('div');
                         wm.className = 'hw-watermark';
                         wm.setAttribute('aria-hidden', 'true');
-                        wm.style.fontSize = `min(${maxPx}px, ${(92 / (len * 0.7)).toFixed(1)}cqw)`;
-                        wm.textContent = task.hwSubject;
+                        const wmText = document.createElement('span');
+                        // cqw phải đặt ở phần tử con (cqw của chính container sẽ tính theo viewport)
+                        wmText.style.fontSize = `min(${maxPx}px, ${(86 / (len * 0.8)).toFixed(1)}cqw)`;
+                        wmText.textContent = task.hwSubject;
+                        wm.appendChild(wmText);
                         taskEl.classList.add('has-hw-watermark');
                         taskEl.insertBefore(wm, taskEl.firstChild);
                     }
@@ -4318,11 +4336,16 @@ const NotifySound = (() => {
             animateNumber('stat-total-completed', currentData.compMins / 60, 1, 'h');
             
             const currentRate = currentData.totalMins ? (currentData.compMins / currentData.totalMins) * 100 : 0;
-            const diff = currentRate - (prevData.totalMins ? (prevData.compMins / prevData.totalMins) * 100 : 0);
+            // So sánh số giờ đã hoàn thành: tuần này so với tuần trước (%)
+            const diff = prevData.compMins > 0
+                ? ((currentData.compMins - prevData.compMins) / prevData.compMins) * 100
+                : (currentData.compMins > 0 ? Infinity : 0);
             
             const wowEl = document.getElementById('stat-wow-change');
             if (currentData.totalMins === 0 && prevData.totalMins === 0) {
                 wowEl.innerHTML = '-- %'; wowEl.className = 'text-3xl font-extrabold text-slate-400 mt-2';
+            } else if (diff === Infinity) {
+                wowEl.innerHTML = `<i class="fa-solid fa-arrow-trend-up text-xl"></i> Mới`; wowEl.className = 'text-3xl font-extrabold text-emerald-600 mt-2 flex items-center gap-2';
             } else if (diff > 0) {
                 wowEl.innerHTML = `<i class="fa-solid fa-arrow-trend-up text-xl"></i> +${diff.toFixed(1)}%`; wowEl.className = 'text-3xl font-extrabold text-emerald-600 mt-2 flex items-center gap-2';
             } else if (diff < 0) {
@@ -4430,7 +4453,7 @@ const NotifySound = (() => {
         const TRACKS = {
             '25-5': [
                 {
-                    id: 'morning-in-dalat', title: 'Morning in DaLat', sub: 'Section 1–4 · tự đổi theo từng phiên',
+                    id: 'morning-in-dalat', title: 'Morning in DaLat',
                     dir: '255/Morning_in_DaLat',
                     label: ['#fcd34d', '#fb7185']
                 }
@@ -4694,7 +4717,33 @@ const NotifySound = (() => {
         }
         function updateTrackName() {
             const t = currentTrack();
-            $('pomo-track-name').textContent = t ? `${t.title} · Section ${sectionNo()}` : 'Chưa có nhạc cho chế độ này';
+            $('pomo-track-name').textContent = t ? t.title : 'Chưa có nhạc cho chế độ này';
+        }
+        // Môn đang học theo thời khóa biểu hôm nay (đọc từ tab Lịch Học)
+        function renderSubject() {
+            const el = $('pomo-subject');
+            if (!el || typeof state === 'undefined' || typeof getCalculatedTasks !== 'function' || typeof SUBJECTS === 'undefined') return;
+            const now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
+            const pad = (n) => String(n).padStart(2, '0');
+            const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const tasks = getCalculatedTasks((state.schedule || {})[dateStr] || []).filter(t => SUBJECTS[t.subjectId]);
+            const cur = tasks.find(t => t.startMins <= nowM && nowM < t.endMins);
+            const next = cur ? null : tasks.find(t => t.startMins > nowM && t.subjectId !== 'other_break');
+            const t = cur || next;
+            let key, html;
+            if (t) {
+                const sj = SUBJECTS[t.subjectId];
+                const name = sj.name + (t.subjectId === 'school_hw' && t.hwSubject ? ' · ' + t.hwSubject : '');
+                const range = `${t.effectiveStartTime} – ${t.effectiveEndTime}`;
+                const meta = cur ? `${range} · còn ${t.endMins - nowM}p` : `${range} · sau ${t.startMins - nowM}p`;
+                key = [cur ? 'c' : 'n', t.id, meta].join('|');
+                html = `<span class="ps-label"><i class="ps-dot" style="background:${sj.barColor}"></i>${cur ? 'Đang học theo TKB' : 'Sắp tới theo TKB'}</span><span class="ps-name">${name}</span><span class="ps-meta">${meta}</span>`;
+            } else {
+                key = 'none';
+                html = `<span class="ps-label">Thời khóa biểu</span><span class="ps-name" style="font-size:15px;color:#78716c">${tasks.length ? 'Đã hết lịch hôm nay' : 'Hôm nay chưa có lịch'}</span>`;
+            }
+            if (el.dataset.key === key) return;
+            el.dataset.key = key; el.innerHTML = html;
         }
         function renderControls(morph) {
             const root = $('pomo-root');
@@ -4881,7 +4930,7 @@ const NotifySound = (() => {
             menu.innerHTML = list.length ? list.map(x => `
                 <button type="button" role="option" data-id="${x.id}" aria-selected="${t && t.id === x.id}" class="pomo-menu-item">
                     <span class="pomo-mini-disc" style="--c1:${x.label[0]}"></span>
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-900 truncate">${x.title}</span><span class="block text-xs text-slate-400 truncate">${x.sub || ''}</span></span>
+                    <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-900 truncate">${x.title}</span></span>
                     ${t && t.id === x.id ? '<i class="fa-solid fa-check text-xs text-slate-900"></i>' : ''}
                 </button>`).join('')
                 : `<button type="button" class="pomo-menu-item" disabled><span class="pomo-mini-disc"></span><span class="text-sm font-semibold text-slate-500">Chưa có nhạc — sẽ bổ sung sau</span></button>`;
@@ -5025,11 +5074,13 @@ const NotifySound = (() => {
                 $(`pomo-mode-${m}`).className = 'relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 ' + (m === st.mode ? 'text-white' : 'text-slate-600 hover:text-slate-900');
             });
             setInterval(rollover, 30000);
+            renderSubject(); setInterval(renderSubject, 20000);
         }
 
         // Gọi khi chuyển sang tab Tiện ích
         window.PomodoroUI = {
             onShow() {
+                renderSubject();
                 requestAnimationFrame(() => animateActivePill('pomo-mode-pill', `pomo-mode-${st.mode}`, true));
             }
         };
