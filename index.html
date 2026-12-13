@@ -703,7 +703,11 @@
         .pomo-range::-webkit-slider-thumb:hover { transform: scale(1.2); }
         .pomo-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #0f172a; }
 
-        #pomo-yt-host { position: fixed; left: -9999px; top: 0; width: 200px; height: 200px; opacity: 0; pointer-events: none; overflow: hidden; }
+        /* Pomodoro không thể tạm dừng: nút bị khoá khi không dùng được */
+        .pomo-round-btn:disabled { opacity: .4; cursor: not-allowed; }
+        .pomo-round-btn:disabled:hover { color: #475569; border-color: #e2e8f0; transform: none; box-shadow: none; }
+        .pomo-main-btn:disabled { cursor: default; opacity: .9; }
+        .pomo-main-btn:disabled:hover { transform: none; box-shadow: 0 10px 24px -8px rgba(15, 23, 42, .45); }
 
         /* ---- Tinh chỉnh giao diện Pomodoro ---- */
         .pomo-blob { opacity: .28; filter: blur(80px); }
@@ -999,20 +1003,7 @@
                 <div class="pomo-blob" style="width:300px;height:300px;right:-70px;bottom:-90px;background:#fecdd3;animation-delay:-7s"></div>
 
                 <div class="relative z-10">
-                    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-md shadow-slate-900/10"><i class="fa-solid fa-record-vinyl text-sm"></i></div>
-                            <div>
-                                <h3 class="font-extrabold text-lg tracking-tight text-slate-900">Pomodoro</h3>
-                                <p class="text-xs text-slate-400 font-medium">Học sâu · nghỉ đúng lúc</p>
-                            </div>
-                        </div>
-                        <nav id="pomo-mode-nav" class="relative flex bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 isolate" aria-label="Chế độ Pomodoro">
-                            <div id="pomo-mode-pill" class="absolute left-0 top-0 rounded-xl bg-slate-900 shadow-[0_4px_12px_rgba(15,23,42,0.15)] pointer-events-none origin-center -z-10" style="width: 0;"></div>
-                            <button type="button" id="pomo-mode-25-5" data-mode="25-5" class="relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 text-white">25 · 5</button>
-                            <button type="button" id="pomo-mode-50-10" data-mode="50-10" class="relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 text-slate-600 hover:text-slate-900">50 · 10</button>
-                        </nav>
-                    </div>
+                    <h3 class="sr-only">Pomodoro</h3>
 
                     <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
                         <!-- Bàn đĩa than -->
@@ -1020,16 +1011,23 @@
 
                         <!-- Bảng điều khiển -->
                         <div class="flex flex-col">
-                            <div class="flex items-center gap-3">
-                                <span class="pomo-badge"><span class="pomo-badge-dot"></span><span id="pomo-phase-text">Tập trung</span></span>
-                                <span id="pomo-status-text" class="text-xs font-semibold text-slate-400">Sẵn sàng</span>
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="pomo-badge"><span class="pomo-badge-dot"></span><span id="pomo-phase-text">Tập trung</span></span>
+                                    <span id="pomo-status-text" class="text-xs font-semibold text-slate-400">Sẵn sàng</span>
+                                </div>
+                                <nav id="pomo-mode-nav" class="relative flex bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 isolate" aria-label="Chế độ Pomodoro">
+                                    <div id="pomo-mode-pill" class="absolute left-0 top-0 rounded-xl bg-slate-900 shadow-[0_4px_12px_rgba(15,23,42,0.15)] pointer-events-none origin-center -z-10" style="width: 0;"></div>
+                                    <button type="button" id="pomo-mode-25-5" data-mode="25-5" class="relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 text-white">25 · 5</button>
+                                    <button type="button" id="pomo-mode-50-10" data-mode="50-10" class="relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 text-slate-600 hover:text-slate-900">50 · 10</button>
+                                </nav>
                             </div>
                             <div id="pomo-time" class="pomo-time mt-4" role="timer" aria-live="off">25:00</div>
                             <p id="pomo-sub" class="text-sm text-slate-500 mt-3 font-medium"></p>
                             <div id="pomo-dots" class="flex items-center gap-2 mt-4" aria-hidden="true"></div>
 
                             <div class="flex items-center gap-3 mt-7">
-                                <button type="button" id="pomo-reset" class="pomo-round-btn" title="Đặt lại" aria-label="Đặt lại"><i class="fa-solid fa-rotate-left"></i></button>
+                                <button type="button" id="pomo-reset" class="pomo-round-btn" title="Hủy bỏ phiên và bắt đầu lại" aria-label="Hủy bỏ phiên và bắt đầu lại"><i class="fa-solid fa-rotate-left"></i></button>
                                 <button type="button" id="pomo-main" class="pomo-main-btn"><i id="pomo-main-icon" class="fa-solid fa-play text-xs"></i><span id="pomo-main-label">Bắt đầu</span></button>
                                 <button type="button" id="pomo-skip" class="pomo-round-btn" title="Bỏ qua phiên này" aria-label="Bỏ qua phiên này"><i class="fa-solid fa-forward-step"></i></button>
                             </div>
@@ -1089,8 +1087,6 @@
         </div>
     </main>
 
-    <!-- Trình phát âm thanh YouTube (ẩn hoàn toàn, chỉ lấy tiếng) -->
-    <div id="pomo-yt-host" aria-hidden="true"><div id="pomo-yt"></div></div>
 
     <!-- TASK MODAL -->
     <div id="modal-task" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
@@ -4426,12 +4422,16 @@ const NotifySound = (() => {
         'use strict';
 
         // ---------- CẤU HÌNH NHẠC (sửa ở đây để thêm / đổi bài) ----------
-        // start / end tính bằng GIÂY trong video. Nếu có `end`, bài sẽ lặp lại từ `start` khi chạm `end`.
+        // Nhạc lấy trực tiếp từ thư mục:  assets/music_for_pomodoro/<dir>/section1.MP3 … section4.MP3
+        // Phiên tập trung thứ N hôm nay phát section ((N-1) % 4) + 1  →  phiên 1,2,3,4,5,6,7,8,9… phát section 1,2,3,4,1,2,3,4,1…
+        // Thêm album mới: thêm một mục { id, title, dir, label } vào đúng chế độ.
+        const MUSIC_ROOT = 'assets/music_for_pomodoro';
+        const SECTION_COUNT = 4;
         const TRACKS = {
             '25-5': [
                 {
-                    id: 'morning-in-dalat', title: 'Morning in DaLat', sub: 'YouTube · XFirr6JdJ20',
-                    videoId: 'XFirr6JdJ20', start: 51, end: null,
+                    id: 'morning-in-dalat', title: 'Morning in DaLat', sub: 'Section 1–4 · tự đổi theo từng phiên',
+                    dir: '255/Morning_in_DaLat',
                     label: ['#fcd34d', '#fb7185']
                 }
             ],
@@ -4465,14 +4465,16 @@ const NotifySound = (() => {
         // Dữ liệu tích lũy chỉ thuộc về MỘT ngày: sang ngày mới là bỏ.
         let day = readJSON(DAY_KEY);
         if (!day || day.date !== todayKey()) day = { date: todayKey(), focusMs: 0, sessions: 0 };
-        const saveDay = () => writeJSON(DAY_KEY, day);
+        // Thời gian của phiên tập trung đang chạy dở chưa được lưu: tải lại trang giữa chừng = phiên bị hủy.
+        let livePending = 0;
+        const saveDay = () => writeJSON(DAY_KEY, Object.assign({}, day, { focusMs: Math.max(0, day.focusMs - livePending) }));
         saveDay();
 
         // ---------- Trạng thái đồng hồ ----------
         const st = {
-            mode: settings.mode, phase: 'focus', status: 'idle',   // idle | running | paused
+            mode: settings.mode, phase: 'focus', status: 'idle',   // idle | running (không có tạm dừng)
             total: 0, remaining: 0, endAt: 0, accounted: 0,
-            freshMusic: true, timer: null, lastSave: 0
+            timer: null, lastSave: 0, gen: 0
         };
         const phaseMs = () => MODES[st.mode][st.phase] * 60000;
         const trackList = () => TRACKS[st.mode] || [];
@@ -4480,114 +4482,63 @@ const NotifySound = (() => {
             const list = trackList();
             return list.find(t => t.id === settings.track[st.mode]) || list[0] || null;
         };
+        const sectionNo = () => (day.sessions % SECTION_COUNT) + 1;   // section của phiên tập trung sắp / đang chạy
+        const trackSrc = (t) => `${MUSIC_ROOT}/${t.dir}/section${sectionNo()}.MP3`;
         const baseTitle = document.title;
 
         // =================================================================
-        // ÂM THANH YOUTUBE (chỉ phát tiếng, iframe ẩn ngoài màn hình)
+        // ÂM THANH (phát file mp3 cục bộ bằng thẻ <audio>)
         // =================================================================
         const Music = (() => {
-            let player = null, ready = false, apiP = null, playerP = null;
-            let loadedKey = null, wantPlay = false, curTrack = null, fadeT = null, fadeDelayT = null, loopT = null;
+            const audio = new Audio();
+            audio.preload = 'auto'; audio.loop = false;   // bài đã chuẩn hóa đúng độ dài phiên nên không lặp
+            let curSrc = null, want = false, fadeT = null, fadeDelayT = null;
             let onError = () => {};
 
-            const effVol = () => (settings.muted ? 0 : settings.volume);
+            const effVol = () => (settings.muted ? 0 : settings.volume) / 100;
 
-            function loadApi() {
-                if (window.YT && window.YT.Player) return Promise.resolve();
-                if (apiP) return apiP;
-                apiP = new Promise((resolve, reject) => {
-                    const prev = window.onYouTubeIframeAPIReady;
-                    window.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') prev(); resolve(); };
-                    const s = document.createElement('script');
-                    s.src = 'https://www.youtube.com/iframe_api';
-                    s.onerror = () => { apiP = null; reject(new Error('api')); onError('net'); };
-                    document.head.appendChild(s);
-                });
-                return apiP;
-            }
-
-            function ensurePlayer(videoId) {
-                if (playerP) return playerP;
-                playerP = loadApi().then(() => new Promise((resolve) => {
-                    const vars = { autoplay: 0, controls: 0, disablekb: 1, fs: 0, playsinline: 1, rel: 0, modestbranding: 1 };
-                    if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
-                    player = new YT.Player('pomo-yt', {
-                        width: 200, height: 200, videoId, playerVars: vars,
-                        events: {
-                            onReady: () => { ready = true; player.setVolume(0); resolve(); },
-                            onStateChange: (e) => {
-                                if (e.data === YT.PlayerState.PLAYING) { try { player.setPlaybackQuality('tiny'); } catch (x) {} }   // 144p: tiết kiệm dữ liệu
-                                // Hết bài / hết video: quay lại đầu đoạn để lặp
-                                if (e.data === YT.PlayerState.ENDED && wantPlay && curTrack) {
-                                    player.seekTo(curTrack.start, true); player.playVideo();
-                                }
-                            },
-                            onError: (e) => onError(e.data)
-                        }
-                    });
-                })).catch((err) => { playerP = null; throw err; });
-                return playerP;
-            }
+            audio.addEventListener('error', () => { if (curSrc && want) onError('missing', curSrc); });
 
             function fadeTo(target, ms, delay, done) {
                 clearInterval(fadeT); clearTimeout(fadeDelayT);
                 const go = () => {
-                    if (!ready) return;
-                    const from = player.getVolume();
-                    const t0 = performance.now();
+                    const from = audio.volume, t0 = performance.now();
                     fadeT = setInterval(() => {
                         const k = clamp((performance.now() - t0) / ms, 0, 1);
                         const e = 1 - Math.pow(1 - k, 3);
-                        player.setVolume(Math.round(from + (target - from) * e));
+                        audio.volume = clamp(from + (target - from) * e, 0, 1);
                         if (k >= 1) { clearInterval(fadeT); if (done) done(); }
                     }, 40);
                 };
                 if (delay) fadeDelayT = setTimeout(go, delay); else go();
             }
 
-            function startLoop() {
-                clearInterval(loopT);
-                loopT = setInterval(() => {
-                    if (!ready || !wantPlay || !curTrack || !curTrack.end) return;
-                    try { if (player.getCurrentTime() >= curTrack.end - 0.25) player.seekTo(curTrack.start, true); } catch (e) {}
-                }, 400);
-            }
-
-            async function play(track, { fresh = false, fadeDelay = 0 } = {}) {
-                if (!track) return;
-                wantPlay = true; curTrack = track;
-                try { await ensurePlayer(track.videoId); } catch (e) { return; }
-                if (!wantPlay) return;
-                const key = `${track.videoId}@${track.start}`;
-                if (fresh || loadedKey !== key) {
-                    player.setVolume(0);
-                    player.loadVideoById({ videoId: track.videoId, startSeconds: track.start, suggestedQuality: 'tiny' });
-                    loadedKey = key;
-                } else {
-                    player.playVideo();
-                }
-                startLoop();
+            function play(src, { fadeDelay = 0 } = {}) {
+                want = true;
+                if (curSrc === src && !audio.paused) return;   // đang phát đúng bài này rồi
+                clearInterval(fadeT); clearTimeout(fadeDelayT);
+                curSrc = src; audio.src = src; audio.currentTime = 0; audio.volume = 0;
+                const p = audio.play();
+                if (p && p.catch) p.catch((err) => {
+                    if (!want || !err || err.name === 'AbortError') return;
+                    onError(err.name === 'NotAllowedError' ? 'blocked' : 'missing', src);
+                });
                 fadeTo(effVol(), 1000, fadeDelay);
             }
 
-            function pause(forget) {
-                wantPlay = false; clearInterval(loopT);
-                if (forget) loadedKey = null;   // lần phát sau bắt đầu lại từ đầu đoạn
-                if (!ready) return;
-                fadeTo(0, 700, 0, () => { if (!wantPlay) { try { player.pauseVideo(); } catch (e) {} } });
+            // Không có "tiếp tục": lần phát sau luôn bắt đầu lại từ đầu bài
+            function pause() {
+                want = false; curSrc = null;
+                fadeTo(0, 700, 0, () => { if (!want) { try { audio.pause(); } catch (e) {} } });
             }
 
             function applyVolume() {
-                if (!ready || !wantPlay) return;
+                if (!want) return;
                 clearInterval(fadeT); clearTimeout(fadeDelayT);
-                player.setVolume(effVol());
+                audio.volume = effVol();
             }
 
-            return {
-                play, pause, applyVolume,
-                prewarm: (t) => { if (t) ensurePlayer(t.videoId).catch(() => {}); },
-                setErrorHandler: (fn) => { onError = fn; }
-            };
+            return { play, pause, applyVolume, setErrorHandler: (fn) => { onError = fn; } };
         })();
 
         // =================================================================
@@ -4741,16 +4692,25 @@ const NotifySound = (() => {
                 d.classList.toggle('is-active', i === done && st.phase === 'focus' && st.status !== 'idle');
             });
         }
+        function updateTrackName() {
+            const t = currentTrack();
+            $('pomo-track-name').textContent = t ? `${t.title} · Section ${sectionNo()}` : 'Chưa có nhạc cho chế độ này';
+        }
         function renderControls(morph) {
             const root = $('pomo-root');
             root.dataset.phase = st.phase; root.dataset.status = st.status;
             $('pomo-phase-text').textContent = st.phase === 'focus' ? 'Tập trung' : 'Nghỉ ngơi';
-            $('pomo-status-text').textContent = st.status === 'running' ? 'Đang chạy' : st.status === 'paused' ? 'Tạm dừng' : 'Sẵn sàng';
+            $('pomo-status-text').textContent = st.status === 'running' ? 'Đang chạy' : 'Sẵn sàng';
             $('pomo-sub').textContent = st.phase === 'focus'
                 ? `Phiên #${day.sessions + 1} hôm nay · ${MODES[st.mode].focus} phút`
                 : `Nghỉ ${MODES[st.mode].break} phút · đứng dậy, uống nước, nhìn xa`;
-            $('pomo-main-label').textContent = st.status === 'running' ? 'Tạm dừng' : st.status === 'paused' ? 'Tiếp tục' : (st.phase === 'focus' ? 'Bắt đầu' : 'Bắt đầu nghỉ');
-            $('pomo-main-icon').className = `fa-solid ${st.status === 'running' ? 'fa-pause' : 'fa-play'} text-xs`;
+            const running = st.status === 'running';
+            $('pomo-main-label').textContent = running ? (st.phase === 'focus' ? 'Đang tập trung' : 'Đang nghỉ') : (st.phase === 'focus' ? 'Bắt đầu' : 'Bắt đầu nghỉ');
+            $('pomo-main-icon').className = `fa-solid ${running ? 'fa-hourglass-half' : 'fa-play'} text-xs`;
+            $('pomo-main').disabled = running;                                                        // đã bắt đầu thì không tạm dừng được
+            $('pomo-reset').disabled = !(running || st.phase !== 'focus' || st.remaining !== st.total);   // chỉ hủy bỏ được khi có gì để hủy
+            $('pomo-skip').disabled = running && st.phase === 'focus';                                  // đang học: chỉ có thể hủy bỏ
+            updateTrackName();
             { const on = st.status === 'running', c = st.phase === 'focus' ? '#f59e0b' : '#10b981'; ledEl.setAttribute('fill', on ? c : '#cbd5e1'); ledEl.style.filter = on ? `drop-shadow(0 0 1.3px ${c})` : 'none'; }
             renderDots(); renderStats();
             if (morph) { const b = $('pomo-main'); b.classList.remove('is-morph'); void b.offsetWidth; b.classList.add('is-morph'); }
@@ -4768,8 +4728,8 @@ const NotifySound = (() => {
                 setArm(playing ? ARM_SPAN * progress() : ARM_REST, true);
             }
             const t = currentTrack();
-            if (playing && t) { Music.play(t, { fresh: st.freshMusic, fadeDelay: 650 }); st.freshMusic = false; }
-            else Music.pause(false);
+            if (playing && t) Music.play(trackSrc(t), { fadeDelay: 650 });
+            else Music.pause();
         }
 
         // =================================================================
@@ -4777,6 +4737,7 @@ const NotifySound = (() => {
         // =================================================================
         function setPhase(phase) {
             st.phase = phase; st.total = phaseMs(); st.remaining = st.total; st.accounted = 0;
+            livePending = 0; st.gen++;
         }
         function startTicking() { clearInterval(st.timer); st.timer = setInterval(tick, 250); }
         function stopTicking() { clearInterval(st.timer); st.timer = null; }
@@ -4791,6 +4752,7 @@ const NotifySound = (() => {
             st.remaining = st.endAt - Date.now();
             const elapsed = clamp(st.total - st.remaining, 0, st.total);
             if (st.phase === 'focus' && elapsed > st.accounted) { day.focusMs += elapsed - st.accounted; st.accounted = elapsed; }
+            livePending = st.phase === 'focus' ? st.accounted : 0;
             if (st.remaining <= 0) { st.remaining = 0; renderTime(); complete(); return; }
             renderTime();
             $('pomo-today-time').textContent = fmtHMS(day.focusMs);
@@ -4803,20 +4765,27 @@ const NotifySound = (() => {
             st.status = 'running'; st.endAt = Date.now() + st.remaining; st.lastSave = Date.now();
             startTicking(); renderControls(true); renderTime(); syncPlayback();
         }
-        function pause() {
-            if (st.status !== 'running') return;
-            tick();
-            if (st.status !== 'running') return;
-            st.remaining = Math.max(0, st.endAt - Date.now());
-            st.status = 'paused'; stopTicking(); saveDay();
-            renderControls(true); renderTime(); syncPlayback();
-            document.title = baseTitle;
+        // Hủy bỏ: bỏ phiên đang chạy, trừ luôn thời gian của phiên đó khỏi mục tích lũy, rồi quay về đầu phiên tập trung
+        function cancelNow() {
+            if (st.status === 'running' && st.phase === 'focus') day.focusMs = Math.max(0, day.focusMs - st.accounted);
+            resetAll();
         }
         function resetAll() {
-            stopTicking(); st.status = 'idle'; st.freshMusic = true;
+            stopTicking(); st.status = 'idle';
             setPhase('focus'); saveDay();
             renderControls(true); lastTimeText = ''; renderTime(); syncPlayback();
             document.title = baseTitle;
+        }
+        function requestCancel() {
+            if (st.status !== 'running') return resetAll();   // chưa chạy: không có gì để mất
+            const token = st.gen, focus = st.phase === 'focus';
+            const title = focus ? 'Hủy bỏ phiên tập trung?' : 'Kết thúc giờ nghỉ?';
+            const msg = focus
+                ? `Bạn đã học được ${fmtHMS(st.accounted)} trong phiên #${day.sessions + 1}. Nếu hủy bỏ, toàn bộ thời gian của phiên này sẽ bị xóa khỏi mục tích lũy và bạn phải bắt đầu lại từ đầu. Bạn có chắc chắn không?`
+                : 'Giờ nghỉ sẽ kết thúc và bạn quay về phiên tập trung tiếp theo. Bạn có chắc chắn không?';
+            const run = () => { if (token === st.gen && st.status === 'running') cancelNow(); };   // phiên đã tự chuyển trong lúc hộp thoại mở thì bỏ qua
+            if (typeof showConfirmModal === 'function') showConfirmModal(title, msg, run);
+            else if (confirm(msg)) run();
         }
         function goNext(running) {
             setPhase(st.phase === 'focus' ? 'break' : 'focus');
@@ -4827,6 +4796,7 @@ const NotifySound = (() => {
             saveDay();
         }
         function complete() {
+            livePending = 0;
             if (st.phase === 'focus') {
                 day.sessions += 1; saveDay();
                 if (typeof confetti === 'function' && !reduced()) confetti({ particleCount: 70, spread: 70, origin: { y: .7 } });
@@ -4838,16 +4808,15 @@ const NotifySound = (() => {
             goNext(settings.auto);
         }
         function skip() {
+            if (st.status === 'running' && st.phase === 'focus') return;   // đang học: chỉ có thể hủy bỏ
             if (st.status === 'running') {
                 st.remaining = st.endAt - Date.now();
                 if (st.remaining <= 0) return;            // sắp hết giờ: để tick() tự chuyển phiên
-                const el = clamp(st.total - st.remaining, 0, st.total);
-                if (st.phase === 'focus' && el > st.accounted) { day.focusMs += el - st.accounted; st.accounted = el; }
             }
             if (st.status === 'idle' && st.phase === 'focus' && st.remaining === st.total) { goNext(false); return; }
             goNext(st.status === 'running');
         }
-        function toggle() { st.status === 'running' ? pause() : start(); }
+        function toggle() { if (st.status !== 'running') start(); }   // đã chạy thì không tạm dừng được
 
         // =================================================================
         // ÂM BÁO / THÔNG BÁO
@@ -4881,8 +4850,9 @@ const NotifySound = (() => {
         // UI: chế độ, chọn nhạc, âm lượng, tuỳ chọn
         // =================================================================
         function applyMode(mode) {
+            if (st.status === 'running' && st.phase === 'focus') day.focusMs = Math.max(0, day.focusMs - st.accounted);   // phiên bị hủy
             st.mode = mode; settings.mode = mode; saveSettings();
-            stopTicking(); st.status = 'idle'; st.freshMusic = true;
+            stopTicking(); st.status = 'idle';
             setPhase('focus'); lastTimeText = '';
             setLabel(); renderTrackUI(); renderMsg('');
             renderControls(true); renderTime(); syncPlayback();
@@ -4897,13 +4867,17 @@ const NotifySound = (() => {
             const dirty = st.status !== 'idle' || st.remaining !== st.total;
             if (!dirty) return applyMode(mode);
             const run = () => applyMode(mode);
-            if (typeof showConfirmModal === 'function') showConfirmModal('Đổi chế độ Pomodoro', 'Phiên hiện tại sẽ được đặt lại. Thời gian đã tích lũy trong ngày vẫn được giữ.', run);
-            else if (confirm('Đổi chế độ sẽ đặt lại phiên hiện tại. Tiếp tục?')) run();
+            const live = st.status === 'running' && st.phase === 'focus';
+            const msg = live
+                ? 'Phiên tập trung đang chạy sẽ bị hủy bỏ và thời gian của phiên này không được tính vào mục tích lũy. Bạn có chắc chắn không?'
+                : 'Phiên hiện tại sẽ được đặt lại. Thời gian đã tích lũy trong ngày vẫn được giữ.';
+            if (typeof showConfirmModal === 'function') showConfirmModal('Đổi chế độ Pomodoro', msg, run);
+            else if (confirm(msg)) run();
         }
 
         function renderTrackUI() {
             const list = trackList(), t = currentTrack(), menu = $('pomo-track-menu');
-            $('pomo-track-name').textContent = t ? t.title : 'Chưa có nhạc cho chế độ này';
+            updateTrackName();
             menu.innerHTML = list.length ? list.map(x => `
                 <button type="button" role="option" data-id="${x.id}" aria-selected="${t && t.id === x.id}" class="pomo-menu-item">
                     <span class="pomo-mini-disc" style="--c1:${x.label[0]}"></span>
@@ -4922,8 +4896,8 @@ const NotifySound = (() => {
             toggleMenu(false);
             if (currentTrack() && currentTrack().id === id) return;
             settings.track[st.mode] = id; saveSettings();
-            st.freshMusic = true; renderMsg('');
-            setLabel(); renderTrackUI(); Music.pause(true);
+            renderMsg('');
+            setLabel(); renderTrackUI(); Music.pause();
             if (st.status === 'running' && st.phase === 'focus') syncPlayback();
         }
 
@@ -4985,15 +4959,9 @@ const NotifySound = (() => {
         function renderVolume() { Vol.sync(); }
         function setSwitch(id, on) { $(id).setAttribute('aria-checked', String(!!on)); }
 
-        function onMusicError(code) {
-            const embed = [101, 150, 153].includes(code);
-            const offline = code === 'net';
-            let msg = 'Không phát được nhạc từ YouTube.';
-            if (offline) msg = 'Không tải được trình phát YouTube. Kiểm tra kết nối mạng rồi thử lại.';
-            else if (embed) msg = 'YouTube không cho nhúng video này. Nếu bạn đang mở trực tiếp file index.html (file://), hãy chạy trang qua http://localhost hoặc hosting.';
-            else if (code === 100) msg = 'Video không còn tồn tại hoặc đang ở chế độ riêng tư.';
-            else if (location.protocol === 'file:') msg += ' Hãy thử chạy trang qua http://localhost thay vì mở file trực tiếp.';
-            renderMsg(msg);
+        function onMusicError(kind, src) {
+            if (kind === 'blocked') renderMsg('Trình duyệt đang chặn tự phát âm thanh. Hãy bấm vào trang rồi bắt đầu lại phiên.');
+            else renderMsg(`Không phát được nhạc: không tìm thấy hoặc không đọc được file "${src}". Hãy kiểm tra file có đúng tên và nằm đúng thư mục không.`);
         }
 
         function init() {
@@ -5015,7 +4983,7 @@ const NotifySound = (() => {
                 b.appendChild(rip); setTimeout(() => rip.remove(), 750);
                 toggle();
             });
-            $('pomo-reset').addEventListener('click', resetAll);
+            $('pomo-reset').addEventListener('click', requestCancel);
             $('pomo-skip').addEventListener('click', skip);
 
             $('pomo-track-btn').addEventListener('click', () => toggleMenu());
@@ -5045,7 +5013,7 @@ const NotifySound = (() => {
                 const tg = e.target, tag = tg && tg.tagName;
                 if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(tag) || (tg && tg.isContentEditable)) return;
                 if (document.querySelector('.modal-backdrop.is-open')) return;
-                e.preventDefault(); toggle();
+                e.preventDefault(); toggle();   // phím cách chỉ để bắt đầu, không tạm dừng
             });
             document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleMenu(false); });
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); else saveDay(); });
@@ -5063,7 +5031,6 @@ const NotifySound = (() => {
         window.PomodoroUI = {
             onShow() {
                 requestAnimationFrame(() => animateActivePill('pomo-mode-pill', `pomo-mode-${st.mode}`, true));
-                Music.prewarm(currentTrack() || (TRACKS['25-5'] || [])[0]);   // nạp sẵn trình phát để bấm là có tiếng
             }
         };
 
