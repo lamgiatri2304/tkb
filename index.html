@@ -73,7 +73,7 @@
         .luxury-card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02), 0 4px 20px -2px rgba(0, 0, 0, 0.03);
+            box-shadow: var(--elev-1);
             border-radius: 16px;
         }
 
@@ -83,7 +83,7 @@
         }
         .luxury-pill:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+            box-shadow: var(--elev-2);
         }
         .luxury-pill:active { cursor: grabbing; }
 
@@ -110,7 +110,7 @@
             font-weight: 900; line-height: 1; letter-spacing: -0.02em; white-space: nowrap;
             opacity: 0.13; color: currentColor;
         }
-        .hw-watermark > span { display: block; max-width: 100%; overflow: hidden; }
+        .hw-watermark > span { display: block; max-width: 100%; overflow: hidden; line-height: 1.45; padding: 0.08em 0.05em; } /* chừa chỗ cho dấu nặng (dưới) và dấu mũ/sắc (trên) */
         .task-item.has-hw-watermark > *:not(.hw-watermark) { position: relative; z-index: 1; }
         .hw-subject-option.is-selected { background: #0f172a; color: #fff; }
 
@@ -123,12 +123,12 @@
             transition: transform 0.15s ease, box-shadow 0.15s ease, z-index 0.1s ease;
             border-radius: 10px;
             overflow: hidden;
-            box-shadow: 0 2px 6px -1px rgba(0, 0, 0, 0.06);
+            box-shadow: var(--elev-1);
         }
         .task-item:hover {
             z-index: 40 !important;
             transform: scale(1.02);
-            box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.15);
+            box-shadow: var(--elev-2);
         }
         .task-item.completed {
             opacity: 0.75;
@@ -239,7 +239,7 @@
         }
         .task-item:hover {
             transform: translateY(-1px); /* thay scale(1.02) gây mờ chữ/giật */
-            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.18);
+            box-shadow: var(--elev-2);
         }
         .task-item:focus-within { z-index: 40 !important; }
         .task-appear { animation: task-appear 0.45s var(--ease-out) backwards; }
@@ -328,7 +328,7 @@
         .task-item.task-pressing,
         .task-item.task-pressing:hover {
             transform: scale(0.95);
-            box-shadow: 0 1px 4px -1px rgba(0, 0, 0, 0.12);
+            box-shadow: var(--elev-1);
             transition: transform 0.42s cubic-bezier(0.3, 0, 0.2, 1), box-shadow 0.42s ease;
         }
         /* 2) Vị trí gốc khi thẻ đã được nhấc lên */
@@ -348,13 +348,13 @@
             pointer-events: none;
             -webkit-backdrop-filter: blur(8px);
             backdrop-filter: blur(8px);
-            box-shadow: 0 24px 44px -12px rgba(0, 0, 0, 0.38), 0 10px 18px -8px rgba(0, 0, 0, 0.22);
+            box-shadow: var(--elev-4);
             animation: lift-pop 0.34s var(--ease-spring) both;
         }
         .task-item.task-ghost.settling {
             animation: none;
             transform: none;
-            box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.2);
+            box-shadow: var(--elev-2);
             transition: left 0.2s var(--ease-out), top 0.2s var(--ease-out),
                         width 0.2s var(--ease-out), height 0.2s var(--ease-out),
                         box-shadow 0.2s ease, opacity 0.2s ease;
@@ -415,7 +415,7 @@
             position: fixed; left: 50%; bottom: 28px; z-index: 10000; max-width: calc(100vw - 32px);
             transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
             background: #0f172a; color: #fff; font: 600 13px/1.4 'Plus Jakarta Sans', sans-serif;
-            padding: 10px 16px; border-radius: 12px; box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.4);
+            padding: 10px 16px; border-radius: 12px; box-shadow: var(--elev-3);
             transition: opacity 0.25s ease, transform 0.3s var(--ease-out);
         }
         .move-toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -469,7 +469,7 @@
         .note-drawer.is-open .note-drawer-backdrop { opacity: 1; }
         .note-drawer-panel {
             position: absolute; top: 0; right: 0; bottom: 0; width: min(500px, 100vw); display: flex; flex-direction: column;
-            background: #fff; border-left: 1px solid #e2e8f0; box-shadow: -24px 0 60px -20px rgba(15,23,42,.28);
+            background: #fff; border-left: 1px solid #e2e8f0; box-shadow: -2px 0 6px rgba(15,23,42,.06), -24px 0 56px -20px rgba(15,23,42,.26);
             transform: translateX(100%); transition: transform .38s var(--ease-out); outline: none;
         }
         .note-drawer.is-open .note-drawer-panel { transform: none; }
@@ -497,7 +497,7 @@
             transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
         }
         .note-card:hover { border-color: #cbd5e1; }
-        .note-card.is-expanded { border-color: #c7d2fe; box-shadow: 0 0 0 3px rgba(99,102,241,.08), 0 10px 26px -14px rgba(79,70,229,.3); }
+        .note-card.is-expanded { border-color: #c7d2fe; box-shadow: 0 0 0 3px rgba(99,102,241,.08), var(--elev-2); }
         .note-card.is-done { background: #f8fafc; }
         .note-card.is-done .note-title, .note-card.is-done .note-preview, .note-card.is-done .note-title-input { text-decoration: line-through; color: #94a3b8; }
         .note-card[data-priority="high"] { border-left: 3px solid #f59e0b; }
@@ -595,7 +595,7 @@
         .app-toast {
             pointer-events: auto; display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid #e2e8f0;
             border-left: 4px solid #6366f1; border-radius: 16px; padding: 12px 14px;
-            box-shadow: 0 18px 44px -14px rgba(15,23,42,.3); animation: toast-in .4s var(--ease-out) backwards;
+            box-shadow: var(--elev-3); animation: toast-in .4s var(--ease-out) backwards;
         }
         .app-toast.is-amber { border-left-color: #f59e0b; }
         .app-toast.is-error { border-left-color: #e11d48; }
@@ -853,8 +853,8 @@
             box-shadow: 1px 3px 6px rgba(15, 23, 42, .06), 4px 14px 28px -10px rgba(15, 23, 42, .22),
                 inset 1px 1.5px 0 rgba(255, 255, 255, .95), inset -1px -2px 6px rgba(15, 23, 42, .035);
         }
-        #pomo-track-btn > span:first-child { border-radius: 15px; box-shadow: 2px 6px 12px -5px rgba(224, 96, 63, .5), inset 0 1px 0 rgba(255, 255, 255, .35); }
-        .pomo-menu { border-radius: 22px; box-shadow: 2px 16px 36px -14px rgba(15, 23, 42, .3); }
+        #pomo-track-btn > span:first-child { border-radius: 15px; box-shadow: 2px 6px 12px -5px rgba(224, 96, 63, .36), inset 0 1px 0 rgba(255, 255, 255, .35); }
+        .pomo-menu { border-radius: 22px; box-shadow: var(--elev-3); }
         .pomo-menu-item { border-radius: 16px; }
         .pv-knob { box-shadow: 1px 3px 6px rgba(28, 25, 23, .26); }
 
@@ -876,32 +876,256 @@
         .pomo-deck > svg:first-child {
             filter: drop-shadow(2px 6px 6px rgba(15, 23, 42, .16)) drop-shadow(5px 16px 16px rgba(15, 23, 42, .18));
         }
+
+        /* ===== Thanh chọn: rãnh lõm + viên nổi đổ bóng (hình chữ nhật bo góc), chữ có đổ bóng ===== */
+        #main-tabs-container, #daily-chart-tabs-container {
+            border: 1px solid rgba(255, 255, 255, .75);
+            background: linear-gradient(180deg, #e9edf2 0%, #f3f6f9 100%);
+            box-shadow: inset 1px 3px 7px rgba(15, 23, 42, .10), inset -1px -1px 2px rgba(255, 255, 255, .9), 1px 3px 6px -2px rgba(15, 23, 42, .08);
+        }
+        #main-tabs-container { border-radius: 18px; padding: 5px; }
+        #main-tabs-container button { border-radius: 13px; }
+        #daily-chart-tabs-container { border-radius: 14px; padding: 4px; }
+        #daily-chart-tabs-container button { border-radius: 10px; }
+
+        /* Viên chọn: tab chính giữ màu đen như cũ */
+        #main-tabs-pill {
+            border-radius: 13px; border: 1px solid rgba(15, 23, 42, .5);
+            background: linear-gradient(180deg, #4a4642 0%, #2b2826 50%, #1c1917 100%);
+            box-shadow: 1px 3px 5px rgba(15, 23, 42, .22), 2px 7px 12px -4px rgba(15, 23, 42, .38),
+                inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -2px 5px rgba(0, 0, 0, .35);
+        }
+        /* Viên chọn: Theo Ngày / Theo Tuần giữ màu trắng như cũ */
+        #daily-chart-pill {
+            border-radius: 10px; border: 1px solid rgba(255, 255, 255, .9);
+            background: linear-gradient(180deg, #ffffff 0%, #f7f8fa 100%);
+            box-shadow: 1px 3px 5px rgba(15, 23, 42, .14), 2px 7px 12px -4px rgba(15, 23, 42, .22),
+                inset 1px 1.5px 0 rgba(255, 255, 255, .95), inset -1px -2px 4px rgba(15, 23, 42, .06);
+        }
+
+        /* ===== Hệ thống độ cao (elevation): 4 tầng, một hướng sáng (đổ xuống, lệch nhẹ sang phải), mỗi tầng = bóng tiếp xúc nhỏ + bóng môi trường mềm ===== */
+        :root {
+            --elev-1: 1px 1px 2px rgba(15, 23, 42, .05), 1px 3px 8px -3px rgba(15, 23, 42, .12);   /* nằm yên: thẻ, chip, nút phụ */
+            --elev-2: 1px 2px 4px rgba(15, 23, 42, .07), 2px 8px 16px -6px rgba(15, 23, 42, .20);  /* nổi lên: hover, nút chính, header ngày hôm nay */
+            --elev-3: 1px 3px 6px rgba(15, 23, 42, .08), 3px 14px 26px -8px rgba(15, 23, 42, .26); /* lơ lửng: menu, toast */
+            --elev-4: 2px 6px 12px rgba(15, 23, 42, .10), 6px 28px 52px -14px rgba(15, 23, 42, .34); /* trên cùng: hộp thoại, thẻ đang kéo */
+        }
+        .elev-1 { box-shadow: var(--elev-1); }
+        .elev-2 { box-shadow: var(--elev-2); }
+        .elev-3 { box-shadow: var(--elev-3); }
+        .elev-4 { box-shadow: var(--elev-4); }
+        .elev-hover { box-shadow: none; }
+        .elev-hover:hover { box-shadow: var(--elev-1); }
+        .elev-header { box-shadow: 0 1px 0 rgba(15, 23, 42, .04), 0 8px 14px -10px rgba(15, 23, 42, .16); }
+        .live-dot-glow { box-shadow: 0 0 0 3px rgba(244, 63, 94, .14), 1px 2px 3px rgba(15, 23, 42, .18); }
+
+        /* ===== Thanh đo hoàn thành trong thẻ thứ: rãnh lõm + phần lấp đầy xanh lục, dài ra theo % ===== */
+        .day-meter {
+            position: relative; height: 2px; margin-top: 8px; border-radius: 99px;
+            background: #e2e8f0; box-shadow: inset 0 1px 2px rgba(15, 23, 42, .14), 0 1px 0 rgba(255, 255, 255, .8);
+        }
+        .day-meter.is-today { background: rgba(255, 255, 255, .13); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .06); }
+        .day-meter-fill {
+            --p: 0; display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: 99px;
+            background: linear-gradient(90deg, #6ee7b7, #10b981);
+            transition: width .8s var(--ease-out);
+        }
+        .day-meter.is-today .day-meter-fill { background: linear-gradient(90deg, #34d399, #6ee7b7); }
+        @media (prefers-reduced-motion: reduce) { .day-meter-fill { transition: none; } }
+
+        /* ===== Lời chào đầu trang ===== */
+        .greet-icon { display: inline-flex; filter: drop-shadow(1px 3px 3px rgba(22, 101, 52, .22)); }
+        .greet-title {
+            font-size: clamp(1.15rem, 1.4vw + .6rem, 1.7rem); line-height: 1.3; font-weight: 800; letter-spacing: -0.02em; color: #0f172a;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-block: .04em;   /* chừa chỗ cho dấu thanh */
+        }
+        .greet-sub { display: flex; align-items: center; gap: 6px; margin-top: 1px; font-size: 13.5px; line-height: 1.35; font-weight: 500; color: #64748b; }
+        .greet-sub-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0; padding-block: .06em; }
+        .greet-sparkle { flex-shrink: 0; filter: drop-shadow(0 1px 1px rgba(217, 119, 6, .28)); }
+        .greet-swap { transition: opacity .55s var(--ease-out), transform .55s var(--ease-out), filter .55s var(--ease-out); will-change: opacity, transform; }
+        .greet-swap.greet-hide { opacity: 0; transform: translateY(6px); filter: blur(3px); transition-duration: .28s; }
+        .greet-intro { animation: greet-in .8s var(--ease-out) both; }
+        @keyframes greet-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .greet-intro { animation: none; } .greet-swap { transition: none; } }
+
+        /* ===== Nút Cài đặt: nằm trong cùng rãnh với 3 tab, tách bằng vạch khắc mảnh ===== */
+        .nav-divider {
+            align-self: center; flex-shrink: 0; width: 1px; height: 22px; margin: 0 7px 0 5px;
+            background: linear-gradient(180deg, rgba(148, 163, 184, 0), rgba(148, 163, 184, .6) 28%, rgba(148, 163, 184, .6) 72%, rgba(148, 163, 184, 0));
+            box-shadow: 1px 0 0 rgba(255, 255, 255, .85);
+        }
+        .settings-gear {
+            position: relative; z-index: 10; flex-shrink: 0; width: 40px; align-self: stretch; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            color: #64748b; background: transparent; border: 1px solid transparent;
+            transition: color .2s ease, background-color .25s ease, border-color .25s ease, box-shadow .3s ease, transform .3s var(--ease-out);
+        }
+        .settings-gear i { font-size: 14px; transition: transform .7s var(--ease-out); }
+        .settings-gear:hover { color: #0f172a; background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%); border-color: rgba(255, 255, 255, .95); box-shadow: var(--elev-1); }
+        .settings-gear:hover i { transform: rotate(75deg); }
+        .settings-gear:active { transform: scale(.96); box-shadow: inset 1px 2px 4px rgba(15, 23, 42, .12); }
+
+        /* ===== Ô nhập tên ===== */
+        .name-input {
+            padding: .75rem 1rem; border-radius: 14px; border: 1px solid #e2e8f0; background: #f8fafc;
+            font-weight: 700; font-size: .95rem; color: #0f172a;
+            box-shadow: inset 1px 2px 4px rgba(15, 23, 42, .06); transition: border-color .2s ease, box-shadow .25s ease, background .2s ease;
+        }
+        .name-input::placeholder { color: #94a3b8; font-weight: 600; }
+        .name-input:focus { outline: none; background: #fff; border-color: #94a3b8; box-shadow: inset 1px 2px 4px rgba(15, 23, 42, .04), 0 0 0 3px rgba(15, 23, 42, .08); }
+        .welcome-shake { animation: welcome-shake .38s cubic-bezier(.36, .07, .19, .97) both; }
+        @keyframes welcome-shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); } }
+
+        /* ===== Pha nghỉ: mọi điểm nhấn cùng một họ xanh ngọc (emerald), không còn lẫn cam ===== */
+        /* Thẻ thống kê nằm ngoài thẻ Pomodoro nên nhận pha qua #view-tools[data-pomo-phase] */
+        #view-tools[data-pomo-phase="break"] .grid.sm\:grid-cols-3 { --pamb: #10b981; --pg: linear-gradient(135deg, #34d399, #059669); }   /* chữ số giữ màu đen như pha tập trung */
+        .pomo-card[data-phase="break"] .pomo-time { --pc1: #1c1917; --pc2: #e0603f; }   /* số đồng hồ: đen, giống pha tập trung */
+        #view-tools[data-pomo-phase="break"] .grid.sm\:grid-cols-3 .uppercase,
+        .pomo-card[data-phase="break"] #pomo-track-btn .uppercase { color: #047857; }
+        #view-tools .grid.sm\:grid-cols-3 .uppercase, #pomo-track-btn .uppercase { transition: color .5s ease; }
+
+        /* Thanh âm lượng */
+        .pomo-card[data-phase="break"] .pv-fill { background: linear-gradient(90deg, #34d399, #059669); }
+        .pomo-card[data-phase="break"] .pv-knob { border-color: #059669; }
+        .pomo-card[data-phase="break"] .pv.is-drag .pv-knob { box-shadow: 0 0 0 6px rgba(5, 150, 105, .16), 1px 4px 10px rgba(28, 25, 23, .28); }
+        .pomo-card[data-phase="break"] .pv:focus-visible .pv-knob { box-shadow: 0 0 0 4px rgba(5, 150, 105, .3), 1px 3px 6px rgba(28, 25, 23, .26); }
+        .pomo-card[data-phase="break"] .pomo-range { background: linear-gradient(to right, #34d399 0, #059669 var(--v, 70%), #e7e5e4 var(--v, 70%)); }
+        .pomo-card[data-phase="break"] .pomo-range::-webkit-slider-thumb { border-color: #059669; }
+        .pomo-card[data-phase="break"] .pomo-range::-moz-range-thumb { border-color: #059669; }
+
+        /* Nút tròn (hover), nút chọn nhạc */
+        .pomo-card[data-phase="break"] .pomo-round-btn:hover:not(:disabled) { color: #059669; border-color: rgba(110, 231, 183, .9); }
+        .pomo-card[data-phase="break"] #pomo-track-btn > span:first-child { box-shadow: 2px 6px 12px -5px rgba(5, 150, 105, .36), inset 0 1px 0 rgba(255, 255, 255, .35); }
+
+        /* Vầng sáng nền thẻ: vàng + hồng -> xanh bạc hà */
+        .pomo-blob { transition: background-color .8s ease; }
+        .pomo-card[data-phase="break"] .pomo-blob:nth-of-type(1) { background: #a7f3d0 !important; }
+        .pomo-card[data-phase="break"] .pomo-blob:nth-of-type(2) { background: #bbf7d0 !important; }
+
+        /* Dòng thông báo dưới ô nhập tên (Cài đặt): không chiếm chỗ khi trống */
+        .name-msg { max-height: 0; opacity: 0; margin-top: 0; overflow: hidden; font-size: 11px; line-height: 16px; font-weight: 600; transition: max-height .3s var(--ease-out), opacity .3s ease, margin-top .3s var(--ease-out); }
+        .name-msg.is-on { max-height: 20px; opacity: 1; margin-top: 8px; }
+        .name-msg.is-ok { color: #059669; }
+        .name-msg.is-err { color: #e11d48; }
+
+        /* Màn hình nhỏ: thu gọn thanh tab + bánh răng để không tràn ngang */
+        @media (max-width: 479px) {
+            #main-tabs-container [id^="tab-"] { padding-left: 11px; padding-right: 11px; gap: 6px; font-size: 13px; }
+            .settings-gear { width: 34px; }
+            .nav-divider { margin: 0 3px 0 2px; }
+        }
+        @media (max-width: 399px) { #main-tabs-container [id^="tab-"] i { display: none; } }
+
+        /* ===== Chỉnh sửa danh sách thẻ môn ===== */
+        .pe-edit-btn {
+            width: 100%; margin-top: 12px; padding: 9px 12px; border-radius: 12px; border: 1px dashed #cbd5e1; background: transparent;
+            display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 700; color: #475569;
+            transition: background-color .25s ease, border-color .25s ease, color .2s ease, box-shadow .3s ease, transform .3s var(--ease-out);
+        }
+        .pe-edit-btn:hover { background: #f8fafc; border-style: solid; border-color: #94a3b8; color: #0f172a; }
+        .pe-edit-btn.is-on { background: #0f172a; border-style: solid; border-color: #0f172a; color: #fff; box-shadow: var(--elev-2); }
+        .pe-edit-btn.is-on:hover { background: #1e293b; }
+        .pe-panel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .4s var(--ease-out), opacity .3s ease; }
+        .pe-panel.is-open { grid-template-rows: 1fr; opacity: 1; }
+        .pe-panel > div { overflow: hidden; min-height: 0; padding: 0 2px; }
+        .pe-add { padding: 12px; margin-top: 2px; border-radius: 14px; background: #f8fafc; border: 1px solid rgba(226, 232, 240, .9); box-shadow: inset 1px 2px 4px rgba(15, 23, 42, .04); }
+        .pe-add .name-input { padding: .55rem .75rem; font-size: .8rem; border-radius: 12px; }
+        .pe-label { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+        .pe-color { position: relative; display: block; width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; box-shadow: var(--elev-1); overflow: hidden; cursor: pointer; }
+        .pe-color input { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); padding: 0; border: 0; background: transparent; cursor: pointer; }
+        .pe-color input::-webkit-color-swatch-wrapper { padding: 0; }
+        .pe-color input::-webkit-color-swatch { border: 0; border-radius: 9px; }
+        .pe-color input::-moz-color-swatch { border: 0; border-radius: 9px; }
+        .pe-preview-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+        .pe-preview { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 62%; padding: 6px 10px; border-radius: 10px; border: 1px solid; font-size: 11px; font-weight: 800; transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
+        .pe-preview-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; transition: background-color .25s ease; }
+        .pe-preview > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pe-add-btn { padding: 7px 14px; border-radius: 10px; background: #0f172a; color: #fff; font-size: 11px; font-weight: 700; box-shadow: var(--elev-1); transition: background-color .2s ease, transform .3s var(--ease-out), box-shadow .3s ease; flex-shrink: 0; }
+        .pe-add-btn:hover { background: #1e293b; transform: translateY(-1px); box-shadow: var(--elev-2); }
+        .pe-add-btn:active { transform: none; box-shadow: var(--elev-1); }
+        .pe-scroll { position: relative; max-height: min(46vh, 420px); overflow-y: auto; overscroll-behavior: contain; padding: 6px 6px 6px 2px; margin-right: -6px; scrollbar-width: thin; }
+        .pe-row { position: relative; display: flex; align-items: center; gap: 8px; padding: 7px 7px 7px 4px; border-radius: 12px; border: 1px solid; user-select: none; transition: opacity .25s ease, box-shadow .25s ease, transform .3s var(--ease-out); will-change: transform; }
+        .pe-row:hover { box-shadow: var(--elev-1); }
+        .pe-row.pe-new { animation: pe-new .7s var(--ease-out); }
+        @keyframes pe-new { 0% { box-shadow: 0 0 0 0 rgba(15, 23, 42, .28); } 100% { box-shadow: 0 0 0 10px rgba(15, 23, 42, 0); } }
+        .pe-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pe-grip, .pe-del { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 26px; height: 28px; border-radius: 8px; color: #94a3b8; transition: color .2s ease, background-color .2s ease; }
+        .pe-grip { cursor: grab; }
+        .pe-grip:active { cursor: grabbing; }
+        .pe-grip:hover { color: #475569; background: rgba(15, 23, 42, .06); }
+        .pe-del:hover { color: #e11d48; background: rgba(225, 29, 72, .09); }
+        .pe-empty { padding: 14px 6px; text-align: center; font-size: 12px; color: #94a3b8; }
+
+        /* Kéo thả đổi vị trí thẻ: chỗ trống mờ nét đứt, ảnh kéo nổi có bóng, thả xong "đáp" nhẹ */
+        .pe-row.pe-settle { animation: pe-settle .42s var(--ease-out); }
+        @keyframes pe-settle { 0% { transform: scale(1.035); box-shadow: var(--elev-3); } 100% { transform: none; box-shadow: none; } }
+        .pe-grip { touch-action: none; }
+        @media (prefers-reduced-motion: reduce) { .pe-row, .pe-panel { transition: none; } .pe-row.pe-settle, .pe-row.pe-new { animation: none; } }
+
+        /* Nhấn giữ để đổi vị trí thẻ (giống di chuyển thẻ trong thời khóa biểu): co lại -> bung ra -> bay về chỗ mới */
+        .pe-row { -webkit-touch-callout: none; }
+        .pe-row.pe-pressing, .pe-row.pe-pressing:hover { transform: scale(0.95); box-shadow: var(--elev-1); transition: transform .42s cubic-bezier(0.3, 0, 0.2, 1), box-shadow .42s ease; }
+        .pe-row.pe-origin, .pe-row.pe-origin:hover { opacity: .35; transform: none; box-shadow: none; filter: grayscale(40%); outline: 2px dashed rgba(15, 23, 42, .35); outline-offset: -2px; transition: opacity .2s ease, filter .2s ease; }
+        .pe-row.pe-ghost-live { position: fixed; z-index: 9999; margin: 0; pointer-events: none; box-shadow: var(--elev-4); animation: lift-pop .34s var(--ease-spring) both; }
+        .pe-row.pe-ghost-live.settling { animation: none; transform: none; box-shadow: var(--elev-2); transition: left .22s var(--ease-out), top .22s var(--ease-out), width .22s var(--ease-out), height .22s var(--ease-out), box-shadow .22s ease; }
+        body.is-reordering, body.is-reordering * { user-select: none !important; -webkit-user-select: none !important; cursor: grabbing !important; }
+
+        /* ===== Thứ tự lớp trong trang Lịch Học: thẻ kéo thả (38) > header ngày (30) > thân thời khóa biểu (0) ===== */
+        /* Thẻ kéo thả luôn nằm trên header ngày (kể cả khi thu nhỏ màn hình, lúc nó nằm phía trên lịch và dính khi cuộn),
+           nhưng vẫn thấp hơn header trang (40), ngăn ghi chú (45) và hộp thoại (50) */
+        #subject-palette-card { z-index: 38; }
+
+        html.lm-busy, html.lm-busy body { overflow-x: clip; }   /* chỉ trong lúc chạy hoạt ảnh chuyển bố cục */
     </style>
 </head>
 
 <body class="antialiased min-h-screen flex flex-col bg-grid-pattern relative">
 
     <div id="interactive-bg"></div>
+
+    <!-- Sprite icon dùng lại nhiều nơi -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="sp-a" x1="8" y1="8" x2="42" y2="34" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d9f99d"/><stop offset=".55" stop-color="#86efac"/><stop offset="1" stop-color="#4ade80"/></linearGradient>
+            <linearGradient id="sp-b" x1="6" y1="10" x2="24" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ecfccb"/><stop offset="1" stop-color="#a7f3d0"/></linearGradient>
+            <linearGradient id="sp-s" x1="24" y1="44" x2="24" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#bbf7d0"/></linearGradient>
+            <linearGradient id="sk-g" x1="2" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+        </defs>
+        <symbol id="ic-sprout" viewBox="0 0 48 48" fill="none">
+            <path d="M24 44 C24.4 36 23.6 29 21.5 22" stroke="url(#sp-s)" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M23.2 27 C22.6 18.5 16.5 12.5 7 12.2 C6.6 21 12 27.6 23.2 27 Z" fill="url(#sp-b)"/>
+            <path d="M24.2 31 C24.4 19 32.5 10.5 43 9.6 C44 21 36.5 30 24.2 31 Z" fill="url(#sp-a)"/>
+            <path d="M24.4 29.5 C29 23 34 17.5 40 13" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M22.6 24.5 C19 20.5 14.5 16.8 10 14.8" stroke="#fff" stroke-opacity=".6" stroke-width="1.1" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="ic-sparkle" viewBox="0 0 24 24">
+            <path d="M10 3 C10.7 8.2 13.8 11.3 19 12 C13.8 12.7 10.7 15.8 10 21 C9.3 15.8 6.2 12.7 1 12 C6.2 11.3 9.3 8.2 10 3Z" fill="url(#sk-g)"/>
+            <path d="M19.5 2.5 C19.7 4.2 20.8 5.3 22.5 5.5 C20.8 5.7 19.7 6.8 19.5 8.5 C19.3 6.8 18.2 5.7 16.5 5.5 C18.2 5.3 19.3 4.2 19.5 2.5Z" fill="#fbbf24"/>
+        </symbol>
+    </svg>
+
     <div id="cursor-spotlight"></div>
 
     <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <div class="flex items-center gap-4">
-                <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-slate-900/10">
-                    <i class="fa-solid fa-calendar-week text-sm"></i>
-                </div>
-                <div class="hidden sm:block">
-                    <h1 class="font-extrabold text-2xl tracking-tight text-slate-900">
-                        Timetable
-                    </h1>
-                    <p class="text-xs text-slate-400 font-medium tracking-wide">STUDY SCHEDULE MANAGEMENT</p>
+            <!-- Lời chào: icon mầm cây + "Chào buổi …, tên!" + câu phụ theo khung giờ -->
+            <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                <span class="greet-icon shrink-0" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" width="46" height="46"><use href="#ic-sprout"></use></svg>
+                </span>
+                <div id="greeting-block" class="hidden md:block min-w-0 greet-intro">
+                    <h1 id="greeting-title" class="greet-title greet-swap">Chào bạn!</h1>
+                    <p class="greet-sub">
+                        <span id="greeting-sub" class="greet-swap greet-sub-text"></span>
+                        <svg class="greet-sparkle" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><use href="#ic-sparkle"></use></svg>
+                    </p>
                 </div>
             </div>
 
+            <div class="flex items-center gap-3 shrink-0">
             <!-- NHÓM 1: Lịch Học / Thống Kê -->
             <nav id="main-tabs-container" class="relative flex bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/60 isolate">
                 <!-- Sliding Pill Indicator -->
-                <div id="main-tabs-pill" class="absolute left-0 top-0 rounded-xl bg-slate-900 shadow-[0_4px_12px_rgba(15,23,42,0.15)] pointer-events-none origin-center -z-10" style="width: 0;"></div>
+                <div id="main-tabs-pill" class="absolute left-0 top-0 rounded-xl bg-slate-900 elev-2 pointer-events-none origin-center -z-10" style="width: 0;"></div>
                 
                 <button onclick="switchTab('planner')" id="tab-planner" class="relative z-10 px-3.5 sm:px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors duration-200 text-white">
                     <i class="fa-solid fa-table-cells-large text-xs"></i> Lịch Học
@@ -910,9 +1134,14 @@
                     <i class="fa-solid fa-chart-line text-xs"></i> Thống Kê
                 </button>
                 <button onclick="switchTab('tools')" id="tab-tools" class="relative z-10 px-3.5 sm:px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-colors duration-200 text-slate-600 hover:text-slate-900">
-                    <i class="fa-solid fa-toolbox text-xs"></i> Tiện Ích
+                    <i class="fa-solid fa-briefcase text-xs"></i> Tiện Ích
+                </button>
+                <span class="nav-divider" aria-hidden="true"></span>
+                <button type="button" id="settings-btn" onclick="openSettings()" class="settings-gear" title="Cài đặt" aria-label="Cài đặt">
+                    <i class="fa-solid fa-gear"></i>
                 </button>
             </nav>
+            </div>
         </div>
     </header>
 
@@ -921,33 +1150,30 @@
         <!-- PLANNER VIEW -->
         <div id="view-planner" class="flex flex-col gap-8">
             
-            <div class="luxury-card p-5 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200/60">
-                        <button onclick="changeWeek(-1)" class="w-9 h-9 rounded-lg hover:bg-white flex items-center justify-center text-slate-600 hover:text-slate-900 transition shadow-none hover:shadow-sm" title="Tuần trước">
+            <!-- Thanh tuần: ≥1024px một hàng (trái: tuần, phải: nút); dưới 1024px hai hàng cân đối; dưới 640px xếp dọc, nút chiếm đủ chiều ngang -->
+            <div class="luxury-card p-4 sm:p-5 flex flex-col gap-3.5 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div class="flex flex-col-reverse gap-3 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-4 lg:flex-row lg:justify-start">
+                    <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200/60 w-full sm:w-auto">
+                        <button onclick="changeWeek(-1)" class="w-9 h-9 rounded-lg hover:bg-white flex items-center justify-center text-slate-600 hover:text-slate-900 transition elev-hover" title="Tuần trước">
                             <i class="fa-solid fa-chevron-left text-xs"></i>
                         </button>
-                        <button onclick="goToday()" class="px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-white rounded-lg transition">Hôm nay</button>
-                        <button onclick="changeWeek(1)" class="w-9 h-9 rounded-lg hover:bg-white flex items-center justify-center text-slate-600 hover:text-slate-900 transition shadow-none hover:shadow-sm" title="Tuần sau">
+                        <button onclick="goToday()" class="flex-1 sm:flex-none px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-white rounded-lg transition">Hôm nay</button>
+                        <button onclick="changeWeek(1)" class="w-9 h-9 rounded-lg hover:bg-white flex items-center justify-center text-slate-600 hover:text-slate-900 transition elev-hover" title="Tuần sau">
                             <i class="fa-solid fa-chevron-right text-xs"></i>
                         </button>
                     </div>
 
-                    <div class="pl-2">
+                    <div class="sm:pl-2 min-w-0">
                         <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Thời Gian Lịch Học</span>
                         <h2 id="current-week-label" class="font-bold text-lg text-slate-900">--/-- - --/--/----</h2>
                     </div>
                 </div>
-                
-                <div class="flex items-center gap-3">
-                    <button onclick="openNotifySettings()" class="relative w-10 h-10 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition flex items-center justify-center border border-slate-200/80" title="Cài đặt thông báo nhắc nhở" aria-label="Cài đặt thông báo nhắc nhở">
-                        <i class="fa-regular fa-bell"></i>
-                        <span id="notify-bell-dot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-slate-100"></span>
-                    </button>
-                    <button onclick="openCopyModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-semibold text-xs tracking-wide transition flex items-center gap-2 border border-slate-200/80">
+
+                <div class="grid grid-cols-2 gap-2.5 sm:gap-3 lg:flex lg:items-center">
+                    <button onclick="openCopyModal()" class="px-3 sm:px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-semibold text-xs tracking-wide transition flex items-center justify-center gap-2 border border-slate-200/80 whitespace-nowrap">
                         <i class="fa-solid fa-copy text-slate-500"></i> Áp Dụng Lịch
                     </button>
-                    <button onclick="confirmClearCurrentWeek()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-semibold text-xs tracking-wide transition flex items-center gap-2 border border-rose-200/60">
+                    <button onclick="confirmClearCurrentWeek()" class="px-3 sm:px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-semibold text-xs tracking-wide transition flex items-center justify-center gap-2 border border-rose-200/60 whitespace-nowrap">
                         <i class="fa-solid fa-trash-can text-rose-500"></i> Xóa Tuần Này
                     </button>
                 </div>
@@ -965,7 +1191,7 @@
                         </h3>
                         <div class="flex items-center gap-2">
                             <span id="drag-drop-badge" class="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full transition-opacity">Kéo thả</span>
-                            <button id="palette-toggle-btn" onclick="toggleSubjectPalette()" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-600 transition bg-slate-100 border border-slate-200/80 shadow-sm" title="Thu gọn/Mở rộng Panel">
+                            <button id="palette-toggle-btn" onclick="toggleSubjectPalette()" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-600 transition bg-slate-100 border border-slate-200/80 elev-1" title="Thu gọn/Mở rộng Panel">
                                 <i class="fa-solid fa-bars text-sm"></i>
                             </button>
                         </div>
@@ -974,6 +1200,27 @@
                     
                     <div id="subject-container" class="grid grid-cols-2 lg:grid-cols-1 gap-2.5 transition-all">
                         <!-- Rendered via JS -->
+                    </div>
+
+                    <!-- Chỉnh sửa danh sách thẻ môn (chỉ hiện khi bung rộng khu vực này) -->
+                    <div id="palette-edit-area" class="hidden mt-4">
+                        <div id="pe-panel" class="pe-panel" inert>
+                            <div>
+                                <div class="pe-add">
+                                    <p class="pe-label"><i class="fa-solid fa-plus"></i> Thêm thẻ mới</p>
+                                    <div class="flex items-center gap-2">
+                                        <input id="pe-name" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Tên thẻ, ví dụ: Sinh" aria-label="Tên thẻ mới" class="name-input flex-1 min-w-0">
+                                        <label class="pe-color" title="Chọn màu thẻ"><input id="pe-color" type="color" value="#0ea5e9" aria-label="Chọn màu thẻ"></label>
+                                    </div>
+                                    <div class="pe-preview-row">
+                                        <span id="pe-preview" class="pe-preview"><span class="pe-preview-dot"></span><span id="pe-preview-name">Xem trước</span></span>
+                                        <button type="button" id="pe-add-btn" class="pe-add-btn">Thêm thẻ</button>
+                                    </div>
+                                    <p id="pe-msg" class="name-msg" aria-live="polite"></p>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" id="palette-edit-btn" class="pe-edit-btn" aria-expanded="false"><i class="fa-solid fa-pen"></i><span>Chỉnh sửa</span></button>
                     </div>
                 </div>
 
@@ -1069,9 +1316,9 @@
                     </div>
                     
                     <!-- NHÓM 2: Theo Ngày / Theo Tuần -->
-                    <div id="daily-chart-tabs-container" class="relative flex bg-slate-100/80 p-1 rounded-xl border border-slate-200/60 shrink-0 isolate">
+                    <div id="daily-chart-tabs-container" class="relative flex self-start md:self-auto w-fit bg-slate-100/80 p-1 rounded-xl border border-slate-200/60 shrink-0 isolate">
                         <!-- Sliding Pill Indicator -->
-                        <div id="daily-chart-pill" class="absolute left-0 top-0 rounded-lg bg-white shadow-sm pointer-events-none origin-center -z-10" style="width: 0;"></div>
+                        <div id="daily-chart-pill" class="absolute left-0 top-0 rounded-lg bg-white elev-1 pointer-events-none origin-center -z-10" style="width: 0;"></div>
                         
                         <button id="btn-chart-day" onclick="setDailyChartMode('day')" class="relative z-10 px-4 py-1.5 text-xs font-bold rounded-lg transition-colors duration-200 text-slate-800">Theo Ngày</button>
                         <button id="btn-chart-week" onclick="setDailyChartMode('week')" class="relative z-10 px-4 py-1.5 text-xs font-bold rounded-lg transition-colors duration-200 text-slate-500 hover:text-slate-700">Theo Tuần</button>
@@ -1106,7 +1353,7 @@
                                     <span id="pomo-status-text" class="text-xs font-semibold text-slate-400">Sẵn sàng</span>
                                 </div>
                                 <nav id="pomo-mode-nav" class="relative flex bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 isolate" aria-label="Chế độ Pomodoro">
-                                    <div id="pomo-mode-pill" class="absolute left-0 top-0 rounded-xl bg-slate-900 shadow-[0_4px_12px_rgba(15,23,42,0.15)] pointer-events-none origin-center -z-10" style="width: 0;"></div>
+                                    <div id="pomo-mode-pill" class="absolute left-0 top-0 rounded-xl bg-slate-900 elev-2 pointer-events-none origin-center -z-10" style="width: 0;"></div>
                                     <button type="button" id="pomo-mode-25-5" data-mode="25-5" class="relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 text-white">25 · 5</button>
                                     <button type="button" id="pomo-mode-50-10" data-mode="50-10" class="relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 text-slate-600 hover:text-slate-900">50 · 10</button>
                                 </nav>
@@ -1182,7 +1429,7 @@
 
     <!-- TASK MODAL -->
     <div id="modal-task" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-md modal-panel max-h-[90vh] overflow-y-auto overscroll-contain" id="modal-task-content">
+        <div class="bg-white border border-slate-200 p-6 rounded-2xl elev-4 w-[90%] max-w-md modal-panel max-h-[90vh] overflow-y-auto overscroll-contain" id="modal-task-content">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="modal-task-title">
                     <i class="fa-regular fa-clock text-slate-500"></i> Thiết Lập Môn Học
@@ -1234,6 +1481,7 @@
                         <button type="button" class="quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="60">+60p</button>
                         <button type="button" class="quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="90">+90p</button>
                         <button type="button" class="quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="120">+120p</button>
+                        <button type="button" class="quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="180">+180p</button>
                     </div>
                 </div>
             </div>
@@ -1278,7 +1526,7 @@
                     <span id="hw-subject-label" class="text-slate-400 font-semibold">Chọn môn...</span>
                     <i id="hw-subject-caret" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
                 </button>
-                <div id="hw-subject-list" class="hidden border border-slate-200 rounded-xl bg-white divide-y divide-slate-100 shadow-sm max-h-48 overflow-y-auto overscroll-contain"></div>
+                <div id="hw-subject-list" class="hidden border border-slate-200 rounded-xl bg-white divide-y divide-slate-100 elev-1 max-h-48 overflow-y-auto overscroll-contain"></div>
             </div>
 
             <!-- REASON FIELD (For other_study / other_break) -->
@@ -1289,7 +1537,7 @@
 
             <div class="flex justify-end gap-3 pt-2 border-t border-slate-100">
                 <button onclick="closeTaskModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Hủy</button>
-                <button onclick="submitTask()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition shadow-md shadow-slate-900/10">Xác Nhận</button>
+                <button onclick="submitTask()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition elev-2">Xác Nhận</button>
             </div>
         </div>
     </div>
@@ -1324,7 +1572,7 @@
 
             <!-- Footer -->
             <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0 bg-white">
-                <button type="button" id="note-add-btn" onclick="NoteUI.addNote()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-2 shadow-md shadow-indigo-600/20">
+                <button type="button" id="note-add-btn" onclick="NoteUI.addNote()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-2 elev-2">
                     <i class="fa-solid fa-plus"></i> Thêm ghi chú
                 </button>
                 <button type="button" onclick="openNotifySettings()" class="px-3 py-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 font-semibold text-xs rounded-xl transition flex items-center gap-2" title="Cài đặt thông báo nhắc nhở">
@@ -1337,53 +1585,81 @@
     <!-- TOAST STACK -->
     <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
-    <!-- NOTIFICATION SETTINGS MODAL -->
-    <div id="modal-notify-settings" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-md modal-panel" role="dialog" aria-modal="true" aria-labelledby="notify-settings-title">
-            <div class="flex items-center justify-between mb-4">
-                <h3 id="notify-settings-title" class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600"><i class="fa-regular fa-bell"></i></div>
-                    Thông báo nhắc nhở
+    <!-- SETTINGS MODAL: thông tin cá nhân + thông báo nhắc nhở -->
+    <div id="modal-settings" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="bg-white border border-slate-200 p-6 rounded-2xl elev-4 w-[90%] max-w-md max-h-[88vh] overflow-y-auto modal-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="settings-title" class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-gear"></i></div>
+                    Cài đặt
                 </h3>
-                <button type="button" onclick="closeNotifySettings()" class="text-slate-400 hover:text-slate-600 transition w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Đóng">
+                <button type="button" onclick="closeSettings()" class="text-slate-400 hover:text-slate-600 transition w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Đóng">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <div class="space-y-3">
-                <div class="p-4 rounded-xl border border-slate-200/80 bg-slate-50 flex items-start justify-between gap-3">
-                    <div>
-                        <p class="font-bold text-sm text-slate-900">Thông báo trong ứng dụng</p>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">Thẻ nhắc nổi hiện ngay trên trang khi đến giờ nhắc.</p>
-                    </div>
-                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-full shrink-0">Luôn bật</span>
-                </div>
+
+            <section class="mb-6" aria-labelledby="settings-profile-title">
+                <p id="settings-profile-title" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5"><i class="fa-regular fa-user"></i> Thông tin cá nhân</p>
                 <div class="p-4 rounded-xl border border-slate-200/80 bg-slate-50">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <p class="font-bold text-sm text-slate-900">Thông báo trình duyệt</p>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Hiện thông báo hệ thống khi bạn đang ở tab hoặc cửa sổ khác.</p>
-                        </div>
-                        <label class="note-switch mt-0.5" title="Bật/tắt thông báo trình duyệt">
-                            <input type="checkbox" id="notify-system-toggle" onchange="toggleSystemNotify(this)" aria-label="Bật thông báo trình duyệt">
-                            <span class="note-switch-track"></span>
-                        </label>
+                    <label for="settings-name-input" class="font-bold text-sm text-slate-900 block">Tên bạn muốn được gọi</label>
+                    <div class="flex items-center gap-2 mt-2.5">
+                        <input id="settings-name-input" type="text" maxlength="24" autocomplete="nickname" spellcheck="false" placeholder="Nhập tên của bạn" class="name-input flex-1 min-w-0">
+                        <button type="button" id="settings-name-save" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition elev-2 shrink-0">Lưu</button>
                     </div>
-                    <p id="notify-system-status" class="text-[11px] font-semibold text-slate-500 mt-2.5 leading-relaxed"></p>
+                    <p id="settings-name-msg" class="name-msg" aria-live="polite"></p>
                 </div>
-                <button type="button" onclick="testNotification()" class="w-full py-2.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-200 rounded-xl text-xs font-bold transition shadow-sm flex items-center justify-center gap-2">
-                    <i class="fa-regular fa-paper-plane text-slate-500"></i> Gửi thông báo thử
-                </button>
-                <p class="text-[11px] text-slate-400 leading-relaxed">
-                    Nhắc nhở chỉ hoạt động khi trang Timetable còn mở (kể cả tab nền). Khi đã đóng hẳn trình duyệt, website không thể tự gửi thông báo vì chưa có máy chủ Push/Service Worker. Khi mở lại, các nhắc nhở đến hạn trong 12 giờ gần nhất sẽ được hiện bù.
-                </p>
-            </div>
+            </section>
+
+            <section id="settings-notify-section" aria-labelledby="settings-notify-title">
+                <p id="settings-notify-title" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5"><i class="fa-regular fa-bell"></i> Thông báo nhắc nhở</p>
+                <div class="space-y-3">
+                    <div class="p-4 rounded-xl border border-slate-200/80 bg-slate-50 flex items-start justify-between gap-3">
+                        <div>
+                            <p class="font-bold text-sm text-slate-900">Thông báo trong ứng dụng</p>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Thẻ nhắc nổi hiện ngay trên trang khi đến giờ nhắc.</p>
+                        </div>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-full shrink-0">Luôn bật</span>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200/80 bg-slate-50">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="font-bold text-sm text-slate-900">Thông báo trình duyệt</p>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">Hiện thông báo hệ thống khi bạn đang ở tab hoặc cửa sổ khác.</p>
+                            </div>
+                            <label class="note-switch mt-0.5" title="Bật/tắt thông báo trình duyệt">
+                                <input type="checkbox" id="notify-system-toggle" onchange="toggleSystemNotify(this)" aria-label="Bật thông báo trình duyệt">
+                                <span class="note-switch-track"></span>
+                            </label>
+                        </div>
+                        <p id="notify-system-status" class="text-[11px] font-semibold text-slate-500 mt-2.5 leading-relaxed"></p>
+                    </div>
+                    <button type="button" onclick="testNotification()" class="w-full py-2.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-200 rounded-xl text-xs font-bold transition elev-1 flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-paper-plane text-slate-500"></i> Gửi thông báo thử
+                    </button>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Nhắc nhở chỉ hoạt động khi trang Timetable còn mở (kể cả tab nền). Khi đã đóng hẳn trình duyệt, website không thể tự gửi thông báo vì chưa có máy chủ Push/Service Worker. Khi mở lại, các nhắc nhở đến hạn trong 12 giờ gần nhất sẽ được hiện bù.
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- WELCOME MODAL: lần đầu / chưa có tên -->
+    <div id="modal-welcome" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-[60]">
+        <div class="bg-white border border-slate-200 px-7 pt-7 pb-6 rounded-2xl elev-4 w-[90%] max-w-sm modal-panel text-center" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-desc">
+            <span class="greet-icon mx-auto mb-3" aria-hidden="true"><svg viewBox="0 0 48 48" width="56" height="56"><use href="#ic-sprout"></use></svg></span>
+            <h3 id="welcome-title" class="text-xl font-extrabold text-slate-900 tracking-tight">Xin chào!</h3>
+            <p id="welcome-desc" class="text-sm text-slate-500 mt-1.5 leading-relaxed">Rất vui được gặp bạn. Bạn muốn mình gọi bạn là gì nhỉ?</p>
+            <input id="welcome-name-input" type="text" maxlength="24" autocomplete="nickname" spellcheck="false" placeholder="Nhập tên của bạn" aria-label="Tên bạn muốn được gọi" class="name-input text-center mt-5 w-full">
+            <p id="welcome-msg" class="text-[11px] font-semibold text-rose-600 h-4 leading-4 mt-1.5" aria-live="polite"></p>
+            <button type="button" id="welcome-submit" class="mt-2 w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold transition elev-2">Bắt đầu</button>
         </div>
     </div>
 
     <!-- OTHER MODALS -->
     <!-- COPY MODAL -->
     <div id="modal-copy" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-md modal-panel" id="modal-copy-content">
+        <div class="bg-white border border-slate-200 p-6 rounded-2xl elev-4 w-[90%] max-w-md modal-panel" id="modal-copy-content">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-copy text-slate-500"></i> Áp Dụng Lịch Học
@@ -1396,7 +1672,7 @@
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
                     <p class="font-bold text-sm text-slate-900 mb-1">1. Sao chép lịch từ tuần trước</p>
                     <p class="text-xs text-slate-500 mb-3 leading-relaxed">Giữ nguyên toàn bộ khung lịch tuần trước áp dụng cho các ngày chưa khóa tuần này.</p>
-                    <button onclick="copyFromLastWeek()" class="w-full py-2.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-200 rounded-xl text-xs font-bold transition shadow-sm">
+                    <button onclick="copyFromLastWeek()" class="w-full py-2.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-200 rounded-xl text-xs font-bold transition elev-1">
                         Áp Dụng Lịch Tuần Trước
                     </button>
                 </div>
@@ -1410,7 +1686,7 @@
                         <label class="block text-xs font-medium text-slate-500 mb-2">Chép sang các ngày:</label>
                         <div class="grid grid-cols-3 gap-2" id="copy-target-days"></div>
                     </div>
-                    <button onclick="copyToSelectedDays()" class="w-full mt-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-md shadow-slate-900/10">
+                    <button onclick="copyToSelectedDays()" class="w-full mt-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition elev-2">
                         Nhân Bản Lịch
                     </button>
                 </div>
@@ -1420,7 +1696,7 @@
 
     <!-- ALERT DIALOG -->
     <div id="modal-custom-alert" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-sm modal-panel text-center" id="modal-custom-alert-content">
+        <div class="bg-white border border-slate-200 p-6 rounded-2xl elev-4 w-[90%] max-w-sm modal-panel text-center" id="modal-custom-alert-content">
             <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-800 flex items-center justify-center mx-auto mb-3 text-lg">
                 <i class="fa-solid fa-circle-info"></i>
             </div>
@@ -1434,7 +1710,7 @@
 
     <!-- CONFIRM DIALOG -->
     <div id="modal-custom-confirm" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-50">
-        <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl w-[90%] max-w-sm modal-panel text-center" id="modal-custom-confirm-content">
+        <div class="bg-white border border-slate-200 p-6 rounded-2xl elev-4 w-[90%] max-w-sm modal-panel text-center" id="modal-custom-confirm-content">
             <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3 text-lg">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
@@ -1444,7 +1720,7 @@
                 <button onclick="closeConfirmModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
                     Hủy
                 </button>
-                <button onclick="handleConfirmYes()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-rose-600/20">
+                <button onclick="handleConfirmYes()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition elev-2">
                     Đồng Ý
                 </button>
             </div>
@@ -1486,6 +1762,114 @@
             'other_break': { id: 'other_break', name: 'Khác (nghỉ)', badgeBg: 'bg-stone-400', bg: 'bg-stone-400/10', border: 'border-stone-300/40', text: 'text-stone-800', barColor: '#a8a29e' },
         };
 
+        // Thời lượng mặc định (phút) khi kéo môn vào lịch; môn không có trong bảng dùng mặc định chung
+        const DEFAULT_TASK_DURATION = 60;
+        const SUBJECT_DEFAULT_DURATION = { math: 90, physics: 90, chem: 90, emp_main: 90, emp_sub: 90 };   // Toán, Lý, Hóa, Empire Ca Chính, Empire Bổ Trợ
+
+        // =====================================================================
+        // TÙY BIẾN DANH SÁCH MÔN: thêm thẻ mới, xóa thẻ, đổi vị trí
+        // SUBJECTS luôn giữ TẤT CẢ định nghĩa (cả thẻ đã xóa) để thời khóa biểu, thống kê, ghi chú và Pomodoro
+        // vẫn đọc được mọi tiết đã xếp. "Xóa" chỉ gỡ thẻ khỏi khu vực chọn môn (lưu ngầm trong cấu hình, có thể hoàn tác ngay sau khi xóa).
+        // =====================================================================
+        const SUBJECT_CFG_KEY = 'timetable.subjectConfig.v1';
+        const SUBJECT_NAME_MAX = 24;
+        const SUBJECT_PRESET_COLORS = ['#0ea5e9', '#f97316', '#14b8a6', '#a855f7', '#ec4899', '#84cc16', '#f43f5e', '#6366f1', '#eab308', '#06b6d4'];
+        const subjectCfg = { order: Object.keys(SUBJECTS), archived: [], custom: {} };
+        const escSubj = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        function hexToRgb(hex) { const m = /^#([0-9a-f]{6})$/i.exec(String(hex || '')); if (!m) return null; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+        const colorLuma = ([r, g, b]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        function subjectTone(hex) {   // nền nhạt + viền + chữ đậm cùng tông, giống bộ màu của các môn có sẵn
+            const [r, g, b] = hexToRgb(hex) || [100, 116, 139];
+            const dk = (c) => Math.round(c * 0.5);
+            return { bg: `rgba(${r}, ${g}, ${b}, .10)`, border: `rgba(${r}, ${g}, ${b}, .40)`, text: `rgb(${dk(r)}, ${dk(g)}, ${dk(b)})` };
+        }
+        function syncCustomSubjectStyles() {
+            let el = document.getElementById('custom-subject-styles');
+            if (!el) { el = document.createElement('style'); el.id = 'custom-subject-styles'; }
+            el.textContent = Object.values(subjectCfg.custom).map(d => {
+                const t = subjectTone(d.color);
+                return `.cs-badge-${d.id}{background-color:${d.color}}.cs-bg-${d.id}{background-color:${t.bg}}.cs-border-${d.id}{border-color:${t.border}}.cs-text-${d.id}{color:${t.text}}`;
+            }).join('\n');
+            document.head.appendChild(el);   // luôn nằm cuối <head> để thắng các lớp màu mặc định
+        }
+        function registerCustomSubject(def) {
+            SUBJECTS[def.id] = { id: def.id, name: def.name, custom: true, color: def.color, badgeBg: `cs-badge-${def.id}`, bg: `cs-bg-${def.id}`, border: `cs-border-${def.id}`, text: `cs-text-${def.id}`, barColor: def.color };
+        }
+        function saveSubjectConfig() {
+            try { localStorage.setItem(SUBJECT_CFG_KEY, JSON.stringify({ v: 1, order: subjectCfg.order, archived: subjectCfg.archived, custom: subjectCfg.custom })); return true; }
+            catch (e) { console.error('[Subjects] Không lưu được danh sách môn', e); return false; }
+        }
+        function loadSubjectConfig() {
+            let cfg = null;
+            try { cfg = JSON.parse(localStorage.getItem(SUBJECT_CFG_KEY) || 'null'); } catch (e) { console.error('[Subjects] Cấu hình môn lỗi, dùng mặc định', e); }
+            if (cfg && typeof cfg === 'object') {
+                Object.values(cfg.custom && typeof cfg.custom === 'object' ? cfg.custom : {}).forEach(d => {
+                    if (d && typeof d.id === 'string' && /^cs_[a-z0-9_]{3,40}$/i.test(d.id) && typeof d.name === 'string' && d.name.trim() && hexToRgb(d.color) && !SUBJECTS[d.id]) {
+                        const def = { id: d.id, name: d.name.trim().slice(0, SUBJECT_NAME_MAX), color: d.color.toLowerCase() };
+                        subjectCfg.custom[def.id] = def; registerCustomSubject(def);
+                    }
+                });
+                const seen = new Set();
+                const clean = (arr) => (Array.isArray(arr) ? arr : []).filter(id => typeof id === 'string' && SUBJECTS[id] && !seen.has(id) && seen.add(id));
+                const order = clean(cfg.order), archived = clean(cfg.archived);
+                Object.keys(SUBJECTS).forEach(id => { if (!seen.has(id)) order.push(id); });   // môn mới của phiên bản sau tự xuất hiện
+                subjectCfg.order = order; subjectCfg.archived = archived;
+            }
+            syncCustomSubjectStyles();
+        }
+        loadSubjectConfig();
+
+        const paletteSubjects = () => subjectCfg.order.map(id => SUBJECTS[id]).filter(Boolean);
+        function countTasksOfSubject(id) {
+            let n = 0;
+            Object.values(state.schedule || {}).forEach(list => { if (Array.isArray(list)) list.forEach(t => { if (t && t.subjectId === id) n++; }); });
+            return n;
+        }
+        const normalizeSubjectName = (v) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, SUBJECT_NAME_MAX).trim();
+        function addCustomSubject(rawName, color) {
+            const name = normalizeSubjectName(rawName);
+            if (!name) return { ok: false, error: 'Hãy nhập tên thẻ.' };
+            const rgb = hexToRgb(color);
+            if (!rgb) return { ok: false, error: 'Màu không hợp lệ.' };
+            if (colorLuma(rgb) > 0.85) return { ok: false, error: 'Màu quá nhạt, hãy chọn màu đậm hơn để dễ nhìn.' };
+            const key = name.toLocaleLowerCase('vi');
+            const dup = Object.values(SUBJECTS).find(x => x.name.toLocaleLowerCase('vi') === key);
+            if (dup) {
+                if (!subjectCfg.archived.includes(dup.id)) return { ok: false, error: 'Đã có thẻ cùng tên.' };
+                restoreSubjectToPalette(dup.id);   // thẻ từng bị xóa: đưa lại đúng thẻ cũ để các tiết đã xếp vẫn khớp
+                return { ok: true, id: dup.id, restored: true };
+            }
+            const id = 'cs_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            const def = { id, name, color: color.toLowerCase() };
+            subjectCfg.custom[id] = def; registerCustomSubject(def); subjectCfg.order.push(id);
+            syncCustomSubjectStyles(); saveSubjectConfig();
+            return { ok: true, id };
+        }
+        function removeSubjectFromPalette(id) {
+            const i = subjectCfg.order.indexOf(id);
+            if (i < 0) return -1;
+            subjectCfg.order.splice(i, 1); subjectCfg.archived.unshift(id); saveSubjectConfig();
+            return i;
+        }
+        function restoreSubjectToPalette(id, index) {
+            const a = subjectCfg.archived.indexOf(id);
+            if (a < 0) return false;
+            subjectCfg.archived.splice(a, 1);
+            const at = Number.isInteger(index) ? Math.min(Math.max(index, 0), subjectCfg.order.length) : subjectCfg.order.length;
+            subjectCfg.order.splice(at, 0, id); saveSubjectConfig();
+            return true;
+        }
+        function moveSubjectTo(id, insertPos) {   // insertPos: vị trí chèn trong danh sách hiện tại (0..length)
+            const from = subjectCfg.order.indexOf(id);
+            if (from < 0) return false;
+            let to = insertPos > from ? insertPos - 1 : insertPos;
+            to = Math.min(Math.max(to, 0), subjectCfg.order.length - 1);
+            if (to === from) return false;
+            subjectCfg.order.splice(from, 1); subjectCfg.order.splice(to, 0, id); saveSubjectConfig();
+            return true;
+        }
+
         const DAYS_OF_WEEK = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
 
         let state = {
@@ -1493,6 +1877,7 @@
             dailyNotes: {},
             currentWeekStart: dayjs('2026-08-17').startOf('isoWeek'),
             draggedSubjectId: null,
+            reorderId: null,          // đang kéo để đổi vị trí thẻ trong khu vực chọn môn (không phải kéo vào lịch)
             targetDropDate: null,
             editingTaskId: null,
             charts: {},
@@ -1692,6 +2077,7 @@
             };
             col.__clearDrop = clear;
             col.addEventListener('dragover', (e) => {
+                if (state.reorderId) return;   // đang sắp xếp thẻ: không cho thả vào lịch
                 e.preventDefault();
                 if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
                 col.classList.add('drag-over');
@@ -1704,6 +2090,7 @@
             });
             col.addEventListener('dragleave', (e) => { if (!col.contains(e.relatedTarget)) clear(); });
             col.addEventListener('drop', (e) => {
+                if (state.reorderId) return;
                 e.preventDefault();
                 snap.evaluate();
                 const mins = getDropMins(e);
@@ -2017,7 +2404,7 @@
             const closers = {
                 'modal-task': () => closeTaskModal(),
                 'modal-copy': () => closeCopyModal(),
-                'modal-notify-settings': () => closeNotifySettings(),
+                'modal-settings': () => closeSettings(),
                 'modal-custom-alert': () => closeAlertModal(),
                 'modal-custom-confirm': () => closeConfirmModal()
             };
@@ -2031,7 +2418,7 @@
                 if (e.key === 'Escape') {
                     const order = [
                         ['modal-custom-confirm', closeConfirmModal], ['modal-custom-alert', closeAlertModal],
-                        ['modal-notify-settings', closeNotifySettings], ['note-drawer', closeDailyNotesPanel], ['modal-task', closeTaskModal], ['modal-copy', closeCopyModal]
+                        ['modal-settings', closeSettings], ['note-drawer', closeDailyNotesPanel], ['modal-task', closeTaskModal], ['modal-copy', closeCopyModal]
                     ];
                     for (const [id, fn] of order) {
                         const m = document.getElementById(id);
@@ -2135,6 +2522,9 @@
 
             initSpotlight();
             initUX();
+            Greeting.init();
+            initPaletteEditor();
+            LayoutMotion.init();
             initTaskLongPressMove();
             NoteSystem.init();
             
@@ -2203,6 +2593,11 @@
                 desc.classList.remove('hidden');
                 container.className = 'grid grid-cols-1 gap-2.5 transition-all';
             }
+
+            // Chỉ cho chỉnh sửa danh sách thẻ khi khu vực chọn môn đang bung rộng
+            const editArea = document.getElementById('palette-edit-area');
+            if (editArea) editArea.classList.toggle('hidden', compact);
+            if (compact && isPaletteEditing) setPaletteEditing(false, { render: false });
 
             // Màn hình nhỏ: không cho bung rộng nên ẩn nút toggle
             if (toggleBtn) toggleBtn.classList.toggle('hidden', narrow);
@@ -2370,15 +2765,40 @@
         function renderSubjects(animate = false) {
             const container = document.getElementById('subject-container');
             container.innerHTML = '';
-            
-            Object.values(SUBJECTS).forEach((sub, idx) => {
+            const editing = isPaletteEditing && !isPaletteCompact();
+            container.classList.toggle('pe-scroll', editing);
+            const list = paletteSubjects();
+
+            if (editing) {
+                list.forEach((sub, idx) => {
+                    const row = document.createElement('div');
+                    row.className = `pe-row ${sub.bg} ${sub.border}`;
+                    row.dataset.id = sub.id;
+                    row.innerHTML = `
+                        <button type="button" class="pe-grip" data-grip aria-label="Di chuyển thẻ ${escSubj(sub.name)} (phím mũi tên lên hoặc xuống)" title="Kéo để đổi vị trí"><i class="fa-solid fa-grip-vertical text-xs"></i></button>
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${sub.badgeBg}"></span>
+                        <span class="pe-name ${sub.text}">${escSubj(sub.name)}</span>
+                        <button type="button" class="pe-del" data-del aria-label="Xóa thẻ ${escSubj(sub.name)}" title="Xóa thẻ"><i class="fa-regular fa-trash-can text-xs"></i></button>`;
+                    if (animate) { row.classList.add('pill-enter'); row.style.animationDelay = `${60 + idx * 20}ms`; }
+                    container.appendChild(row);
+                });
+                if (!list.length) {
+                    const empty = document.createElement('p');
+                    empty.className = 'pe-empty';
+                    empty.textContent = 'Chưa có thẻ nào. Hãy thêm thẻ mới bên dưới.';
+                    container.appendChild(empty);
+                }
+                return;
+            }
+
+            list.forEach((sub, idx) => {
                 const el = document.createElement('div');
-                
+
                 if (isPaletteCompact()) {
                     el.className = `luxury-pill ${sub.bg} border ${sub.border} ${isPaletteNarrow() ? 'p-2.5' : 'p-3'} rounded-xl flex items-center justify-center select-none cursor-grab`;
                     el.title = sub.name;
                     el.innerHTML = `
-                        <span class="w-3.5 h-3.5 rounded-full ${sub.badgeBg} shadow-sm"></span>
+                        <span class="w-3.5 h-3.5 rounded-full ${sub.badgeBg}"></span>
                     `;
                 } else {
                     el.className = `luxury-pill ${sub.bg} border ${sub.border} p-3 rounded-xl flex items-center justify-between select-none`;
@@ -2386,12 +2806,12 @@
                     el.innerHTML = `
                         <div class="flex items-center gap-2.5">
                             <span class="w-2.5 h-2.5 rounded-full ${sub.badgeBg}"></span>
-                            <span class="text-xs font-bold ${sub.text}">${sub.name}</span>
+                            <span class="text-xs font-bold ${sub.text}">${escSubj(sub.name)}</span>
                         </div>
                         <i class="fa-solid fa-grip-vertical text-slate-300 text-xs"></i>
                     `;
                 }
-                
+
                 el.draggable = true;
                 el.addEventListener('dragstart', (e) => {
                     state.draggedSubjectId = sub.id;
@@ -2410,6 +2830,269 @@
                 }
                 container.appendChild(el);
             });
+        }
+
+        // ---------------------------------------------------------------------
+        // Trình chỉnh sửa danh sách thẻ môn (chỉ có khi khu vực chọn môn đang bung rộng)
+        // ---------------------------------------------------------------------
+        let isPaletteEditing = false;
+        let peDropPos = 0, peMsgTimer = null, peDescDefault = null;
+        const peEl = (id) => document.getElementById(id);
+
+        function flipRows(mutate) {   // đổi chỗ mượt (FLIP): ghi vị trí cũ -> render lại -> trượt về vị trí mới
+            const container = peEl('subject-container');
+            const before = new Map();
+            container.querySelectorAll('.pe-row').forEach(r => before.set(r.dataset.id, r.getBoundingClientRect().top));
+            mutate();
+            if (reducedMotion()) return;
+            container.querySelectorAll('.pe-row').forEach(r => {
+                const prev = before.get(r.dataset.id);
+                if (prev === undefined) return;
+                const dy = prev - r.getBoundingClientRect().top;
+                if (Math.abs(dy) < 1) return;
+                r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+            });
+        }
+
+        function peMessage(text, kind) {
+            const msg = peEl('pe-msg');
+            msg.textContent = text;
+            msg.classList.toggle('is-ok', kind === 'ok'); msg.classList.toggle('is-err', kind !== 'ok');
+            msg.classList.add('is-on');
+            clearTimeout(peMsgTimer);
+            peMsgTimer = setTimeout(() => msg.classList.remove('is-on'), 2800);
+        }
+        function updatePePreview() {
+            const name = normalizeSubjectName(peEl('pe-name').value);
+            const color = peEl('pe-color').value;
+            const t = subjectTone(color);
+            const pv = peEl('pe-preview');
+            pv.style.backgroundColor = t.bg; pv.style.borderColor = t.border; pv.style.color = t.text;
+            pv.firstChild.style.backgroundColor = color;
+            peEl('pe-preview-name').textContent = name || 'Xem trước';
+        }
+        function nextPresetColor() {
+            const used = new Set(Object.values(SUBJECTS).map(x => String(x.barColor || x.color || '').toLowerCase()));
+            return SUBJECT_PRESET_COLORS.find(c => !used.has(c)) || SUBJECT_PRESET_COLORS[Object.keys(subjectCfg.custom).length % SUBJECT_PRESET_COLORS.length];
+        }
+
+        function setPaletteEditing(on, opts = {}) {
+            on = !!on && !isPaletteCompact();
+            isPaletteEditing = on;
+            const btn = peEl('palette-edit-btn'), panel = peEl('pe-panel'), desc = peEl('subject-desc');
+            if (peDescDefault === null) peDescDefault = desc.textContent;
+            btn.classList.toggle('is-on', on); btn.setAttribute('aria-expanded', String(on));
+            btn.querySelector('span').textContent = on ? 'Xong' : 'Chỉnh sửa';
+            btn.querySelector('i').className = on ? 'fa-solid fa-check' : 'fa-solid fa-pen';
+            panel.classList.toggle('is-open', on); panel.inert = !on;
+            desc.textContent = on ? 'Kéo biểu tượng ⋮⋮ để đổi vị trí, bấm thùng rác để xóa thẻ. Thẻ đã xóa không ảnh hưởng đến lịch đã xếp.' : peDescDefault;
+            if (on) { peEl('pe-color').value = nextPresetColor(); updatePePreview(); }
+            else { peEl('pe-msg').classList.remove('is-on'); }
+            if (opts.render !== false) renderSubjects(true);   // cả lúc vào lẫn thoát chế độ sửa đều có hiệu ứng xuất hiện
+        }
+
+        function deleteSubjectCard(id, row) {
+            const sub = SUBJECTS[id];
+            if (!sub || (row && row.dataset.removing)) return;
+            const finish = () => {
+                const idx = removeSubjectFromPalette(id);
+                if (idx < 0) return;
+                flipRows(() => renderSubjects(false));
+                const n = countTasksOfSubject(id);
+                Toast.show({
+                    key: 'subject-removed', tone: 'slate', icon: 'fa-trash-can', title: 'Đã xóa thẻ', message: sub.name,
+                    detail: n > 0 ? `${n} tiết đã xếp trong lịch vẫn được giữ nguyên và vẫn tính vào thống kê.` : 'Không có tiết nào trong lịch bị ảnh hưởng.',
+                    duration: 6500,
+                    actions: [{ label: 'Hoàn tác', primary: true, onClick: () => { if (restoreSubjectToPalette(id, idx)) flipRows(() => renderSubjects(false)); } }]
+                });
+            };
+            if (row && !reducedMotion()) {
+                row.dataset.removing = '1';
+                row.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(14px) scale(.96)' }], { duration: 190, easing: 'ease-in', fill: 'forwards' }).onfinish = finish;
+            } else finish();
+        }
+
+        function submitNewSubject() {
+            const res = addCustomSubject(peEl('pe-name').value, peEl('pe-color').value);
+            if (!res.ok) {
+                peMessage(res.error, 'err');
+                const input = peEl('pe-name'); input.classList.remove('welcome-shake'); void input.offsetWidth; input.classList.add('welcome-shake');
+                input.addEventListener('animationend', () => input.classList.remove('welcome-shake'), { once: true });
+                input.focus();
+                return;
+            }
+            peEl('pe-name').value = '';
+            peEl('pe-color').value = nextPresetColor();
+            updatePePreview();
+            renderSubjects(false);
+            const container = peEl('subject-container');
+            const row = container.querySelector(`.pe-row[data-id="${res.id}"]`);
+            if (row && !reducedMotion()) row.classList.add('pe-new');
+            container.scrollTo({ top: container.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' });
+            peMessage(res.restored ? `Đã khôi phục thẻ "${SUBJECTS[res.id].name}".` : `Đã thêm thẻ "${SUBJECTS[res.id].name}". Kéo thẻ vào lịch để dùng.`, 'ok');
+            peEl('pe-name').focus();
+        }
+
+        function initPaletteEditor() {
+            const container = peEl('subject-container');
+            peEl('palette-edit-btn').addEventListener('click', () => setPaletteEditing(!isPaletteEditing));
+            peEl('pe-add-btn').addEventListener('click', submitNewSubject);
+            peEl('pe-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitNewSubject(); } });
+            peEl('pe-name').addEventListener('input', () => { peEl('pe-msg').classList.remove('is-on'); updatePePreview(); });
+            peEl('pe-color').addEventListener('input', updatePePreview);
+
+            // Xóa
+            container.addEventListener('click', (e) => {
+                const del = e.target.closest('[data-del]'); if (!del) return;
+                const row = del.closest('.pe-row'); if (row) deleteSubjectCard(row.dataset.id, row);
+            });
+            // Đổi vị trí bằng bàn phím (mũi tên lên/xuống khi đang focus vào biểu tượng kéo)
+            container.addEventListener('keydown', (e) => {
+                const grip = e.target.closest && e.target.closest('[data-grip]'); if (!grip) return;
+                if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                e.preventDefault();
+                const id = grip.closest('.pe-row').dataset.id;
+                const i = subjectCfg.order.indexOf(id);
+                const target = e.key === 'ArrowUp' ? i - 1 : i + 2;   // insertPos: lên = trước phần tử kế trên, xuống = sau phần tử kế dưới
+                if (e.key === 'ArrowUp' ? i <= 0 : i >= subjectCfg.order.length - 1) return;
+                flipRows(() => { if (moveSubjectTo(id, target)) renderSubjects(false); });
+                const g = container.querySelector(`.pe-row[data-id="${id}"] [data-grip]`); if (g) g.focus();
+            });
+            // Đổi vị trí bằng nhấn giữ + kéo, cùng cảm giác với di chuyển thẻ trong thời khóa biểu:
+            // giữ -> thẻ co lại -> nhấc lên bung ra (lift-pop) -> kéo, các thẻ khác trượt nhường chỗ -> thả: thẻ bay về chỗ mới
+            const HOLD_MS = 420, MOVE_TOL = 8;
+            let press = null, drag = null, scrollSpeed = 0;
+            const rowsNow = () => [...container.querySelectorAll('.pe-row')];
+
+            function flipMove(mutate) {
+                const rows = rowsNow();
+                const first = new Map(rows.map(r => [r, r.getBoundingClientRect().top]));
+                rows.forEach(r => r.getAnimations().forEach(a => a.cancel()));
+                mutate();
+                if (reducedMotion()) return;
+                rows.forEach(r => {
+                    const dy = first.get(r) - r.getBoundingClientRect().top;
+                    if (Math.abs(dy) < 1) return;
+                    r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+                });
+            }
+            function liveReorder(clientY) {
+                if (!drag) return;
+                const box = container.getBoundingClientRect();
+                const y = clientY - box.top - container.clientTop + container.scrollTop;
+                let ref = null;
+                for (const r of rowsNow()) {
+                    if (r === drag.row) continue;
+                    if (y < r.offsetTop + r.offsetHeight / 2) { ref = r; break; }
+                }
+                if (ref === drag.row.nextElementSibling) return;   // đã ở đúng chỗ
+                flipMove(() => container.insertBefore(drag.row, ref));
+            }
+            function autoScrollTick() {
+                if (!drag) return;
+                if (scrollSpeed) { container.scrollTop += scrollSpeed; liveReorder(drag.y); }
+                drag.raf = requestAnimationFrame(autoScrollTick);
+            }
+            function cancelPress() {
+                if (!press) return;
+                clearTimeout(press.timer);
+                press.row.classList.remove('pe-pressing');
+                press = null;
+            }
+            // 2) Nhấc thẻ lên: tạo thẻ "bóng" bung ra + đổ bóng, thẻ gốc thành chỗ trống nét đứt
+            function activate() {
+                if (!press) return;
+                const p = press; press = null;
+                const row = p.row;
+                if (!row.isConnected) return;
+                const rect = row.getBoundingClientRect();
+                const ghost = row.cloneNode(true);
+                ghost.removeAttribute('data-id');
+                ghost.className = row.className.replace(/\b(pill-enter|pe-new|pe-settle|pe-pressing|pe-origin)\b/g, '').trim() + ' pe-ghost-live';
+                ghost.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;`;
+                const m = (getComputedStyle(row).backgroundColor || '').match(/[\d.]+/g);   // nền trong suốt -> trộn với trắng để thẻ nổi không bị xuyên thấu
+                if (m && m.length >= 3) {
+                    const a = m.length >= 4 ? parseFloat(m[3]) : 1;
+                    const mix = (c) => Math.round(parseFloat(c) * a + 255 * (1 - a));
+                    ghost.style.backgroundColor = `rgb(${mix(m[0])}, ${mix(m[1])}, ${mix(m[2])})`;
+                }
+                document.body.appendChild(ghost);
+                row.classList.remove('pe-pressing'); row.classList.add('pe-origin');
+                document.body.classList.add('is-reordering');
+                state.reorderId = row.dataset.id; state.draggedSubjectId = null;
+                drag = { row, ghost, id: row.dataset.id, pointerId: p.pointerId, x: p.startX, y: p.startY, offY: p.startY - rect.top, raf: 0 };
+                try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {}
+                drag.raf = requestAnimationFrame(autoScrollTick);
+            }
+            function updateDrag() {
+                if (!drag) return;
+                drag.ghost.style.top = `${drag.y - drag.offY}px`;
+                const box = container.getBoundingClientRect(), zone = 44;
+                scrollSpeed = drag.y < box.top + zone ? -(2 + (box.top + zone - drag.y) / zone * 9)
+                            : drag.y > box.bottom - zone ? (2 + (drag.y - (box.bottom - zone)) / zone * 9) : 0;
+                liveReorder(drag.y);
+            }
+            // 4) Thả: thẻ bóng bay về chỗ mới rồi "đáp" nhẹ xuống
+            function landGhost(ghost, row) {
+                const finish = () => {
+                    ghost.remove();
+                    if (!row) return;
+                    row.classList.remove('pe-origin');
+                    if (!reducedMotion()) { row.classList.remove('pe-settle'); void row.offsetWidth; row.classList.add('pe-settle'); row.addEventListener('animationend', () => row.classList.remove('pe-settle'), { once: true }); }
+                };
+                if (!row || reducedMotion()) { finish(); return; }
+                const r = row.getBoundingClientRect();
+                ghost.classList.add('settling');
+                ghost.style.left = `${r.left}px`; ghost.style.top = `${r.top}px`; ghost.style.width = `${r.width}px`; ghost.style.height = `${r.height}px`;
+                let done = false;
+                const end = () => { if (!done) { done = true; finish(); } };
+                ghost.addEventListener('transitionend', end); setTimeout(end, 340);
+            }
+            function finishDrag(cancelled) {
+                const g = drag; if (!g) return;
+                drag = null; scrollSpeed = 0; state.reorderId = null;
+                cancelAnimationFrame(g.raf);
+                document.body.classList.remove('is-reordering');
+                let landRow = g.row;
+                if (cancelled) {   // hủy (Esc / mất con trỏ): trả mọi thẻ về chỗ cũ
+                    flipRows(() => renderSubjects(false));
+                    landRow = container.querySelector(`.pe-row[data-id="${g.id}"]`);
+                    if (landRow) landRow.classList.add('pe-origin');
+                } else {
+                    const ids = rowsNow().map(r => r.dataset.id);
+                    subjectCfg.order = ids.concat(subjectCfg.order.filter(id => !ids.includes(id))); saveSubjectConfig();
+                }
+                landGhost(g.ghost, landRow);
+            }
+
+            // 1) Bắt đầu giữ: thẻ co nhẹ lại như bị nhấn
+            container.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                if (press || drag) return;
+                const row = e.target.closest && e.target.closest('.pe-row');
+                if (!row || e.target.closest('[data-del]')) return;
+                try { e.target.releasePointerCapture(e.pointerId); } catch (_) {}   // để sự kiện không bị "kẹt" vào thẻ khi thẻ đổi chỗ trong DOM
+                press = { row, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, viaGrip: !!e.target.closest('[data-grip]'), timer: 0 };
+                row.classList.add('pe-pressing');
+                press.timer = setTimeout(activate, reducedMotion() ? 250 : HOLD_MS);
+            });
+            document.addEventListener('pointermove', (e) => {
+                if (press && e.pointerId === press.pointerId) {
+                    if (Math.hypot(e.clientX - press.startX, e.clientY - press.startY) <= MOVE_TOL) return;
+                    if (press.viaGrip) { clearTimeout(press.timer); activate(); }   // nắm vào biểu tượng ⋮⋮ rồi kéo: nhấc lên ngay
+                    else { cancelPress(); return; }                                 // kéo ở thân thẻ trước khi đủ giờ giữ: nhường cho thao tác cuộn danh sách
+                }
+                if (drag && e.pointerId === drag.pointerId) { drag.x = e.clientX; drag.y = e.clientY; updateDrag(); }
+            });
+            const endPointer = (e) => {
+                if (press && e.pointerId === press.pointerId) cancelPress();
+                if (drag && e.pointerId === drag.pointerId) finishDrag(e.type === 'pointercancel');
+            };
+            document.addEventListener('pointerup', endPointer);
+            document.addEventListener('pointercancel', endPointer);
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drag) { e.preventDefault(); e.stopPropagation(); finishDrag(true); } }, true);
+            document.addEventListener('touchmove', (e) => { if (drag) e.preventDefault(); }, { passive: false });   // đang kéo: không cho trang cuộn theo
+            container.addEventListener('contextmenu', (e) => { if (e.target.closest('.pe-row')) e.preventDefault(); });   // nhấn giữ trên cảm ứng không bật menu
         }
 
         function isDayLocked(dateString) {
@@ -2491,7 +3174,7 @@
             }
 
             const headerRow = document.createElement('div');
-            headerRow.className = 'sticky top-0 z-30 bg-white/95 backdrop-blur-md flex border-b border-slate-200 pb-2 pt-1 shadow-sm';
+            headerRow.className = 'sticky top-0 z-30 bg-white/95 backdrop-blur-md flex border-b border-slate-200 pb-2 pt-1 elev-header';
 
             const timeHeaderCell = document.createElement('div');
             timeHeaderCell.className = 'w-14 shrink-0 flex items-center justify-center text-[10px] font-extrabold text-slate-400 uppercase tracking-widest border-r border-slate-100 pr-1';
@@ -2515,7 +3198,7 @@
                 const percent = totalMins > 0 ? Math.round((compMins / totalMins) * 100) : 0;
 
                 const dayHeader = document.createElement('div');
-                dayHeader.className = `p-2.5 mx-1 rounded-xl text-center transition ${isToday ? 'day-header-today bg-slate-900 text-white shadow-md shadow-slate-900/10' : 'bg-slate-50 text-slate-800 border border-slate-100'}`;
+                dayHeader.className = `p-2.5 mx-1 rounded-xl text-center transition ${isToday ? 'day-header-today bg-slate-900 text-white elev-2' : 'bg-slate-50 text-slate-800 border border-slate-100'}`;
                 dayHeader.innerHTML = `
                     <div class="font-extrabold text-xs uppercase tracking-wider">${DAYS_OF_WEEK[i]}</div>
                     <div class="mt-0.5 flex items-center justify-between gap-1">
@@ -2523,19 +3206,28 @@
                         <span class="min-w-0" data-note-slot="${dateStr}"></span>
                     </div>
                     ${computedTasks.length > 0 ? `
-                        <div class="mt-1.5 pt-1 border-t ${isToday ? 'border-slate-800' : 'border-slate-200/60'} flex items-center justify-between text-[10px] font-bold">
+                        <div class="day-meter ${isToday ? 'is-today' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-label="Mức độ hoàn thành"><i class="day-meter-fill"></i></div>
+                        <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold">
                             <span class="${isToday ? 'text-slate-400' : 'text-slate-400'}">${(compMins/60).toFixed(1)}h / ${(totalMins/60).toFixed(1)}h</span>
                             <span class="${isToday ? 'text-emerald-400' : 'text-emerald-600'}">${percent}%</span>
                         </div>
                     ` : ''}
                 `;
+                const meterFill = dayHeader.querySelector('.day-meter-fill');
+                if (meterFill) {
+                    // Thanh chạy từ mức cũ lên mức mới để thấy rõ nó "sáng dần" khi hoàn thành thêm
+                    window.__dayMeterPrev = window.__dayMeterPrev || {};
+                    meterFill.style.setProperty('--p', (window.__dayMeterPrev[dateStr] || 0) / 100);
+                    requestAnimationFrame(() => requestAnimationFrame(() => meterFill.style.setProperty('--p', percent / 100)));
+                    window.__dayMeterPrev[dateStr] = percent;
+                }
                 daysHeaderGrid.appendChild(dayHeader);
             }
             headerRow.appendChild(daysHeaderGrid);
             grid.appendChild(headerRow);
 
             const gridBody = document.createElement('div');
-            gridBody.className = 'flex relative pt-2' + ((opts.enter === 'next' || opts.enter === 'prev') ? ' week-enter-' + opts.enter : '');
+            gridBody.className = 'flex relative z-0 pt-2' + ((opts.enter === 'next' || opts.enter === 'prev') ? ' week-enter-' + opts.enter : '');
 
             const timeAxis = document.createElement('div');
             timeAxis.className = 'w-14 shrink-0 relative select-none border-r border-slate-100 pr-2';
@@ -2594,7 +3286,7 @@
                         taskEl.innerHTML = `
                             <div class="flex items-center justify-between gap-1 w-full">
                                 <div class="flex items-center gap-1 min-w-0">
-                                    <span class="font-extrabold text-[10px] leading-none truncate">${subject.name}</span>
+                                    <span class="font-extrabold text-[10px] leading-none truncate">${escSubj(subject.name)}</span>
                                     <span class="text-[8px] font-bold opacity-75">(${task.duration}p)</span>
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
@@ -2614,7 +3306,7 @@
                             <div class="flex items-start justify-between gap-1 w-full">
                                 <div class="flex-grow min-w-0 flex flex-col">
                                     <div class="flex items-center gap-1 flex-wrap">
-                                        <span class="font-extrabold text-[11px] leading-tight truncate">${subject.name}</span>
+                                        <span class="font-extrabold text-[11px] leading-tight truncate">${escSubj(subject.name)}</span>
                                         ${isSchool ? '<span class="text-[8px] font-bold px-1 py-0.5 rounded bg-slate-200 text-slate-700 leading-none">Trường</span>' : ''}
                                     </div>
                                     <span class="text-[9px] font-bold opacity-75 leading-none mt-0.5">(${task.duration}p)</span>
@@ -2712,9 +3404,9 @@
             el.className = 'absolute left-0 right-0 z-30 pointer-events-none flex items-center -translate-y-1/2';
             el.style.top = `${topPx}px`;
             el.innerHTML = `
-                <div class="live-dot w-3 h-3 rounded-full bg-rose-500 -ml-1.5 shadow-md shadow-rose-500/50 shrink-0"></div>
-                <div class="h-[2px] bg-rose-500 flex-grow shadow-sm shadow-rose-500/30"></div>
-                <span class="live-time-label text-[9px] font-extrabold bg-rose-600 text-white px-1.5 py-0.5 rounded-full font-mono shadow-sm shrink-0 -mr-1">${now.format('HH:mm')}</span>
+                <div class="live-dot w-3 h-3 rounded-full bg-rose-500 -ml-1.5 live-dot-glow shrink-0"></div>
+                <div class="h-[2px] bg-rose-500 flex-grow elev-2"></div>
+                <span class="live-time-label text-[9px] font-extrabold bg-rose-600 text-white px-1.5 py-0.5 rounded-full font-mono elev-1 shrink-0 -mr-1">${now.format('HH:mm')}</span>
             `;
             todayCol.appendChild(el);
         }
@@ -2794,7 +3486,7 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <span class="w-3 h-3 rounded-full ${subject.badgeBg}"></span>
-                        <span class="font-bold text-slate-900 text-sm">${subject.name}</span>
+                        <span class="font-bold text-slate-900 text-sm">${escSubj(subject.name)}</span>
                     </div>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
                         ${isEditing ? 'Đang Chỉnh Sửa' : 'Thêm Mới'}
@@ -2838,7 +3530,7 @@
                 document.getElementById('hint-start-time').innerHTML = `<i class="fa-solid fa-link text-indigo-500 mr-1"></i> Bấm nút <strong>"Nối tiếp môn trước"</strong> để tự lấy giờ trống tiếp theo (${suggestedStartTime}).`;
 
                 document.getElementById('input-start-time').value = isEditing ? existingTask.startTime : suggestedStartTime;
-                document.getElementById('input-duration').value = isEditing ? existingTask.duration : 60;
+                document.getElementById('input-duration').value = isEditing ? existingTask.duration : (SUBJECT_DEFAULT_DURATION[subjectId] || DEFAULT_TASK_DURATION);
             }
 
             if (subjectId === 'other_study' || subjectId === 'other_break') {
@@ -2931,7 +3623,7 @@
 
             const collision = checkTaskOverlap(dateStr, timeToMins(candidateStartTime), candidateDuration, state.editingTaskId);
             if (collision.hasOverlap) {
-                return showModalError(`Bị <strong>trùng ${collision.overlapMins} phút</strong> với môn <strong>"${collision.subjectName}"</strong> (${collision.conflictingTask.effectiveStartTime} - ${collision.conflictingTask.effectiveEndTime}).`);
+                return showModalError(`Bị <strong>trùng ${collision.overlapMins} phút</strong> với môn <strong>"${escSubj(collision.subjectName)}"</strong> (${collision.conflictingTask.effectiveStartTime} - ${collision.conflictingTask.effectiveEndTime}).`);
             }
 
             let reason = "";
@@ -3684,10 +4376,8 @@ const NotifySound = (() => {
         function renderNotifySettings() {
             const tg = document.getElementById('notify-system-toggle');
             const st = document.getElementById('notify-system-status');
-            const dot = document.getElementById('notify-bell-dot');
             const perm = ReminderService.permission(), on = ReminderService.systemEnabled();
             if (tg) { tg.checked = on; tg.disabled = perm === 'unsupported'; }
-            if (dot) dot.classList.toggle('hidden', !on);
             if (!st) return;
             const msg = {
                 unsupported: ['text-slate-500', 'Trình duyệt này không hỗ trợ thông báo hệ thống. Nhắc nhở vẫn hiện trong ứng dụng.'],
@@ -3698,8 +4388,16 @@ const NotifySound = (() => {
             st.className = `text-[11px] font-semibold mt-2.5 leading-relaxed ${msg[0]}`;
             st.textContent = msg[1];
         }
-        function openNotifySettings() { renderNotifySettings(); openModal('modal-notify-settings'); }
-        function closeNotifySettings() { closeModal('modal-notify-settings'); }
+        function openSettings() { renderNotifySettings(); Greeting.renderSettings(); openModal('modal-settings'); }
+        function closeSettings() { closeModal('modal-settings'); }
+        function openNotifySettings() {   // mở Cài đặt và cuộn tới mục thông báo
+            openSettings();
+            setTimeout(() => {
+                const sec = document.getElementById('settings-notify-section');
+                if (sec) sec.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+            }, 120);
+        }
+        function closeNotifySettings() { closeSettings(); }
         async function toggleSystemNotify(cb) {
             if (cb.checked) { const r = await ReminderService.enableSystem(); if (!r.ok) cb.checked = false; }
             else ReminderService.disableSystem();
@@ -4511,6 +5209,224 @@ const NotifySound = (() => {
             }
         }
 
+        // ---------------------------------------------------------------------
+        // Greeting – "Chào buổi …, tên!" + câu phụ ngẫu nhiên (8 câu/ngày, mỗi khung giờ 1 câu, giữ nguyên khi tải lại)
+        // ---------------------------------------------------------------------
+        const Greeting = (() => {
+            const NAME_KEY = 'timetable.userName';
+            const NAME_MAX = 24;
+            // 8 khung giờ: 4-6, 6-9, 9-11, 11-13, 13-18, 18-22, 22-24, 0-4
+            const SENTENCES = [
+            ["Thành phố còn ngủ, bạn đã bắt đầu.", "Một khởi đầu sớm, một ngày đầy hy vọng.", "Bình minh chưa đến, quyết tâm đã thức.", "Từng phút yên bình đều đáng giá.", "Hôm nay, hãy tiến thêm một chút nhé.", "Những điều lớn lao bắt đầu từ những bước nhỏ.", "Một buổi sáng mới đang chờ bạn viết tiếp.", "Khi thế giới còn im lặng, hãy lắng nghe mục tiêu.", "Khởi đầu chậm rãi, nhưng đừng dừng lại.", "Ánh sáng đầu ngày dành cho những người kiên trì.", "Một chút nỗ lực trước bình minh.", "Đừng quên rằng bạn đang tiến bộ.", "Khoảng lặng tuyệt đẹp để tập trung.", "Hãy để hôm nay bắt đầu thật ý nghĩa.", "Những trang sách đầu ngày, những ước mơ dài lâu.", "Chào ngày mới từ một tâm trí đầy quyết tâm.", "Không cần vội vàng, chỉ cần bắt đầu.", "Mỗi buổi sớm là một cơ hội mới.", "Tập trung vào điều quan trọng nhất.", "Một ngày tốt đẹp bắt đầu từ chính bạn.", "Hãy dành buổi sáng này cho tương lai.", "Sự kiên trì không cần tiếng vỗ tay.", "Bình minh sẽ đến, cứ tiếp tục nhé.", "Học một chút, hiểu thêm một điều.", "Im lặng, tập trung và tiến về phía trước.", "Hôm nay cũng là một ngày đáng để cố gắng.", "Những nỗ lực thầm lặng luôn có ý nghĩa.", "Hãy bắt đầu ngày mới bằng một điều tốt đẹp.", "Một tâm trí tỉnh táo, một mục tiêu rõ ràng."],
+            ["Chào ngày mới, một hành trình mới bắt đầu!", "Nạp năng lượng và chinh phục hôm nay nhé!", "Hôm nay lại có thêm cơ hội để tiến bộ.", "Một ngày mới, một phiên bản tốt hơn.", "Hãy biến kế hoạch thành hành động.", "Năng lượng tích cực, kiến thức tích lũy.", "Bắt đầu ngày mới bằng một mục tiêu nhỏ.", "Mỗi sáng thức dậy là một cơ hội mới.", "Hôm nay, bạn muốn chinh phục điều gì?", "Matcha latte có thể đợi, mục tiêu thì không!", "Học tập tích cực, ngày mới rực rỡ.", "Hãy để sự tò mò dẫn lối.", "Tâm trí sẵn sàng, kiến thức đang chờ.", "Một ngày hiệu quả bắt đầu từ sự tập trung.", "Đừng quên dành thời gian cho những ước mơ.", "Hãy làm hôm nay trở nên đáng nhớ.", "Tiến bộ từng chút, tự tin từng ngày.", "Nắng đã lên, cùng bắt đầu thôi!", "Hôm nay là cơ hội để vượt qua chính mình.", "Mỗi bài học là một viên gạch tương lai.", "Chúc bạn có một ngày học tập thật suôn sẻ.", "Hãy giữ sự hứng thú với những điều mới.", "Bắt đầu tốt, duy trì tốt, kết thúc tốt.", "Đánh thức trí tò mò của bạn nào!", "Một ngày mới với vô vàn điều để khám phá.", "Tập trung vào mục tiêu, đừng quên tận hưởng.", "Hãy để hôm nay tốt hơn hôm qua.", "Những điều tuyệt vời cần một khởi đầu.", "Từng nhiệm vụ hoàn thành là một chiến thắng."],
+            ["Đã vào guồng rồi, tiếp tục thôi!", "Giữ nhịp tập trung, bạn đang làm rất tốt.", "Đây là lúc biến sự cố gắng thành kết quả.", "Thêm một chút kiên trì nữa nhé.", "Đừng để những xao nhãng lấy mất thời gian.", "Từng vấn đề đều có cách giải quyết.", "Chậm một chút cũng được, miễn là hiểu.", "Hãy đào sâu hơn những điều bạn đang học.", "Một giờ tập trung đáng giá hơn nhiều giờ phân tâm.", "Tiếp tục xây dựng nền tảng kiến thức nhé.", "Những câu hỏi hay tạo nên những tư duy tốt.", "Đừng ngại thử một cách giải mới.", "Bạn đã đi được một đoạn đường rồi.", "Hãy hoàn thành điều mình đã bắt đầu.", "Kiên nhẫn với những kiến thức khó.", "Mỗi lần hiểu ra là một lần trưởng thành.", "Tập trung vào trang sách trước mắt.", "Đừng chỉ học để nhớ, hãy học để hiểu.", "Một chút thử thách sẽ làm tư duy sắc bén hơn.", "Hãy dành sự chú ý cho điều quan trọng.", "Càng luyện tập, tư duy càng linh hoạt.", "Đừng để một câu khó làm bạn chùn bước.", "Tiến độ tốt đến từ sự tập trung bền bỉ.", "Hôm nay hãy thử vượt qua giới hạn cũ.", "Mỗi phút học tập đều có thể tạo khác biệt.", "Cứ tò mò, cứ đặt câu hỏi, cứ khám phá.", "Đã đến lúc biến lý thuyết thành kỹ năng.", "Một mục tiêu nhỏ đang chờ bạn hoàn thành.", "Hãy giữ vững phong độ nhé!", "Tiếp tục nào, thành quả đang dần hình thành."],
+            ["Một buổi sáng nỗ lực, một buổi trưa bình yên.", "Đến lúc cho tâm trí nghỉ ngơi một chút.", "Bạn đã làm tốt trong buổi sáng rồi.", "Chậm lại một chút để đi xa hơn.", "Nạp lại năng lượng cho hành trình phía trước.", "Đừng quên dành thời gian cho bản thân.", "Một khoảng nghỉ nhỏ cũng rất đáng giá.", "Hãy tận hưởng những phút giây bình yên.", "Nghỉ ngơi cũng là một phần của tiến bộ.", "Buổi trưa nhẹ nhàng, tâm trí thảnh thơi.", "Tạm gác bài vở, tận hưởng bữa trưa nhé!", "Hãy để tâm trí được thư giãn.", "Không cần lúc nào cũng phải thật bận rộn.", "Một chút bình yên giữa ngày dài.", "Bạn không cần hoàn hảo, chỉ cần tiến bộ.", "Hít thở sâu và tận hưởng hiện tại.", "Những nỗ lực buổi sáng xứng đáng được ghi nhận.", "Chúc bạn có một bữa trưa thật ngon!", "Hãy để buổi trưa trở thành khoảng nghỉ dễ chịu.", "Năng lượng mới sẽ đến sau phút nghỉ ngơi.", "Đừng quên chăm sóc chính mình.", "Một tâm trí thoải mái sẽ học tốt hơn.", "Tạm dừng để chuẩn bị cho những điều tiếp theo.", "Hãy tận hưởng một chút nắng trưa.", "Mọi thứ vẫn đang tiến triển tốt đẹp.", "Không cần chạy đua với thời gian.", "Một buổi trưa bình yên dành cho bạn.", "Nghỉ một chút, rồi lại tiếp tục nhé.", "Cân bằng hôm nay, bền bỉ ngày mai."],
+            ["Chào buổi chiều, cùng khởi động lại nào!", "Một nửa ngày đã qua, hành trình vẫn tiếp tục.", "Đừng để cơn buồn ngủ chiến thắng nhé!", "Khởi động lại năng lượng, tiếp tục mục tiêu.", "Buổi chiều là cơ hội cho những điều còn dang dở.", "Hãy bắt đầu bằng một nhiệm vụ đơn giản.", "Không cần hoàn hảo, chỉ cần tiếp tục.", "Một chút quyết tâm sẽ tạo nên khác biệt.", "Đã đến lúc trở lại đường đua!", "Tập trung thêm một chút, bạn làm được mà.", "Hãy biến buổi chiều thành khoảng thời gian hiệu quả.", "Những điều khó khăn sẽ dễ hơn khi bắt đầu.", "Tiếp tục tiến về phía trước, từng bước một.", "Đừng để những kế hoạch chỉ nằm trên giấy.", "Một buổi chiều tốt bắt đầu từ một lựa chọn tốt.", "Hãy hoàn thành một việc trước khi bắt đầu việc khác.", "Mỗi nỗ lực đều đang góp phần tạo nên tương lai.", "Giữ vững nhịp độ của riêng bạn.", "Học thêm một chút, tự tin thêm một chút.", "Hãy thử thách bản thân với điều mới mẻ.", "Tư duy sắc bén bắt đầu từ sự kiên trì.", "Không có tiến bộ nào là vô nghĩa.", "Đã đến lúc chinh phục danh sách công việc.", "Cứ tiếp tục, bạn sẽ cảm ơn bản thân sau này.", "Đừng để buổi chiều trôi qua vô ích.", "Một mục tiêu nhỏ, một bước tiến lớn.", "Hãy tập trung vào những gì bạn kiểm soát.", "Kiến thức hôm nay là lợi thế ngày mai.", "Buổi chiều còn nhiều điều thú vị đang chờ.", "Cùng làm cho hôm nay trở nên đáng giá!"],
+            ["Hành trình hôm nay vẫn tiếp tục.", "Một ngày bận rộn, nhưng bạn vẫn đang tiến bộ.", "Hãy dành thời gian cho những điều quan trọng.", "Hoàn thành từng việc, từng chút một.", "Những nỗ lực hôm nay sẽ không vô ích.", "Đã đến lúc tập trung cho mục tiêu của mình.", "Buổi tối yên bình, tâm trí sẵn sàng.", "Hãy biến thời gian còn lại thành giá trị.", "Một chút kiên trì trước khi ngày khép lại.", "Đừng quên lý do bạn bắt đầu.", "Học tập hôm nay, tự tin ngày mai.", "Mọi thành tựu đều bắt đầu từ những điều nhỏ bé.", "Từng bài tập hoàn thành là một bước tiến.", "Không cần so sánh, hãy tập trung vào chính mình.", "Hãy tự hào về những gì đã cố gắng.", "Buổi tối là thời gian để củng cố kiến thức.", "Cùng giải quyết nốt những điều còn dang dở.", "Hãy dành sự tập trung cho phiên học tiếp theo.", "Những giấc mơ lớn cần những hành động nhỏ.", "Một ngày nữa, một chút trưởng thành hơn.", "Tắt xao nhãng, bật chế độ tập trung!", "Kiên trì hôm nay, vững vàng ngày mai.", "Hãy học bằng sự tò mò, không phải áp lực.", "Bạn đang xây dựng tương lai của chính mình.", "Đừng quên ghi nhận những tiến bộ nhỏ.", "Mỗi ngày một chút, rồi sẽ đi rất xa.", "Hãy để kiến thức trở thành sức mạnh.", "Một buổi tối hiệu quả bắt đầu từ đây.", "Cố gắng hết mình, nhưng đừng quên bản thân."],
+            ["Đêm đã xuống, hãy giữ bình yên trong tâm trí.", "Một ngày nữa đang dần khép lại.", "Hôm nay bạn đã tiến bộ hơn một chút.", "Những cố gắng thầm lặng đều đáng trân trọng.", "Hãy hoàn thành những điều thật sự quan trọng.", "Chậm lại và nhìn xem mình đã đi được bao xa.", "Không phải ngày nào cũng hoàn hảo, và điều đó ổn.", "Mỗi ngày đều để lại một bài học.", "Hãy tự hào vì đã không bỏ cuộc.", "Một chút kiến thức nữa cho ngày mai.", "Đêm yên tĩnh, thích hợp để suy ngẫm.", "Hãy khép lại những điều còn dang dở.", "Những nỗ lực hôm nay là món quà cho tương lai.", "Đừng quên ghi nhận chính mình.", "Ngày mai sẽ là một cơ hội mới.", "Hãy để tâm trí nhẹ nhàng trước khi kết thúc ngày.", "Không cần chạy nhanh hơn ai cả.", "Mỗi người có một hành trình riêng.", "Những điều tốt đẹp cần thời gian để hình thành.", "Hãy biến những sai lầm thành kinh nghiệm.", "Hôm nay chưa xong cũng không sao, ngày mai tiếp tục.", "Một ngày đáng nhớ không nhất thiết phải hoàn hảo.", "Hãy trân trọng phiên bản hiện tại của mình.", "Kiến thức tích lũy hôm nay sẽ ở lại ngày mai.", "Cảm ơn bản thân vì đã luôn cố gắng.", "Bình yên một chút, trưởng thành thêm một chút.", "Đã đến lúc tổng kết hành trình hôm nay.", "Mọi nỗ lực đều xứng đáng được ghi nhận.", "Hãy kết thúc ngày bằng một suy nghĩ tích cực."],
+            ["Thành phố chìm vào giấc ngủ, hãy giữ bình yên.", "Đêm đã rất sâu, bạn vẫn xứng đáng được nghỉ ngơi.", "Những ý tưởng đẹp đôi khi đến trong tĩnh lặng.", "Một ngày mới đang chờ phía trước.", "Hãy nhẹ nhàng với chính mình.", "Đừng quên rằng nghỉ ngơi cũng là tiến bộ.", "Những trang sách có thể đợi đến ngày mai.", "Mọi thứ không cần phải hoàn thành trong một đêm.", "Tạm gác những lo toan, dành thời gian cho bản thân.", "Đêm nay, hãy để tâm trí được bình yên.", "Những điều tốt đẹp cần cả thời gian lẫn sự kiên nhẫn.", "Bạn đã cố gắng đủ nhiều cho hôm nay.", "Hãy cho bản thân một khoảng lặng.", "Ngày mai vẫn còn rất nhiều cơ hội.", "Không cần ép mình phải làm mọi thứ ngay lập tức.", "Đôi khi, dừng lại cũng là một quyết định đúng.", "Một tâm trí được nghỉ ngơi sẽ lại đầy ý tưởng.", "Hãy để những suy nghĩ nhẹ nhàng dẫn lối.", "Đêm khuya là lúc thế giới chậm lại.", "Mọi hành trình dài đều cần những khoảng nghỉ.", "Bạn không cần chứng minh điều gì với thời gian.", "Ngày hôm nay đã có những điều đáng tự hào.", "Hãy khép lại những lo lắng của hôm nay.", "Cho bản thân cơ hội bắt đầu lại vào ngày mai.", "Một chút bình yên trước khi ngày mới đến.", "Hãy trân trọng cả những phút giây tĩnh lặng.", "Đừng quên chăm sóc người đang nỗ lực: chính bạn.", "Tương lai được xây dựng bằng sự bền bỉ, không phải kiệt sức.", "Đã đến lúc để ngày mai bắt đầu thật tốt."]
+        ];
+
+            // <pure>
+            const period = h => h < 4 ? 'đêm' : h < 11 ? 'sáng' : h < 13 ? 'trưa' : h < 18 ? 'chiều' : 'tối';
+            const slotOf = h => h < 4 ? 7 : h < 6 ? 0 : h < 9 ? 1 : h < 11 ? 2 : h < 13 ? 3 : h < 18 ? 4 : h < 22 ? 5 : 6;
+            function hash(str) {   // FNV-1a + trộn bit -> cùng ngày + cùng khung giờ luôn ra cùng một số
+                let h = 2166136261 >>> 0;
+                for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+                h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h ^= h >>> 15;
+                return h >>> 0;
+            }
+            function pickSentence(now) {
+                const slot = slotOf(now.getHours());
+                const key = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}|${slot}`;
+                const list = SENTENCES[slot];
+                return list[hash(key) % list.length];
+            }
+            // </pure>
+
+            let memoryName = '';
+            let titleEl = null, subEl = null, msgTimer = null;
+
+            function getName() { try { return (localStorage.getItem(NAME_KEY) || '').trim() || memoryName; } catch (e) { return memoryName; } }
+            function cleanName(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX).trim(); }
+            function setName(v) {
+                const n = cleanName(v);
+                if (!n) return false;
+                memoryName = n;
+                try { localStorage.setItem(NAME_KEY, n); } catch (e) { console.warn('[Greeting] Không lưu được tên vào localStorage', e); }
+                render();
+                return true;
+            }
+
+            // Đổi chữ mượt: mờ + trượt nhẹ + blur rồi hiện lại
+            function swapText(el, text) {
+                if (!el) return;
+                if (el.dataset.text === text) return;
+                const first = el.dataset.text === undefined;
+                el.dataset.text = text;
+                clearTimeout(el._swapTimer);
+                if (first || reducedMotion()) { el.textContent = text; el.classList.remove('greet-hide'); return; }
+                el.classList.add('greet-hide');
+                el._swapTimer = setTimeout(() => {
+                    el.textContent = text;
+                    void el.offsetWidth;
+                    el.classList.remove('greet-hide');
+                }, 290);
+            }
+
+            function render() {
+                if (!titleEl || !subEl) return;
+                const now = new Date();
+                const name = getName();
+                const title = `Chào buổi ${period(now.getHours())}${name ? ', ' + name : ''}!`;
+                swapText(titleEl, title);
+                titleEl.title = title;
+                swapText(subEl, pickSentence(now));
+            }
+
+            // ----- Cài đặt: đổi tên -----
+            function renderSettings() {
+                const input = document.getElementById('settings-name-input');
+                if (input) input.value = getName();
+                const msg = document.getElementById('settings-name-msg');
+                if (msg) { msg.classList.remove('is-on'); msg.textContent = ''; }
+            }
+            function flashSettingsMsg(text, ok) {
+                const msg = document.getElementById('settings-name-msg');
+                if (!msg) return;
+                msg.textContent = text;
+                msg.classList.toggle('is-ok', ok); msg.classList.toggle('is-err', !ok);
+                msg.classList.add('is-on');
+                clearTimeout(msgTimer);
+                msgTimer = setTimeout(() => msg.classList.remove('is-on'), 2200);
+            }
+            function saveFromSettings() {
+                const input = document.getElementById('settings-name-input');
+                if (!input) return;
+                if (setName(input.value)) { input.value = getName(); flashSettingsMsg('Đã lưu tên mới.', true); }
+                else flashSettingsMsg('Tên không được để trống.', false);
+            }
+
+            // ----- Hộp chào lần đầu -----
+            function shake(el) {
+                el.classList.remove('welcome-shake'); void el.offsetWidth; el.classList.add('welcome-shake');
+                el.addEventListener('animationend', () => el.classList.remove('welcome-shake'), { once: true });
+            }
+            function submitWelcome() {
+                const input = document.getElementById('welcome-name-input');
+                const msg = document.getElementById('welcome-msg');
+                if (!setName(input.value)) { msg.textContent = 'Hãy nhập tên để mình gọi bạn nhé.'; shake(input); input.focus(); return; }
+                msg.textContent = '';
+                closeModal('modal-welcome');
+            }
+            function showWelcome() {
+                openModal('modal-welcome');
+                setTimeout(() => { const i = document.getElementById('welcome-name-input'); if (i) i.focus(); }, 380);
+            }
+
+            function init() {
+                titleEl = document.getElementById('greeting-title');
+                subEl = document.getElementById('greeting-sub');
+                render();
+                setInterval(render, 20000);                       // qua mốc giờ mới -> lời chào + câu phụ đổi mượt
+                document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+
+                const wi = document.getElementById('welcome-name-input');
+                document.getElementById('welcome-submit').addEventListener('click', submitWelcome);
+                wi.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitWelcome(); } });
+                wi.addEventListener('input', () => { document.getElementById('welcome-msg').textContent = ''; });
+
+                document.getElementById('settings-name-save').addEventListener('click', saveFromSettings);
+                document.getElementById('settings-name-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveFromSettings(); } });
+
+                if (!getName()) setTimeout(showWelcome, 450);     // máy lần đầu / chưa nhập tên
+            }
+
+            return { init, getName, setName, renderSettings };
+        })();
+
+        // ---------------------------------------------------------------------
+        // LayoutMotion – chuyển bố cục mượt khi bung/thu nhỏ cửa sổ (kỹ thuật FLIP)
+        // Mỗi lần cửa sổ vượt qua một mốc độ rộng (làm bố cục đổi: xếp dọc <-> ngang, ẩn/hiện khối...), các khối chính
+        // không "nhảy" ngay mà trượt từ vị trí cũ sang vị trí mới; thẻ lớn còn co/giãn kích thước từ từ.
+        // ---------------------------------------------------------------------
+        const LayoutMotion = (() => {
+            const BREAKPOINTS = [400, 480, 640, 768, 1024, 1280];   // các mốc mà CSS đang đổi bố cục
+            const DURATION = 460, EASE = 'cubic-bezier(.2, .8, .2, 1)';
+            const TARGETS = {
+                box: ['#view-planner > .luxury-card', '#subject-palette-card', '#view-planner .flex-grow.luxury-card', '#pomo-root'],   // trượt + co giãn
+                move: ['#view-planner > .luxury-card > div:first-child > *', '#view-planner > .luxury-card > div:last-child > *', '#main-tabs-container',
+                       '#view-stats .luxury-card', '#view-tools .grid > *'],                                                                // chỉ trượt
+                appear: ['#greeting-block', '#palette-edit-area']                                                                          // hiện dần khi xuất hiện
+            };
+            const cache = new WeakMap();
+            let lastKey = '', raf = 0, busy = false, running = [], scrollTimer = 0;
+
+            const keyOf = () => BREAKPOINTS.map(b => (window.innerWidth >= b ? 1 : 0)).join('');
+            const rectOf = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+            function collect() {
+                const seen = new Map();
+                ['box', 'move', 'appear'].forEach(kind => TARGETS[kind].forEach(sel => document.querySelectorAll(sel).forEach(el => { if (!seen.has(el)) seen.set(el, kind); })));
+                return [...seen].map(([el, kind]) => ({ el, kind }));
+            }
+            function snapshot() { collect().forEach(({ el }) => cache.set(el, rectOf(el))); }
+
+            function fadeIn(el) {
+                running.push(el.animate([{ opacity: 0, transform: 'translateY(8px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: DURATION, easing: EASE }));
+            }
+            function play() {
+                running.forEach(a => a.cancel()); running = [];
+                const items = collect();
+                const after = new Map(items.map(({ el }) => [el, rectOf(el)]));
+                const tracked = new Set(items.map(i => i.el));
+                const ancestorOf = (el) => { for (let p = el.parentElement; p; p = p.parentElement) if (tracked.has(p)) return p; return null; };
+                items.forEach(({ el, kind }) => {
+                    const b = cache.get(el), a = after.get(el);
+                    if (kind === 'appear') { if (b && b.w === 0 && a.w > 0) fadeIn(el); return; }
+                    if (!b || !b.w || !b.h || !a.w || !a.h) return;
+                    let bx = b.x, by = b.y, ax = a.x, ay = a.y;
+                    const anc = ancestorOf(el), bAnc = anc && cache.get(anc), aAnc = anc && after.get(anc);
+                    if (bAnc && bAnc.w && aAnc) { bx -= bAnc.x; by -= bAnc.y; ax -= aAnc.x; ay -= aAnc.y; }   // so với khối cha (tránh cộng dồn chuyển động)
+                    const dx = bx - ax, dy = by - ay;
+                    const moved = Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5;
+                    const sized = kind === 'box' && (Math.abs(b.w - a.w) > 1.5 || Math.abs(b.h - a.h) > 1.5);
+                    if (!moved && !sized) return;
+                    const from = { transform: `translate(${dx}px, ${dy}px)` }, to = { transform: 'translate(0px, 0px)' };
+                    if (sized) { from.width = `${b.w}px`; from.height = `${b.h}px`; to.width = `${a.w}px`; to.height = `${a.h}px`; el.style.overflow = 'clip'; }
+                    const anim = el.animate([from, to], { duration: DURATION, easing: EASE });
+                    anim.finished.then(() => { if (sized) el.style.overflow = ''; }).catch(() => { if (sized) el.style.overflow = ''; });
+                    running.push(anim);
+                });
+                if (!running.length) return;
+                busy = true;
+                document.documentElement.classList.add('lm-busy');   // khối đang co giãn có thể rộng hơn khung hình trong giây lát: không hiện thanh cuộn ngang
+                Promise.allSettled(running.map(a => a.finished)).then(() => { running = []; busy = false; document.documentElement.classList.remove('lm-busy'); snapshot(); });
+            }
+
+            function onResize() {
+                if (raf) return;
+                raf = requestAnimationFrame(() => {
+                    raf = 0;
+                    const k = keyOf();
+                    if (k !== lastKey) {
+                        lastKey = k;
+                        if (!reducedMotion()) play();
+                    }
+                    if (!busy) snapshot();
+                });
+            }
+            function init() {
+                lastKey = keyOf();
+                const settle = () => { if (!busy) snapshot(); };
+                setTimeout(settle, 700);
+                window.addEventListener('load', () => setTimeout(settle, 300));
+                window.addEventListener('resize', onResize, { passive: true });
+                window.addEventListener('scroll', () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(settle, 120); }, { passive: true });
+                setInterval(settle, 800);   // giữ "ảnh chụp bố cục" luôn mới sau khi người dùng đổi tab, bung/thu khu vực, đổi tuần...
+            }
+            return { init, snapshot };
+        })();
+
         window.onload = init;
     </script>
 
@@ -4658,6 +5574,23 @@ const NotifySound = (() => {
             for (let i = 0; i < 72; i++) { const a = i * Math.PI / 36; strobe += `<circle cx="${(CX + 35.9 * Math.cos(a)).toFixed(2)}" cy="${(CY + 35.9 * Math.sin(a)).toFixed(2)}" r=".25"/>`; }
             for (let i = 0, r = 12.6; r <= 33.3; r += .55, i++) grooves += `<circle cx="${CX}" cy="${CY}" r="${r.toFixed(2)}" stroke-opacity="${(.035 + .045 * Math.abs(Math.sin(i * 1.9))).toFixed(3)}"/>`;
             [20.4, 26.4, 31.2].forEach(r => gaps += `<circle cx="${CX}" cy="${CY}" r="${r}" stroke="#000" stroke-opacity=".55" stroke-width=".7"/><circle cx="${CX}" cy="${CY}" r="${r + .55}" stroke="#fff" stroke-opacity=".16" stroke-width=".3"/>`);
+            // --- Lớp ánh satin xoắn trên mặt đĩa (nằm trong #pomo-vinyl nên quay cùng đĩa; không đụng tới pomo-sheen / filter đổ bóng).
+            //     Độ sáng của từng cung rãnh biến thiên mượt theo góc và lệch dần theo bán kính -> tạo họa tiết xoắn nhẹ, sang và dễ thấy khi quay.
+            const pol = (r, d) => { const a = d * Math.PI / 180; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };
+            const arc = (r, d0, d1) => { const [x0, y0] = pol(r, d0), [x1, y1] = pol(r, d1); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${(d1 - d0) > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+            const LV = 7, buckets = Array.from({ length: LV }, () => '');
+            for (let r = 12.9; r < 33.2; r += .55) {
+                const tw = r * 5.2;                                   // độ xoắn theo bán kính
+                for (let d = 0; d < 360; d += 5) {
+                    const t = (d + 2.5 - tw) * Math.PI / 180;
+                    let f = .62 * Math.cos(2 * t) + .38 * Math.cos(t + 1.1);   // hai thùy chính + một thùy phụ => không đối xứng 180°
+                    f = Math.max(0, f); f *= f;
+                    const k = Math.min(LV - 1, Math.round(f * (LV - 1) * 1.15));
+                    if (k > 0) buckets[k] += arc(r.toFixed(2), d, d + 5.4);
+                }
+            }
+            let tex = '';
+            buckets.forEach((dd, k) => { if (dd) tex += `<path d="${dd}" fill="none" stroke="#e8edf7" stroke-width=".3" stroke-opacity="${(k * .035).toFixed(3)}"/>`; });
             const screws = [[5, 5], [95, 5], [5, 95], [95, 95]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="1.1"/><path d="M${x - .7} ${y}h1.4" transform="rotate(${i * 40 + 15} ${x} ${y})" stroke-width=".3"/>`).join('');
             const V = '<svg viewBox="0 0 100 100" aria-hidden="true">';
             const sil = `<g transform="translate(${PX} ${PY}) rotate(172)" fill="#0f172a" stroke="#0f172a"><rect x="-12" y="-3.1" width="6.5" height="6.2" rx="2"/><path d="M0 0C8 0 18-3 28-3S40-1.3 50 0" fill="none" stroke-width="2.3" stroke-linecap="round"/><g transform="translate(50 0) rotate(6)"><rect x="-5.6" y="-1.9" width="5.6" height="3.8"/><path d="M0-2.1 10.8-3.5Q12.6-3.6 12.6-1.8V2.6Q12.6 4 10.8 3.9L0 2.1Z"/><rect x="6" y="1.8" width="5.8" height="3.4" rx=".7"/></g><circle r="6.8"/></g>`;
@@ -4715,6 +5648,7 @@ const NotifySound = (() => {
             </defs>
             <circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#pdVinyl)"/><circle cx="${CX}" cy="${CY}" r="33.7" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".3"/>
             <g fill="none"><g stroke="#fff" stroke-width=".2">${grooves}</g>${gaps}</g>
+            <g>${tex}</g>
             <circle cx="${CX}" cy="${CY}" r="11" fill="url(#pomoLabel)"/><circle cx="${CX}" cy="${CY}" r="11" fill="url(#pdGloss)"/>
             <circle cx="${CX}" cy="${CY}" r="10.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".3"/>
             <g font-size="1.9" font-weight="800" fill="#fff" fill-opacity=".95" text-anchor="middle" letter-spacing=".3"><text><textPath href="#pdLblTop" startOffset="50%" id="pomoLabelText"></textPath></text><text><textPath href="#pdLblBot" startOffset="50%" id="pomoLabelText2"></textPath></text></g>
@@ -4853,7 +5787,7 @@ const NotifySound = (() => {
                 const range = `${t.effectiveStartTime} – ${t.effectiveEndTime}`;
                 const meta = cur ? `${range} · còn ${t.endMins - nowM}p` : `${range} · sau ${t.startMins - nowM}p`;
                 key = [cur ? 'c' : 'n', t.id, meta].join('|');
-                html = `<span class="ps-label"><i class="ps-dot" style="background:${sj.barColor}"></i>${cur ? 'Đang học theo TKB' : 'Sắp tới theo TKB'}</span><span class="ps-name">${name}</span><span class="ps-meta">${meta}</span>`;
+                html = `<span class="ps-label"><i class="ps-dot" style="background:${sj.barColor}"></i>${cur ? 'Đang học theo TKB' : 'Sắp tới theo TKB'}</span><span class="ps-name">${escSubj(name)}</span><span class="ps-meta">${meta}</span>`;
             } else {
                 key = 'none';
                 html = `<span class="ps-label">Thời khóa biểu</span><span class="ps-name" style="font-size:15px;color:#78716c">${tasks.length ? 'Đã hết lịch hôm nay' : 'Hôm nay chưa có lịch'}</span>`;
@@ -4864,6 +5798,7 @@ const NotifySound = (() => {
         function renderControls(morph) {
             const root = $('pomo-root');
             root.dataset.phase = st.phase; root.dataset.status = st.status;
+            const toolsView = $('view-tools'); if (toolsView) toolsView.dataset.pomoPhase = st.phase;   // để thẻ thống kê bên dưới đổi màu cùng pha
             $('pomo-phase-text').textContent = st.phase === 'focus' ? 'Tập trung' : 'Nghỉ ngơi';
             $('pomo-status-text').textContent = st.status === 'running' ? 'Đang chạy' : 'Sẵn sàng';
             $('pomo-sub').textContent = st.phase === 'focus'
