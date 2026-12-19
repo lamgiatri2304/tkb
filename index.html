@@ -953,6 +953,14 @@
             .wr-select { flex: 1; min-width: 0; }
         }
 
+        /* Nhấn đàn hồi: nhấn xuống co lại nhanh, thả ra bật nảy theo lò xo; đổi giá trị thì "boing" một nhịp */
+        .wr-chip, .wr-select { transition: transform .6s var(--ease-spring), box-shadow .25s var(--ease-out), color .2s ease, border-color .2s ease; }
+        .wr-chip:active, .wr-select:active { transform: translateY(0) scale(.94); transition-duration: .12s, .12s, .2s, .2s; }
+        .wr-select.is-open:active { transform: scale(.96); }
+        .wr-boing { animation: wr-boing .6s var(--ease-spring); }
+        @keyframes wr-boing { 0% { transform: scale(.94); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
+        @media (prefers-reduced-motion: reduce) { .wr-boing { animation: none; } .wr-chip, .wr-select { transition: none !important; } }
+
         /* Lịch chọn tuần (nổi, gắn vào body nên không bị cắt bởi thẻ) */
         .wr-pop { position: fixed; z-index: 70; top: 0; left: 0; padding: 16px 16px 14px; border-radius: 22px; background: #fff; border: 1px solid rgba(226, 232, 240, .95);
             box-shadow: var(--elev-4); visibility: hidden; opacity: 0; pointer-events: none; transform: translateY(-6px) scale(.97);
@@ -1009,8 +1017,23 @@
         /* ===== Sinh nhật: popup chúc mừng ===== */
         .bday-icon { width: 68px; height: 68px; display: flex; align-items: center; justify-content: center; border-radius: 22px; font-size: 28px; color: #d97706;
             background: linear-gradient(145deg, #fffbeb, #fef3c7); border: 1px solid rgba(251, 191, 36, .35); box-shadow: var(--elev-2); }
-        .is-open .bday-icon { animation: bday-pop .7s var(--ease-spring) .12s backwards; }
+        .bday-icon { position: relative; }
+        .is-open .bday-icon { animation: bday-pop .7s var(--ease-spring) .12s backwards, bday-float 3.4s ease-in-out .9s infinite; }
         @keyframes bday-pop { from { opacity: 0; transform: scale(.4) rotate(-14deg); } }
+        @keyframes bday-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(2.5deg); } }
+        /* vòng sáng lan tỏa quanh biểu tượng, như ánh nến */
+        .bday-icon::after { content: ''; position: absolute; inset: -6px; border-radius: 26px; border: 1.5px solid rgba(251, 191, 36, .5); opacity: 0; pointer-events: none; }
+        .is-open .bday-icon::after { animation: bday-ring 2.6s ease-out 1s infinite; }
+        @keyframes bday-ring { 0% { opacity: .75; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.4); } }
+        /* thoát: panel bay nhẹ lên và phóng to dần rồi tan; biểu tượng nhảy một nhịp */
+        #modal-birthday.bday-leaving .modal-panel { opacity: 0; transform: translateY(-18px) scale(1.05); transition: transform .3s var(--ease-out), opacity .24s ease; }
+        #modal-birthday.bday-leaving .bday-icon { animation: bday-hop .36s var(--ease-out); }
+        @keyframes bday-hop { 0% { transform: none; } 45% { transform: translateY(-12px) rotate(8deg) scale(1.12); } 100% { transform: translateY(-6px) scale(1.04); } }
+        /* nút "Cảm ơn nhé!": di chuột thì nảy lên + đổ bóng sâu hơn, nhấn xuống thì co lại rồi bật nảy */
+        #bday-close { transition: transform .6s var(--ease-spring), box-shadow .3s var(--ease-out), background-color .2s ease; }
+        #bday-close:hover { transform: translateY(-3px); box-shadow: var(--elev-3); }
+        #bday-close:active { transform: translateY(0) scale(.95); box-shadow: var(--elev-1); transition-duration: .12s, .12s, .2s; }
+        @media (prefers-reduced-motion: reduce) { #bday-close { transition: none; } #bday-close:hover { transform: none; } }
         .bday-chip { display: inline-block; margin-bottom: 8px; padding: 3px 12px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #92400e; background: #fef3c7; }
         .bday-chip:empty { display: none; }
         .is-open .bday-stagger { animation: wr-bump .6s var(--ease-out) backwards; }
@@ -1018,7 +1041,7 @@
         .is-open .bday-stagger:nth-of-type(2) { animation-delay: .3s; }
         .bday-link { font-size: 11px; font-weight: 700; color: #64748b; padding: 3px 8px; border-radius: 8px; transition: background-color .2s ease, color .2s ease; }
         .bday-link:hover { background: #e2e8f0; color: #0f172a; }
-        @media (prefers-reduced-motion: reduce) { .is-open .bday-icon, .is-open .bday-stagger { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .is-open .bday-icon, .is-open .bday-stagger, .is-open .bday-icon::after, #modal-birthday.bday-leaving .bday-icon { animation: none; } #modal-birthday.bday-leaving .modal-panel { transition: none; } }
 
         /* ===== Hệ thống độ cao (elevation): 4 tầng, một hướng sáng (đổ xuống, lệch nhẹ sang phải), mỗi tầng = bóng tiếp xúc nhỏ + bóng môi trường mềm ===== */
         :root {
@@ -5312,22 +5335,41 @@ const NotifySound = (() => {
             descEl.innerText = `Từ tuần ${s.format('DD/MM')} ${weekRange.end ? 'đến tuần ' + e.format('DD/MM') : 'đến hiện tại'} · ${n} tuần`;
         }
 
+        // Đổi chữ trong thanh khoảng tuần: nếu chỉ khác nhau ở các con số (07/09 → 21/09, "15 tuần" → "6 tuần"...) thì các số chạy đếm
+        // như thẻ thống kê; nếu khác cấu trúc (vd "Không giới hạn" ↔ ngày) thì mờ chuyển nhẹ. Trả về true nếu nội dung có đổi.
         function wrSetText(id, text, bump) {
             const el = document.getElementById(id);
-            if (!el || el.textContent === text) return;
-            el.textContent = text;
-            if (bump) playAnim(el, 'wr-bump');
+            if (!el || el._wrTarget === text) return false;
+            el._wrTarget = text;
+            cancelAnimationFrame(el._wrRaf);
+            if (!bump || reducedMotion()) { el.textContent = text; return true; }
+            const from = el.textContent.split(/(\d+)/), to = text.split(/(\d+)/);
+            const sameShape = from.length === to.length && from.length > 1 && from.every((t, i) => i % 2 || t === to[i]);
+            if (!sameShape) { el.textContent = text; playAnim(el, 'wr-bump'); return true; }
+            const t0 = performance.now(), dur = 650;
+            const step = (now) => {
+                const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+                el.textContent = to.map((t, i) => i % 2 ? String(Math.round(+from[i] + (+t - +from[i]) * e)).padStart(t.length, '0') : t).join('');
+                if (p < 1) el._wrRaf = requestAnimationFrame(step); else el.textContent = text;
+            };
+            el._wrRaf = requestAnimationFrame(step);
+            return true;
         }
 
         function wrRefreshUI(bump) {
             const s = wrEffStart(), e = wrEffEnd(), unlimited = !weekRange.end, n = e.diff(s, 'week') + 1;
             const endLabel = e.add(6, 'day');
-            wrSetText('wr-start-main', wrFmt(s), bump);
-            wrSetText('wr-end-main', unlimited ? 'Không giới hạn' : wrFmt(e), bump);
+            const startChanged = wrSetText('wr-start-main', wrFmt(s), bump);
+            const endChanged = wrSetText('wr-end-main', unlimited ? 'Không giới hạn' : wrFmt(e), bump);
             document.getElementById('wr-end-btn').classList.toggle('is-unlimited', unlimited);
             wrSetText('wr-sum-main', `${n} tuần`, bump);
             wrSetText('wr-sum-sub', `${s.format('DD/MM/YYYY')} → ${unlimited ? 'nay' : endLabel.format('DD/MM/YYYY')}`, bump);
-            wrSetText('wr-chip-text', `${s.format('DD/MM')} → ${unlimited ? 'Hiện tại' : endLabel.format('DD/MM')}`);
+            const chipChanged = wrSetText('wr-chip-text', `${s.format('DD/MM')} → ${unlimited ? 'Hiện tại' : endLabel.format('DD/MM')}`, bump);
+            if (bump) {   // ô nào đổi giá trị thì "boing" một nhịp
+                if (startChanged) playAnim(document.getElementById('wr-start-btn'), 'wr-boing');
+                if (endChanged) playAnim(document.getElementById('wr-end-btn'), 'wr-boing');
+                if (chipChanged) playAnim(document.getElementById('wr-chip'), 'wr-boing');
+            }
         }
 
         // Mọi thay đổi đi qua đây: cập nhật giao diện + chỉ vẽ lại biểu đồ tuần (không đụng các thẻ khác)
@@ -5752,16 +5794,101 @@ const NotifySound = (() => {
                 const key = `${todayKey(now)}|${slotOf(now.getHours())}|bday`;
                 return BDAY_SENTENCES[hash(key) % BDAY_SENTENCES.length];
             }
-            function fireBirthdayConfetti() {
+            // Pháo giấy đa sắc, kéo dài suốt lúc popup còn mở: đợt bắn mở màn -> mưa giấy nhẹ liên tục -> thỉnh thoảng nổ thêm / bắn chéo từ hai bên
+            const PARTY_COLORS = ['#ef4444', '#f97316', '#f59e0b', '#facc15', '#a3e635', '#22c55e', '#10b981', '#14b8a6', '#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1', '#8b5cf6', '#d946ef', '#ec4899', '#f43f5e'];
+            const PARTY_MAX_MS = 60000;   // tối đa 60 giây nếu người dùng để popup mở
+            let partyRun = 0, partyTimer = null, partyShakes = [];
+            const rand = (a, b) => a + Math.random() * (b - a);
+            const shuffledColors = () => PARTY_COLORS.map(c => [Math.random(), c]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+            function stopBirthdayParty() {
+                partyRun++; clearTimeout(partyTimer);
+                partyShakes.forEach(a => { try { a.cancel(); } catch (e) {} });
+                partyShakes = [];
+            }
+            // Rung mạnh toàn bộ popup (khung + biểu tượng, nhãn tuổi, tiêu đề, lời chúc, nút) trong lúc pháo mở màn bắn ~3 giây.
+            // Dùng thuộc tính translate/rotate riêng (Web Animations API) nên không đụng các hiệu ứng bật lên / lơ lửng đang chạy.
+            // Mỗi phần tử rung theo chuỗi ngẫu nhiên riêng; mạnh đều gần hết 3 giây rồi tắt dần để dừng êm.
+            function shakeBirthdayPopup(modal) {
+                const panel = modal && modal.querySelector('.modal-panel');
+                if (!panel || !panel.animate) return;
+                const DUR = 3200, N = Math.round(DUR / 45);
+                const build = (amp, rot) => {
+                    const kf = [];
+                    for (let i = 0; i <= N; i++) {
+                        const t = i / N;
+                        const env = t < 0.7 ? 1 : Math.max(0, (1 - t) / 0.3);
+                        const a = amp * env, r = rot * env;
+                        kf.push({ offset: t, translate: `${rand(-a, a).toFixed(2)}px ${rand(-a, a).toFixed(2)}px`, rotate: `${rand(-r, r).toFixed(2)}deg` });
+                    }
+                    kf[0].translate = '0px 0px'; kf[0].rotate = '0deg';
+                    kf[N].translate = '0px 0px'; kf[N].rotate = '0deg';
+                    return kf;
+                };
+                const targets = [[panel, 7, 0.7]];
+                panel.querySelectorAll('.bday-icon, .bday-chip, #bday-title, #bday-desc, #bday-close').forEach(el => targets.push([el, 3.5, 1.3]));
+                targets.forEach(([el, amp, rot]) => {
+                    try { partyShakes.push(el.animate(build(amp, rot), { duration: DUR, easing: 'linear' })); } catch (e) {}
+                });
+            }
+            function startBirthdayParty() {
+                stopBirthdayParty();
                 if (typeof confetti !== 'function' || reducedMotion()) return;
-                const colors = ['#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#3b82f6', '#10b981', '#fde047'];
-                const end = Date.now() + 3200;
-                confetti({ particleCount: 150, spread: 100, startVelocity: 45, origin: { x: 0.5, y: 0.55 }, colors, zIndex: 120, disableForReducedMotion: true });
-                (function frame() {
-                    confetti({ particleCount: 3, angle: 60, spread: 62, origin: { x: 0, y: 0.75 }, colors, zIndex: 120, disableForReducedMotion: true });
-                    confetti({ particleCount: 3, angle: 120, spread: 62, origin: { x: 1, y: 0.75 }, colors, zIndex: 120, disableForReducedMotion: true });
-                    if (Date.now() < end) requestAnimationFrame(frame);
+                const id = partyRun, t0 = Date.now();
+                // Thư viện chia màu theo thứ tự trong mỗi lần bắn, nên lần bắn ít hạt sẽ chỉ ra vài màu đầu danh sách -> xáo màu cho từng lần bắn
+                const B = () => ({ colors: shuffledColors(), zIndex: 120, disableForReducedMotion: true, shapes: ['square', 'circle', 'star'] });
+                const modal = document.getElementById('modal-birthday');
+                const alive = () => id === partyRun && modal && modal.classList.contains('is-open') && Date.now() - t0 < PARTY_MAX_MS;
+
+                // 1) Mở màn: nổ lớn ở giữa + hai khẩu pháo hai bên trong ~3 giây
+                confetti({ ...B(), particleCount: 160, spread: 105, startVelocity: 46, origin: { x: 0.5, y: 0.55 } });
+                shakeBirthdayPopup(modal);
+                const opening = Date.now() + 3200;
+                (function cannons() {
+                    if (!alive()) return;
+                    confetti({ ...B(), particleCount: 5, angle: 60, spread: 62, origin: { x: 0, y: 0.75 } });
+                    confetti({ ...B(), particleCount: 5, angle: 120, spread: 62, origin: { x: 1, y: 0.75 } });
+                    if (Date.now() < opening) requestAnimationFrame(cannons);
                 })();
+
+                // 2) Sau đó: mưa giấy nhẹ rơi từ trên xuống, thỉnh thoảng một vệt nổ hoặc bắn chéo để không bao giờ "đứng yên"
+                let nextBurst = Date.now() + rand(3500, 5000);
+                (function tick() {
+                    if (!alive()) return;
+                    if (!document.hidden) {
+                        confetti({ ...B(), particleCount: 2, angle: 90, spread: 75, startVelocity: 14, gravity: 0.55, drift: rand(-0.7, 0.7), ticks: 280, scalar: rand(0.8, 1.25), origin: { x: Math.random(), y: -0.05 } });
+                        if (Date.now() >= nextBurst) {
+                            nextBurst = Date.now() + rand(3500, 6000);
+                            if (Math.random() < 0.55) {   // pháo hoa giấy nổ ngẫu nhiên
+                                confetti({ ...B(), particleCount: 55, spread: 360, startVelocity: 24, gravity: 0.8, decay: 0.92, ticks: 100, origin: { x: rand(0.15, 0.85), y: rand(0.18, 0.45) } });
+                            } else {                      // hai bên cùng bắn chéo vào giữa
+                                confetti({ ...B(), particleCount: 40, angle: 60, spread: 70, startVelocity: 52, origin: { x: 0, y: 0.8 } });
+                                confetti({ ...B(), particleCount: 40, angle: 120, spread: 70, startVelocity: 52, origin: { x: 1, y: 0.8 } });
+                            }
+                        }
+                    }
+                    partyTimer = setTimeout(tick, 140);
+                })();
+            }
+            // Giấy màu rơi nhẹ và thưa suốt cả ngày sinh nhật (kể cả khi đã tắt popup). Tự dừng khi qua nửa đêm / đổi hoặc xóa ngày sinh,
+            // tạm nghỉ khi chuyển tab hoặc khi popup đang mở (lúc đó đã có pháo của popup), tắt hẳn khi bật "giảm chuyển động".
+            let ambientTimer = null;
+            function syncBirthdayAmbient() {
+                if (ambientTimer || !isBirthdayToday(new Date())) return;
+                ambientTimer = setTimeout(ambientTick, 1200);
+            }
+            function ambientTick() {
+                ambientTimer = null;
+                if (!isBirthdayToday(new Date())) return;   // hết ngày sinh nhật -> dừng hẳn
+                const modal = document.getElementById('modal-birthday');
+                const busy = document.hidden || (modal && modal.classList.contains('is-open'));
+                if (!busy && typeof confetti === 'function' && !reducedMotion()) {
+                    confetti({
+                        particleCount: Math.random() < 0.2 ? 2 : 1, angle: 90, spread: rand(40, 80), startVelocity: rand(6, 11), gravity: 0.32, drift: rand(-0.5, 0.5),
+                        ticks: 700, scalar: rand(0.9, 1.3), origin: { x: Math.random(), y: -0.05 },
+                        colors: shuffledColors(), shapes: ['square', 'circle', 'star'], zIndex: 90, disableForReducedMotion: true
+                    });
+                }
+                ambientTimer = setTimeout(ambientTick, rand(800, 1700));
             }
             function playBirthdaySound() {   // dùng chính tiếng ping của thông báo; nếu trình duyệt chặn tự phát thì phát ở lần chạm đầu tiên
                 try {
@@ -5786,9 +5913,10 @@ const NotifySound = (() => {
                 document.getElementById('bday-chip').textContent = (age >= 1 && age <= 120) ? `Tuổi ${age} 🎉` : '';
                 const wishes = BDAY_WISHES;
                 document.getElementById('bday-desc').textContent = wishes[isPreview ? Math.floor(Math.random() * wishes.length) : hash(todayKey(now) + '|wish') % wishes.length];
+                document.getElementById('modal-birthday').classList.remove('bday-leaving');
                 openModal('modal-birthday');
                 clearTimeout(bdayTimer);
-                bdayTimer = setTimeout(() => { fireBirthdayConfetti(); playBirthdaySound(); }, 280);   // pháo giấy + âm thanh cùng lúc popup hiện
+                bdayTimer = setTimeout(() => { startBirthdayParty(); playBirthdaySound(); }, 280);   // pháo giấy + âm thanh cùng lúc popup hiện
             }
             // Hiện popup ở lần mở web đầu tiên trong ngày sinh nhật (chờ nếu đang có hộp thoại khác mở hoặc chưa có tên)
             function maybeShowBirthday() {
@@ -5800,7 +5928,20 @@ const NotifySound = (() => {
                 markShown(key);
                 showBirthday(now, false);
             }
-            function closeBirthday() { closeModal('modal-birthday'); }
+            // Đóng popup: panel bay nhẹ lên rồi tan; riêng nút "Cảm ơn nhé!" có thêm một đợt pháo nhỏ bắn từ chính nút đó
+            function closeBirthday(withBurst) {
+                const m = document.getElementById('modal-birthday');
+                if (!m || !m.classList.contains('is-open')) return;
+                if (withBurst === true && typeof confetti === 'function' && !reducedMotion()) {
+                    const r = document.getElementById('bday-close').getBoundingClientRect();
+                    confetti({ particleCount: 46, spread: 72, startVelocity: 28, ticks: 110, gravity: 0.9, scalar: 0.9,
+                        origin: { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight },
+                        colors: shuffledColors(), shapes: ['square', 'circle', 'star'], zIndex: 120, disableForReducedMotion: true });
+                }
+                stopBirthdayParty();
+                m.classList.add('bday-leaving');
+                closeModal('modal-birthday', () => m.classList.remove('bday-leaving'));
+            }
             function flashBdayMsg(text, ok) {
                 const msg = document.getElementById('settings-bday-msg');
                 if (!msg) return;
@@ -5820,6 +5961,7 @@ const NotifySound = (() => {
                 memoryBday = v;
                 try { localStorage.setItem(BDAY_KEY, v); } catch (e) { console.warn('[Greeting] Không lưu được sinh nhật vào localStorage', e); }
                 render();
+                syncBirthdayAmbient();
                 flashBdayMsg('Đã lưu sinh nhật.', true);
                 if (isBirthdayToday(new Date()) && lastShown() !== todayKey(new Date()) && getName()) {   // đặt đúng ngày hôm nay: chúc luôn
                     setTimeout(() => { closeSettings(); setTimeout(maybeShowBirthday, 450); }, 800);
@@ -5927,8 +6069,8 @@ const NotifySound = (() => {
                 titleEl = document.getElementById('greeting-title');
                 subEl = document.getElementById('greeting-sub');
                 render();
-                setInterval(() => { render(); maybeShowBirthday(); }, 20000);   // qua mốc giờ mới -> lời chào + câu phụ đổi mượt (và qua nửa đêm đúng sinh nhật -> chúc mừng)
-                document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); maybeShowBirthday(); } });
+                setInterval(() => { render(); maybeShowBirthday(); syncBirthdayAmbient(); }, 20000);   // qua mốc giờ mới -> lời chào + câu phụ đổi mượt (và qua nửa đêm đúng sinh nhật -> chúc mừng)
+                document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); maybeShowBirthday(); syncBirthdayAmbient(); } });
 
                 const wi = document.getElementById('welcome-name-input');
                 document.getElementById('welcome-submit').addEventListener('click', submitWelcome);
@@ -5941,12 +6083,13 @@ const NotifySound = (() => {
                 document.getElementById('settings-bday-save').addEventListener('click', saveBirthdayFromSettings);
                 document.getElementById('settings-bday-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveBirthdayFromSettings(); } });
                 const bm = document.getElementById('modal-birthday');
-                document.getElementById('bday-close').addEventListener('click', closeBirthday);
-                bm.addEventListener('mousedown', (e) => { if (e.target === bm) closeBirthday(); });
-                document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bm.classList.contains('is-open')) closeBirthday(); });
+                document.getElementById('bday-close').addEventListener('click', () => closeBirthday(true));
+                bm.addEventListener('mousedown', (e) => { if (e.target === bm) closeBirthday(false); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bm.classList.contains('is-open')) closeBirthday(false); });
 
                 if (!getName()) setTimeout(showWelcome, 450);     // máy lần đầu / chưa nhập tên
                 setTimeout(maybeShowBirthday, 900);               // lần mở web đầu tiên trong ngày sinh nhật
+                syncBirthdayAmbient();                            // giấy màu rơi nhẹ cả ngày sinh nhật
             }
 
             return { init, getName, setName, renderSettings, celebrateTask, previewBirthday, clearBirthday };
