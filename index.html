@@ -903,6 +903,123 @@
                 inset 1px 1.5px 0 rgba(255, 255, 255, .95), inset -1px -2px 4px rgba(15, 23, 42, .06);
         }
 
+
+        /* ===== Week Range Selector (bộ lọc khoảng tuần của biểu đồ Theo Tuần) ===== */
+        .wr-chip { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 11px; border-radius: 12px;
+            border: 1px solid rgba(226, 232, 240, .9); background: linear-gradient(180deg, #ffffff, #f8fafc); color: #475569; font-size: 12px; font-weight: 700; white-space: nowrap;
+            box-shadow: var(--elev-1); transition: transform .22s var(--ease-out), box-shadow .22s var(--ease-out), color .2s ease, border-color .2s ease; }
+        .wr-chip:hover { box-shadow: var(--elev-2); color: #0f172a; transform: translateY(-1px); }
+        .wr-chip:active { transform: translateY(0) scale(.98); }
+        .wr-chip[aria-expanded="true"] { color: #0f172a; border-color: #cbd5e1; }
+        .wr-chip .wr-chev { font-size: 9px; color: #94a3b8; transition: transform .45s var(--ease-out); }
+        .wr-chip[aria-expanded="true"] .wr-chev { transform: rotate(180deg); }
+        .wr-chip.wr-hide { display: none; }
+        .wr-chip.wr-enter { animation: wr-bump .45s var(--ease-out) backwards; }
+
+        .wr-collapse { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .5s var(--ease-out), visibility 0s linear .5s; }
+        .wr-collapse.is-open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .5s var(--ease-out), visibility 0s; }
+        .wr-collapse.wr-off { grid-template-rows: 0fr; visibility: hidden; }
+        .wr-collapse-inner { overflow: hidden; min-height: 0; }
+
+        /* Thanh gọn: [tổng quan] ........ [Từ tuần] → [Đến tuần] */
+        .wr-panel { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; padding: 12px 14px; border-radius: 20px;
+            border: 1px solid rgba(226, 232, 240, .85); background: #fafbfd;
+            opacity: 0; transform: translateY(-8px); transition: opacity .3s ease, transform .5s var(--ease-out); }
+        .wr-collapse.is-open .wr-panel { opacity: 1; transform: none; transition-delay: .06s; }
+        .wr-sum { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .wr-sum-icon { width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 13px; background: #fff;
+            border: 1px solid rgba(226, 232, 240, .9); box-shadow: var(--elev-1); color: #334155; font-size: 16px; }
+        .wr-sum-main { font-size: 17px; font-weight: 800; color: #0f172a; line-height: 1.15; }
+        .wr-sum-sub { margin-top: 3px; font-size: 12.5px; font-weight: 600; color: #94a3b8; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .wr-selects { display: flex; align-items: center; gap: 10px; }
+        .wr-arrow-sep { color: #cbd5e1; font-size: 13px; flex: none; }
+        .wr-select { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 150px; padding: 8px 12px 8px 14px; text-align: left; border-radius: 14px;
+            background: #fff; border: 1px solid rgba(226, 232, 240, .95); box-shadow: var(--elev-1);
+            transition: transform .22s var(--ease-out), box-shadow .25s var(--ease-out), border-color .2s ease; }
+        .wr-select:hover { box-shadow: var(--elev-2); transform: translateY(-1px); border-color: #cbd5e1; }
+        .wr-select:active { transform: scale(.985); }
+        .wr-select.is-open { border-color: #0f172a; box-shadow: inset 0 0 0 1px #0f172a, 0 0 0 3px rgba(15, 23, 42, .12), var(--elev-2); transform: none; }
+        .wr-select-label { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #94a3b8; }
+        .wr-select-val { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 14.5px; font-weight: 800; color: #0f172a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .wr-inf { display: none; font-size: 13px; color: #94a3b8; }
+        .wr-select.is-unlimited .wr-inf { display: inline-block; }
+        .wr-select .wr-caret { font-size: 11px; color: #64748b; transition: transform .4s var(--ease-out); }
+        .wr-select.is-open .wr-caret { transform: rotate(180deg); }
+        .wr-bump { animation: wr-bump .45s var(--ease-out) backwards; }
+        @keyframes wr-bump { from { opacity: 0; transform: translateY(5px); } }
+        @media (max-width: 719px) {
+            .wr-panel { flex-direction: column; align-items: stretch; gap: 12px; }
+            .wr-selects { width: 100%; }
+            .wr-select { flex: 1; min-width: 0; }
+        }
+
+        /* Lịch chọn tuần (nổi, gắn vào body nên không bị cắt bởi thẻ) */
+        .wr-pop { position: fixed; z-index: 70; top: 0; left: 0; padding: 16px 16px 14px; border-radius: 22px; background: #fff; border: 1px solid rgba(226, 232, 240, .95);
+            box-shadow: var(--elev-4); visibility: hidden; opacity: 0; pointer-events: none; transform: translateY(-6px) scale(.97);
+            transition: opacity .22s ease, transform .35s var(--ease-out), visibility 0s linear .35s; }
+        .wr-pop { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+        .wr-pop.is-compact { padding: 12px 12px 10px; }
+        .wr-pop.is-compact .wr-pop-hint { margin: 3px 2px 6px; font-size: 11.5px; }
+        .wr-pop.is-compact .wr-dow span { padding: 2px 0 5px; }
+        .wr-pop.is-compact .wr-weeks { gap: 3px; }
+        .wr-pop.is-compact .wr-week { height: 34px; border-radius: 12px; }
+        .wr-pop.is-compact .wr-day { font-size: 13.5px; }
+        .wr-pop.is-compact .wr-day.is-today::after { bottom: -5px; }
+        .wr-pop.is-compact .wr-pop-foot { margin-top: 8px; padding-top: 8px; }
+        .wr-pop.is-compact .wr-pop-btn { height: 36px; font-size: 13px; }
+        .wr-pop.is-open { visibility: visible; opacity: 1; pointer-events: auto; transform: none; transition: opacity .22s ease, transform .35s var(--ease-out), visibility 0s; }
+        .wr-pop-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+        .wr-pop-title { font-size: 16px; font-weight: 800; color: #0f172a; }
+        .wr-nav { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 11px; color: #475569; font-size: 12px;
+            transition: background-color .2s ease, transform .2s var(--ease-out), opacity .2s ease; }
+        .wr-nav:hover:not(:disabled) { background: #f1f5f9; color: #0f172a; }
+        .wr-nav:active:not(:disabled) { transform: scale(.9); }
+        .wr-nav:disabled { opacity: .25; cursor: not-allowed; }
+        .wr-pop-hint { margin: 6px 2px 10px; font-size: 12px; font-weight: 600; line-height: 1.45; color: #94a3b8; }
+        .wr-dow, .wr-week { display: grid; grid-template-columns: repeat(7, 1fr); }
+        .wr-dow span { padding: 4px 0 8px; text-align: center; font-size: 11px; font-weight: 800; color: #94a3b8; letter-spacing: .04em; }
+        .wr-weeks { display: flex; flex-direction: column; gap: 4px; }
+        .wr-weeks.wr-swap { animation: wr-bump .35s var(--ease-out) backwards; }
+        .wr-week { width: 100%; height: 42px; align-items: center; border-radius: 14px; text-align: center; background: transparent;
+            transition: background-color .2s ease, color .2s ease, transform .2s var(--ease-out), box-shadow .25s var(--ease-out); }
+        .wr-week.is-in { background: #f1f5f9; }
+        .wr-week.is-edge { background: #e2e8f0; }
+        .wr-week:hover:not(.is-dis):not(.is-sel) { background: #e8edf3; }
+        .wr-week:active:not(.is-dis) { transform: scale(.985); }
+        .wr-week.is-sel { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); box-shadow: var(--elev-2); }
+        .wr-week.is-dis { cursor: not-allowed; }
+        .wr-day { position: relative; font-size: 14.5px; font-weight: 700; color: #334155; font-variant-numeric: tabular-nums; }
+        .wr-day.is-out { color: #cbd5e1; }
+        .wr-week.is-sel .wr-day { color: #fff; }
+        .wr-week.is-sel .wr-day.is-out { color: rgba(255, 255, 255, .4); }
+        .wr-week.is-dis .wr-day { color: #d5dce6; }
+        .wr-day.is-today::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 99px; background: #10b981; }
+        .wr-pop-foot { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #eef2f6; }
+        .wr-pop-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 13px; font-size: 13.5px; font-weight: 800;
+            color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; transition: transform .2s var(--ease-out), box-shadow .22s var(--ease-out), background-color .2s ease, opacity .2s ease; }
+        .wr-pop-btn:hover:not(:disabled) { background: #fff; color: #0f172a; box-shadow: var(--elev-1); transform: translateY(-1px); }
+        .wr-pop-btn:active:not(:disabled) { transform: scale(.97); }
+        .wr-pop-btn:disabled { opacity: .4; cursor: not-allowed; }
+        .wr-pop-btn.is-dark { color: #fff; border-color: #0f172a; background: linear-gradient(180deg, #1e293b, #0f172a); }
+        .wr-pop-btn.is-dark:hover:not(:disabled) { background: linear-gradient(180deg, #273449, #111827); color: #fff; }
+        @media (prefers-reduced-motion: reduce) {
+            .wr-collapse, .wr-panel, .wr-chip .wr-chev, .wr-select .wr-caret, .wr-pop { transition: none !important; }
+        }
+
+        /* ===== Sinh nhật: popup chúc mừng ===== */
+        .bday-icon { width: 68px; height: 68px; display: flex; align-items: center; justify-content: center; border-radius: 22px; font-size: 28px; color: #d97706;
+            background: linear-gradient(145deg, #fffbeb, #fef3c7); border: 1px solid rgba(251, 191, 36, .35); box-shadow: var(--elev-2); }
+        .is-open .bday-icon { animation: bday-pop .7s var(--ease-spring) .12s backwards; }
+        @keyframes bday-pop { from { opacity: 0; transform: scale(.4) rotate(-14deg); } }
+        .bday-chip { display: inline-block; margin-bottom: 8px; padding: 3px 12px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #92400e; background: #fef3c7; }
+        .bday-chip:empty { display: none; }
+        .is-open .bday-stagger { animation: wr-bump .6s var(--ease-out) backwards; }
+        .is-open .bday-stagger:nth-of-type(1) { animation-delay: .22s; }
+        .is-open .bday-stagger:nth-of-type(2) { animation-delay: .3s; }
+        .bday-link { font-size: 11px; font-weight: 700; color: #64748b; padding: 3px 8px; border-radius: 8px; transition: background-color .2s ease, color .2s ease; }
+        .bday-link:hover { background: #e2e8f0; color: #0f172a; }
+        @media (prefers-reduced-motion: reduce) { .is-open .bday-icon, .is-open .bday-stagger { animation: none; } }
+
         /* ===== Hệ thống độ cao (elevation): 4 tầng, một hướng sáng (đổ xuống, lệch nhẹ sang phải), mỗi tầng = bóng tiếp xúc nhỏ + bóng môi trường mềm ===== */
         :root {
             --elev-1: 1px 1px 2px rgba(15, 23, 42, .05), 1px 3px 8px -3px rgba(15, 23, 42, .12);   /* nằm yên: thẻ, chip, nút phụ */
@@ -1315,13 +1432,53 @@
                         <p class="text-xs text-slate-400" id="daily-chart-desc">Chi tiết giờ học thực tế theo các ngày</p>
                     </div>
                     
+                    <div class="flex items-stretch gap-2 flex-wrap self-start md:self-auto">
+                    <!-- Nút mở bộ chọn khoảng tuần (chỉ hiện ở chế độ Theo Tuần) -->
+                    <button type="button" id="wr-chip" class="wr-chip wr-hide" onclick="toggleRangePanel()" aria-expanded="false" aria-controls="wr-collapse" title="Chọn khoảng tuần thống kê">
+                        <i class="fa-solid fa-sliders text-[11px] text-slate-400"></i>
+                        <span id="wr-chip-text">07/09 → Hiện tại</span>
+                        <i class="fa-solid fa-chevron-down wr-chev"></i>
+                    </button>
                     <!-- NHÓM 2: Theo Ngày / Theo Tuần -->
-                    <div id="daily-chart-tabs-container" class="relative flex self-start md:self-auto w-fit bg-slate-100/80 p-1 rounded-xl border border-slate-200/60 shrink-0 isolate">
+                    <div id="daily-chart-tabs-container" class="relative flex w-fit bg-slate-100/80 p-1 rounded-xl border border-slate-200/60 shrink-0 isolate">
                         <!-- Sliding Pill Indicator -->
                         <div id="daily-chart-pill" class="absolute left-0 top-0 rounded-lg bg-white elev-1 pointer-events-none origin-center -z-10" style="width: 0;"></div>
                         
                         <button id="btn-chart-day" onclick="setDailyChartMode('day')" class="relative z-10 px-4 py-1.5 text-xs font-bold rounded-lg transition-colors duration-200 text-slate-800">Theo Ngày</button>
                         <button id="btn-chart-week" onclick="setDailyChartMode('week')" class="relative z-10 px-4 py-1.5 text-xs font-bold rounded-lg transition-colors duration-200 text-slate-500 hover:text-slate-700">Theo Tuần</button>
+                    </div>
+                    </div>
+                </div>
+
+                <!-- Week Range Selector: thu gọn mặc định để không tốn chỗ -->
+                <div id="wr-collapse" class="wr-collapse wr-off" aria-hidden="true">
+                    <div class="wr-collapse-inner">
+                        <div class="wr-panel" role="group" aria-label="Khoảng tuần thống kê">
+                            <div class="wr-sum">
+                                <span class="wr-sum-icon"><i class="fa-regular fa-calendar-check"></i></span>
+                                <div class="min-w-0">
+                                    <div class="wr-sum-main" id="wr-sum-main">-- tuần</div>
+                                    <div class="wr-sum-sub" id="wr-sum-sub">--/--/---- → nay</div>
+                                </div>
+                            </div>
+                            <div class="wr-selects">
+                                <button type="button" id="wr-start-btn" class="wr-select" onclick="wrTogglePop('start')" aria-haspopup="dialog" aria-expanded="false">
+                                    <span>
+                                        <span class="wr-select-label">Từ tuần</span>
+                                        <span class="wr-select-val"><span id="wr-start-main">07/09 – 13/09</span></span>
+                                    </span>
+                                    <i class="fa-solid fa-chevron-down wr-caret"></i>
+                                </button>
+                                <i class="fa-solid fa-arrow-right wr-arrow-sep"></i>
+                                <button type="button" id="wr-end-btn" class="wr-select is-unlimited" onclick="wrTogglePop('end')" aria-haspopup="dialog" aria-expanded="false">
+                                    <span>
+                                        <span class="wr-select-label">Đến tuần</span>
+                                        <span class="wr-select-val"><i class="fa-solid fa-infinity wr-inf"></i><span id="wr-end-main">Không giới hạn</span></span>
+                                    </span>
+                                    <i class="fa-solid fa-chevron-down wr-caret"></i>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="h-[280px] w-full mt-auto">
@@ -1607,6 +1764,17 @@
                         <button type="button" id="settings-name-save" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition elev-2 shrink-0">Lưu</button>
                     </div>
                     <p id="settings-name-msg" class="name-msg" aria-live="polite"></p>
+
+                    <div class="mt-4 pt-4 border-t border-slate-200/80">
+                        <label for="settings-bday-input" class="font-bold text-sm text-slate-900 flex items-center gap-1.5"><i class="fa-solid fa-cake-candles text-amber-500 text-[13px]"></i> Sinh nhật của bạn</label>
+                        <div class="flex items-center gap-2 mt-2.5">
+                            <input id="settings-bday-input" type="date" min="1900-01-01" autocomplete="bday" class="name-input flex-1 min-w-0">
+                            <button type="button" id="settings-bday-save" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition elev-2 shrink-0">Lưu</button>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <p id="settings-bday-msg" class="name-msg" aria-live="polite"></p>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -1653,6 +1821,17 @@
             <input id="welcome-name-input" type="text" maxlength="24" autocomplete="nickname" spellcheck="false" placeholder="Nhập tên của bạn" aria-label="Tên bạn muốn được gọi" class="name-input text-center mt-5 w-full">
             <p id="welcome-msg" class="text-[11px] font-semibold text-rose-600 h-4 leading-4 mt-1.5" aria-live="polite"></p>
             <button type="button" id="welcome-submit" class="mt-2 w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold transition elev-2">Bắt đầu</button>
+        </div>
+    </div>
+
+    <!-- BIRTHDAY MODAL: lời chúc sinh nhật (lần mở web đầu tiên trong ngày sinh nhật) -->
+    <div id="modal-birthday" class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-[65]">
+        <div class="bg-white border border-slate-200 px-7 pt-8 pb-6 rounded-2xl elev-4 w-[90%] max-w-sm modal-panel text-center" role="dialog" aria-modal="true" aria-labelledby="bday-title" aria-describedby="bday-desc">
+            <div class="bday-icon mx-auto mb-4" aria-hidden="true"><i class="fa-solid fa-cake-candles"></i></div>
+            <p class="bday-chip bday-stagger" id="bday-chip"></p>
+            <h3 id="bday-title" class="bday-stagger text-xl font-extrabold text-slate-900 tracking-tight">Chúc mừng sinh nhật!</h3>
+            <p id="bday-desc" class="bday-stagger text-sm text-slate-500 mt-2 leading-relaxed"></p>
+            <button type="button" id="bday-close" class="mt-5 w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold transition elev-2">Cảm ơn nhé!</button>
         </div>
     </div>
 
@@ -3670,7 +3849,7 @@
                 if (task.completed) animCtx.completedTaskId = task.id;
                 updateWeekView(); 
 
-                if (task.completed) celebrate(task.id);
+                if (task.completed) { celebrate(task.id); if (typeof Greeting !== 'undefined') Greeting.celebrateTask(task); }
             }
         }
 
@@ -5047,8 +5226,8 @@ const NotifySound = (() => {
         }
 
         function getAllWeeksData() {
-            const startDate = dayjs('2026-09-07').startOf('isoWeek');
-            const endDate = dayjs().startOf('isoWeek');
+            const startDate = wrEffStart();
+            const endDate = wrEffEnd();
             const labels = [];
             const data = [];
             
@@ -5065,6 +5244,255 @@ const NotifySound = (() => {
             }
             
             return { labels, data };
+        }
+
+
+        // ---------------------------------------------------------------------
+        // Week Range Selector – chọn tuần bắt đầu / tuần kết thúc (tuỳ chọn) cho biểu đồ "Theo Tuần"
+        // Quy ước: tuần = Thứ 2 → Chủ nhật; mọi mốc đều quy về tuần chứa ngày được bấm; tuần kết thúc không được trước tuần bắt đầu.
+        // Mặc định (start = null, end = null) giữ nguyên cách thống kê cũ: từ tuần 07/09/2026 đến tuần hiện tại. Không lưu lại giữa các lần mở trang.
+        // ---------------------------------------------------------------------
+        const WR_DEFAULT_START = '2026-09-07';
+        const weekRange = { start: null, end: null, open: false };
+        const wrPop = { el: null, which: null, month: null, open: false };
+
+        const wrMin = () => dayjs(DATE_MIN).startOf('isoWeek');
+        const wrMax = () => dayjs(DATE_MAX).startOf('isoWeek');
+        const wrCurrent = () => dayjs().startOf('isoWeek');
+        const wrDefaultStart = () => dayjs(WR_DEFAULT_START).startOf('isoWeek');
+        const wrDayKey = d => d.format('YYYY-MM-DD');
+        function wrEffStart() { return weekRange.start || wrDefaultStart(); }
+        function wrEffEnd() {
+            if (weekRange.end) return weekRange.end;
+            const s = wrEffStart(), cur = wrCurrent();
+            return cur.isBefore(s) ? s : cur;   // vô hạn = tới tuần hiện tại (tuần hiện tại luôn được hiển thị)
+        }
+        function wrIsCustom() { return !!weekRange.end || (!!weekRange.start && !weekRange.start.isSame(wrDefaultStart(), 'day')); }
+        const wrFmt = w => `${w.format('DD/MM')} – ${w.add(6, 'day').format('DD/MM')}`;
+        function wrClamp(w) {
+            if (w.isBefore(wrMin())) return wrMin();
+            if (w.isAfter(wrMax())) return wrMax();
+            return w;
+        }
+        // Tuần đầu tiên có ít nhất một buổi học trong lịch (null nếu chưa có gì)
+        function wrFirstDataWeek() {
+            let min = null;
+            const sch = state.schedule || {};
+            Object.keys(sch).forEach(k => { if (Array.isArray(sch[k]) && sch[k].length && /^\d{4}-\d{2}-\d{2}$/.test(k) && (min === null || k < min)) min = k; });
+            return min ? dayjs(min).startOf('isoWeek') : null;
+        }
+
+        function toggleRangePanel() {
+            weekRange.open = !weekRange.open;
+            wrSyncMode(state.dailyChartMode);
+        }
+        function wrSyncMode(mode) {
+            const chip = document.getElementById('wr-chip'), box = document.getElementById('wr-collapse');
+            if (!chip || !box) return;
+            const isWeek = mode === 'week';
+            const wasHidden = chip.classList.contains('wr-hide');
+            chip.classList.toggle('wr-hide', !isWeek);
+            if (isWeek && wasHidden) playAnim(chip, 'wr-enter');
+            const open = isWeek && weekRange.open;
+            box.classList.toggle('wr-off', !isWeek);
+            box.classList.toggle('is-open', open);
+            box.setAttribute('aria-hidden', String(!open));
+            chip.setAttribute('aria-expanded', String(open));
+            if (!open) wrClosePop();
+            if (isWeek) wrRefreshUI(false);
+        }
+
+        function wrApplyHeading() {
+            if (state.dailyChartMode !== 'week') return;
+            const titleEl = document.getElementById('daily-chart-title'), descEl = document.getElementById('daily-chart-desc');
+            if (!titleEl || !descEl) return;
+            if (!wrIsCustom()) { titleEl.innerText = 'Xu Hướng Theo Tuần (Tất Cả)'; descEl.innerText = 'Tiến độ hoàn thành từ ngày bắt đầu'; return; }
+            const s = wrEffStart(), e = wrEffEnd(), n = e.diff(s, 'week') + 1;
+            titleEl.innerText = 'Xu Hướng Theo Tuần';
+            descEl.innerText = `Từ tuần ${s.format('DD/MM')} ${weekRange.end ? 'đến tuần ' + e.format('DD/MM') : 'đến hiện tại'} · ${n} tuần`;
+        }
+
+        function wrSetText(id, text, bump) {
+            const el = document.getElementById(id);
+            if (!el || el.textContent === text) return;
+            el.textContent = text;
+            if (bump) playAnim(el, 'wr-bump');
+        }
+
+        function wrRefreshUI(bump) {
+            const s = wrEffStart(), e = wrEffEnd(), unlimited = !weekRange.end, n = e.diff(s, 'week') + 1;
+            const endLabel = e.add(6, 'day');
+            wrSetText('wr-start-main', wrFmt(s), bump);
+            wrSetText('wr-end-main', unlimited ? 'Không giới hạn' : wrFmt(e), bump);
+            document.getElementById('wr-end-btn').classList.toggle('is-unlimited', unlimited);
+            wrSetText('wr-sum-main', `${n} tuần`, bump);
+            wrSetText('wr-sum-sub', `${s.format('DD/MM/YYYY')} → ${unlimited ? 'nay' : endLabel.format('DD/MM/YYYY')}`, bump);
+            wrSetText('wr-chip-text', `${s.format('DD/MM')} → ${unlimited ? 'Hiện tại' : endLabel.format('DD/MM')}`);
+        }
+
+        // Mọi thay đổi đi qua đây: cập nhật giao diện + chỉ vẽ lại biểu đồ tuần (không đụng các thẻ khác)
+        function wrCommit() {
+            wrRefreshUI(true);
+            wrApplyHeading();
+            renderDailyChart();
+        }
+        function wrSetWeek(which, date) {
+            let w = wrClamp(date.startOf('isoWeek'));
+            if (which === 'start') {
+                if (weekRange.end && weekRange.end.isBefore(w)) w = weekRange.end;
+                weekRange.start = w;
+            } else {
+                const s = wrEffStart();
+                if (w.isBefore(s)) w = s;
+                weekRange.end = w;
+            }
+            wrCommit();
+        }
+
+        // ----- Lịch chọn tuần -----
+        function wrEnsurePop() {
+            if (wrPop.el) return wrPop.el;
+            const el = document.createElement('div');
+            el.className = 'wr-pop';
+            el.setAttribute('role', 'dialog');
+            el.innerHTML = `
+                <div class="wr-pop-head">
+                    <button type="button" class="wr-nav" id="wr-pop-prev" aria-label="Tháng trước"><i class="fa-solid fa-chevron-left"></i></button>
+                    <div class="wr-pop-title" id="wr-pop-title"></div>
+                    <button type="button" class="wr-nav" id="wr-pop-next" aria-label="Tháng sau"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                <p class="wr-pop-hint" id="wr-pop-hint"></p>
+                <div class="wr-dow"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+                <div class="wr-weeks" id="wr-weeks"></div>
+                <div class="wr-pop-foot" id="wr-pop-foot"></div>`;
+            document.body.appendChild(el);
+            el.querySelector('#wr-pop-prev').addEventListener('click', () => wrPopMonth(-1));
+            el.querySelector('#wr-pop-next').addEventListener('click', () => wrPopMonth(1));
+            el.querySelector('#wr-weeks').addEventListener('click', ev => {
+                const row = ev.target.closest('.wr-week');
+                if (!row || row.classList.contains('is-dis')) return;
+                wrSetWeek(wrPop.which, dayjs(row.dataset.w));
+                wrClosePop();
+            });
+            document.addEventListener('pointerdown', ev => {
+                if (!wrPop.open) return;
+                if (el.contains(ev.target) || ev.target.closest('.wr-select')) return;
+                wrClosePop();
+            });
+            document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && wrPop.open) { const b = document.getElementById(wrPop.which === 'start' ? 'wr-start-btn' : 'wr-end-btn'); wrClosePop(); if (b) b.focus(); } });
+            window.addEventListener('resize', () => { if (wrPop.open) wrPlacePop(); });
+            window.addEventListener('scroll', ev => { if (wrPop.open && !el.contains(ev.target)) wrPlacePop(); }, true);
+            wrPop.el = el;
+            return el;
+        }
+
+        function wrTogglePop(which) {
+            if (wrPop.open && wrPop.which === which) { wrClosePop(); return; }
+            const el = wrEnsurePop();
+            wrPop.which = which;
+            const focus = which === 'start' ? wrEffStart() : (weekRange.end || wrEffEnd());
+            wrPop.month = focus.startOf('month');
+            wrRenderPop(false);
+            ['start', 'end'].forEach(k => {
+                const b = document.getElementById(k === 'start' ? 'wr-start-btn' : 'wr-end-btn');
+                b.classList.toggle('is-open', k === which);
+                b.setAttribute('aria-expanded', String(k === which));
+            });
+            wrPop.open = true;
+            wrPlacePop();
+            requestAnimationFrame(() => el.classList.add('is-open'));
+        }
+        function wrClosePop() {
+            if (!wrPop.el) return;
+            wrPop.open = false;
+            wrPop.el.classList.remove('is-open');
+            ['wr-start-btn', 'wr-end-btn'].forEach(id => { const b = document.getElementById(id); if (b) { b.classList.remove('is-open'); b.setAttribute('aria-expanded', 'false'); } });
+        }
+        function wrPlacePop() {
+            const el = wrPop.el, btn = document.getElementById(wrPop.which === 'start' ? 'wr-start-btn' : 'wr-end-btn');
+            if (!el || !btn) return;
+            const r = btn.getBoundingClientRect();
+            const vh = window.innerHeight, vw = window.innerWidth, M = 12, GAP = 8;
+            const w = Math.min(344, vw - 2 * M);
+            const keepScroll = el.scrollTop;
+            el.style.width = w + 'px';
+            el.style.maxHeight = '';
+            el.classList.remove('is-compact');
+            let h = el.offsetHeight;
+            const below = vh - r.bottom - GAP - M, above = r.top - GAP - M;
+            if (h > below && h > above) { el.classList.add('is-compact'); h = el.offsetHeight; }   // thiếu chỗ: thu gọn độ cao
+            let top, origin;
+            if (h <= below) { top = r.bottom + GAP; origin = 'top'; }
+            else if (h <= above) { top = r.top - GAP - h; origin = 'bottom'; }
+            else {                                                                                 // vẫn thiếu: dùng phía rộng hơn và cuộn bên trong
+                const useBelow = below >= above;
+                const avail = Math.max(180, useBelow ? below : above);
+                el.style.maxHeight = avail + 'px';
+                h = Math.min(h, avail);
+                top = useBelow ? r.bottom + GAP : r.top - GAP - h;
+                origin = useBelow ? 'top' : 'bottom';
+            }
+            top = Math.max(M, Math.min(top, vh - h - M));
+            const left = Math.max(M, Math.min(r.left, vw - w - M));
+            el.style.left = left + 'px';
+            el.style.top = top + 'px';
+            el.scrollTop = keepScroll;
+            el.style.transformOrigin = `${Math.max(20, Math.min(r.left + r.width / 2 - left, w - 20))}px ${origin}`;
+        }
+        function wrPopMonth(dir) {
+            const next = wrPop.month.add(dir, 'month');
+            if (next.isBefore(wrMin().startOf('month')) || next.isAfter(dayjs(DATE_MAX).startOf('month'))) return;
+            wrPop.month = next;
+            wrRenderPop(true);
+            wrPlacePop();
+        }
+
+        function wrRenderPop(swap) {
+            const which = wrPop.which, month = wrPop.month, el = wrPop.el;
+            const s = wrEffStart(), e = wrEffEnd(), cur = wrCurrent();
+            const todayKey = wrDayKey(dayjs());
+            el.querySelector('#wr-pop-title').textContent = `Tháng ${month.month() + 1}, ${month.year()}`;
+            el.querySelector('#wr-pop-prev').disabled = !month.isAfter(wrMin().startOf('month'));
+            el.querySelector('#wr-pop-next').disabled = !month.isBefore(dayjs(DATE_MAX).startOf('month'));
+
+            const first = month.startOf('month').startOf('isoWeek');
+            let rows = '';
+            for (let i = 0; i < 6; i++) {
+                const ws = first.add(i, 'week');
+                const inRange = !ws.isBefore(s) && !ws.isAfter(e);
+                const isSel = which === 'start' ? ws.isSame(s, 'day') : (!!weekRange.end && ws.isSame(weekRange.end, 'day'));
+                const isEdge = !isSel && (which === 'start' ? (!!weekRange.end && ws.isSame(weekRange.end, 'day')) : ws.isSame(s, 'day'));
+                let dis = ws.isBefore(wrMin()) || ws.isAfter(wrMax());
+                if (which === 'start' && weekRange.end && ws.isAfter(weekRange.end)) dis = true;
+                if (which === 'end' && ws.isBefore(s)) dis = true;
+                const cls = ['wr-week', dis ? 'is-dis' : (isSel ? 'is-sel' : (isEdge ? 'is-edge' : (inRange ? 'is-in' : '')))].filter(Boolean).join(' ');
+                let days = '';
+                for (let j = 0; j < 7; j++) {
+                    const d = ws.add(j, 'day');
+                    const dc = ['wr-day', d.month() !== month.month() ? 'is-out' : '', wrDayKey(d) === todayKey ? 'is-today' : ''].filter(Boolean).join(' ');
+                    days += `<span class="${dc}">${d.date()}</span>`;
+                }
+                rows += `<button type="button" class="${cls}" data-w="${wrDayKey(ws)}" ${dis ? 'disabled' : ''} aria-label="Tuần ${wrFmt(ws)}">${days}</button>`;
+            }
+            const weeksEl = el.querySelector('#wr-weeks');
+            weeksEl.innerHTML = rows;
+            if (swap) playAnim(weeksEl, 'wr-swap');
+
+            const foot = el.querySelector('#wr-pop-foot');
+            if (which === 'start') {
+                foot.innerHTML = `<button type="button" class="wr-pop-btn" id="wr-btn-first"><i class="fa-solid fa-flag-checkered text-[12px]"></i> Tuần đầu có dữ liệu</button>`;
+                foot.querySelector('#wr-btn-first').addEventListener('click', () => {
+                    let w = wrFirstDataWeek() || wrDefaultStart();
+                    if (weekRange.end && w.isAfter(weekRange.end)) w = weekRange.end;
+                    wrSetWeek('start', w);
+                    wrClosePop();
+                });
+            } else {
+                foot.innerHTML = `<button type="button" class="wr-pop-btn is-dark" id="wr-btn-inf"><i class="fa-solid fa-infinity"></i> Không giới hạn</button>
+                                  <button type="button" class="wr-pop-btn" id="wr-btn-now" ${cur.isBefore(s) ? 'disabled' : ''}>Tuần này</button>`;
+                foot.querySelector('#wr-btn-inf').addEventListener('click', () => { weekRange.end = null; wrCommit(); wrClosePop(); });
+                foot.querySelector('#wr-btn-now').addEventListener('click', () => { wrSetWeek('end', wrCurrent()); wrClosePop(); });
+            }
         }
 
         function setDailyChartMode(mode) {
@@ -5090,8 +5518,10 @@ const NotifySound = (() => {
                 } else {
                     titleEl.innerText = 'Xu Hướng Theo Tuần (Tất Cả)';
                     descEl.innerText = 'Tiến độ hoàn thành từ ngày bắt đầu';
+                    wrApplyHeading();
                 }
             }
+            wrSyncMode(mode);
 
             // Gọi animtion trượt pill indicator
             requestAnimationFrame(() => {
@@ -5130,7 +5560,7 @@ const NotifySound = (() => {
             }
             animateNumber('donut-center-text', Math.round(currentRate), 0, '%');
 
-            ['chartSubjectBar', 'chartDonut', 'chartDaily'].forEach(key => { if (state.charts[key]) state.charts[key].destroy(); });
+            ['chartSubjectBar', 'chartDonut'].forEach(key => { if (state.charts[key]) state.charts[key].destroy(); });
 
             const subLabels = [], subPlanned = [], subComp = [], subColors = [];
             Object.entries(currentData.subjectStats).forEach(([id, stats]) => {
@@ -5155,6 +5585,12 @@ const NotifySound = (() => {
                 options: { responsive: true, maintainAspectRatio: false, cutout: '80%', plugins: { legend: { display: false } } }
             });
 
+            renderDailyChart();
+        }
+
+        function renderDailyChart() {
+            if (state.charts.chartDaily) { state.charts.chartDaily.destroy(); state.charts.chartDaily = null; }
+            const currentData = getWeekData(state.currentWeekStart);
             // Logic render biểu đồ Ngày / Tuần dựa vào trạng thái
             if (state.dailyChartMode === 'day') {
                 state.charts.chartDaily = new Chart(document.getElementById('chart-daily-completion').getContext('2d'), {
@@ -5217,14 +5653,14 @@ const NotifySound = (() => {
             const NAME_MAX = 24;
             // 8 khung giờ: 4-6, 6-9, 9-11, 11-13, 13-18, 18-22, 22-24, 0-4
             const SENTENCES = [
-            ["Thành phố còn ngủ, bạn đã bắt đầu.", "Một khởi đầu sớm, một ngày đầy hy vọng.", "Bình minh chưa đến, quyết tâm đã thức.", "Từng phút yên bình đều đáng giá.", "Hôm nay, hãy tiến thêm một chút nhé.", "Những điều lớn lao bắt đầu từ những bước nhỏ.", "Một buổi sáng mới đang chờ bạn viết tiếp.", "Khi thế giới còn im lặng, hãy lắng nghe mục tiêu.", "Khởi đầu chậm rãi, nhưng đừng dừng lại.", "Ánh sáng đầu ngày dành cho những người kiên trì.", "Một chút nỗ lực trước bình minh.", "Đừng quên rằng bạn đang tiến bộ.", "Khoảng lặng tuyệt đẹp để tập trung.", "Hãy để hôm nay bắt đầu thật ý nghĩa.", "Những trang sách đầu ngày, những ước mơ dài lâu.", "Chào ngày mới từ một tâm trí đầy quyết tâm.", "Không cần vội vàng, chỉ cần bắt đầu.", "Mỗi buổi sớm là một cơ hội mới.", "Tập trung vào điều quan trọng nhất.", "Một ngày tốt đẹp bắt đầu từ chính bạn.", "Hãy dành buổi sáng này cho tương lai.", "Sự kiên trì không cần tiếng vỗ tay.", "Bình minh sẽ đến, cứ tiếp tục nhé.", "Học một chút, hiểu thêm một điều.", "Im lặng, tập trung và tiến về phía trước.", "Hôm nay cũng là một ngày đáng để cố gắng.", "Những nỗ lực thầm lặng luôn có ý nghĩa.", "Hãy bắt đầu ngày mới bằng một điều tốt đẹp.", "Một tâm trí tỉnh táo, một mục tiêu rõ ràng."],
-            ["Chào ngày mới, một hành trình mới bắt đầu!", "Nạp năng lượng và chinh phục hôm nay nhé!", "Hôm nay lại có thêm cơ hội để tiến bộ.", "Một ngày mới, một phiên bản tốt hơn.", "Hãy biến kế hoạch thành hành động.", "Năng lượng tích cực, kiến thức tích lũy.", "Bắt đầu ngày mới bằng một mục tiêu nhỏ.", "Mỗi sáng thức dậy là một cơ hội mới.", "Hôm nay, bạn muốn chinh phục điều gì?", "Matcha latte có thể đợi, mục tiêu thì không!", "Học tập tích cực, ngày mới rực rỡ.", "Hãy để sự tò mò dẫn lối.", "Tâm trí sẵn sàng, kiến thức đang chờ.", "Một ngày hiệu quả bắt đầu từ sự tập trung.", "Đừng quên dành thời gian cho những ước mơ.", "Hãy làm hôm nay trở nên đáng nhớ.", "Tiến bộ từng chút, tự tin từng ngày.", "Nắng đã lên, cùng bắt đầu thôi!", "Hôm nay là cơ hội để vượt qua chính mình.", "Mỗi bài học là một viên gạch tương lai.", "Chúc bạn có một ngày học tập thật suôn sẻ.", "Hãy giữ sự hứng thú với những điều mới.", "Bắt đầu tốt, duy trì tốt, kết thúc tốt.", "Đánh thức trí tò mò của bạn nào!", "Một ngày mới với vô vàn điều để khám phá.", "Tập trung vào mục tiêu, đừng quên tận hưởng.", "Hãy để hôm nay tốt hơn hôm qua.", "Những điều tuyệt vời cần một khởi đầu.", "Từng nhiệm vụ hoàn thành là một chiến thắng."],
-            ["Đã vào guồng rồi, tiếp tục thôi!", "Giữ nhịp tập trung, bạn đang làm rất tốt.", "Đây là lúc biến sự cố gắng thành kết quả.", "Thêm một chút kiên trì nữa nhé.", "Đừng để những xao nhãng lấy mất thời gian.", "Từng vấn đề đều có cách giải quyết.", "Chậm một chút cũng được, miễn là hiểu.", "Hãy đào sâu hơn những điều bạn đang học.", "Một giờ tập trung đáng giá hơn nhiều giờ phân tâm.", "Tiếp tục xây dựng nền tảng kiến thức nhé.", "Những câu hỏi hay tạo nên những tư duy tốt.", "Đừng ngại thử một cách giải mới.", "Bạn đã đi được một đoạn đường rồi.", "Hãy hoàn thành điều mình đã bắt đầu.", "Kiên nhẫn với những kiến thức khó.", "Mỗi lần hiểu ra là một lần trưởng thành.", "Tập trung vào trang sách trước mắt.", "Đừng chỉ học để nhớ, hãy học để hiểu.", "Một chút thử thách sẽ làm tư duy sắc bén hơn.", "Hãy dành sự chú ý cho điều quan trọng.", "Càng luyện tập, tư duy càng linh hoạt.", "Đừng để một câu khó làm bạn chùn bước.", "Tiến độ tốt đến từ sự tập trung bền bỉ.", "Hôm nay hãy thử vượt qua giới hạn cũ.", "Mỗi phút học tập đều có thể tạo khác biệt.", "Cứ tò mò, cứ đặt câu hỏi, cứ khám phá.", "Đã đến lúc biến lý thuyết thành kỹ năng.", "Một mục tiêu nhỏ đang chờ bạn hoàn thành.", "Hãy giữ vững phong độ nhé!", "Tiếp tục nào, thành quả đang dần hình thành."],
-            ["Một buổi sáng nỗ lực, một buổi trưa bình yên.", "Đến lúc cho tâm trí nghỉ ngơi một chút.", "Bạn đã làm tốt trong buổi sáng rồi.", "Chậm lại một chút để đi xa hơn.", "Nạp lại năng lượng cho hành trình phía trước.", "Đừng quên dành thời gian cho bản thân.", "Một khoảng nghỉ nhỏ cũng rất đáng giá.", "Hãy tận hưởng những phút giây bình yên.", "Nghỉ ngơi cũng là một phần của tiến bộ.", "Buổi trưa nhẹ nhàng, tâm trí thảnh thơi.", "Tạm gác bài vở, tận hưởng bữa trưa nhé!", "Hãy để tâm trí được thư giãn.", "Không cần lúc nào cũng phải thật bận rộn.", "Một chút bình yên giữa ngày dài.", "Bạn không cần hoàn hảo, chỉ cần tiến bộ.", "Hít thở sâu và tận hưởng hiện tại.", "Những nỗ lực buổi sáng xứng đáng được ghi nhận.", "Chúc bạn có một bữa trưa thật ngon!", "Hãy để buổi trưa trở thành khoảng nghỉ dễ chịu.", "Năng lượng mới sẽ đến sau phút nghỉ ngơi.", "Đừng quên chăm sóc chính mình.", "Một tâm trí thoải mái sẽ học tốt hơn.", "Tạm dừng để chuẩn bị cho những điều tiếp theo.", "Hãy tận hưởng một chút nắng trưa.", "Mọi thứ vẫn đang tiến triển tốt đẹp.", "Không cần chạy đua với thời gian.", "Một buổi trưa bình yên dành cho bạn.", "Nghỉ một chút, rồi lại tiếp tục nhé.", "Cân bằng hôm nay, bền bỉ ngày mai."],
-            ["Chào buổi chiều, cùng khởi động lại nào!", "Một nửa ngày đã qua, hành trình vẫn tiếp tục.", "Đừng để cơn buồn ngủ chiến thắng nhé!", "Khởi động lại năng lượng, tiếp tục mục tiêu.", "Buổi chiều là cơ hội cho những điều còn dang dở.", "Hãy bắt đầu bằng một nhiệm vụ đơn giản.", "Không cần hoàn hảo, chỉ cần tiếp tục.", "Một chút quyết tâm sẽ tạo nên khác biệt.", "Đã đến lúc trở lại đường đua!", "Tập trung thêm một chút, bạn làm được mà.", "Hãy biến buổi chiều thành khoảng thời gian hiệu quả.", "Những điều khó khăn sẽ dễ hơn khi bắt đầu.", "Tiếp tục tiến về phía trước, từng bước một.", "Đừng để những kế hoạch chỉ nằm trên giấy.", "Một buổi chiều tốt bắt đầu từ một lựa chọn tốt.", "Hãy hoàn thành một việc trước khi bắt đầu việc khác.", "Mỗi nỗ lực đều đang góp phần tạo nên tương lai.", "Giữ vững nhịp độ của riêng bạn.", "Học thêm một chút, tự tin thêm một chút.", "Hãy thử thách bản thân với điều mới mẻ.", "Tư duy sắc bén bắt đầu từ sự kiên trì.", "Không có tiến bộ nào là vô nghĩa.", "Đã đến lúc chinh phục danh sách công việc.", "Cứ tiếp tục, bạn sẽ cảm ơn bản thân sau này.", "Đừng để buổi chiều trôi qua vô ích.", "Một mục tiêu nhỏ, một bước tiến lớn.", "Hãy tập trung vào những gì bạn kiểm soát.", "Kiến thức hôm nay là lợi thế ngày mai.", "Buổi chiều còn nhiều điều thú vị đang chờ.", "Cùng làm cho hôm nay trở nên đáng giá!"],
-            ["Hành trình hôm nay vẫn tiếp tục.", "Một ngày bận rộn, nhưng bạn vẫn đang tiến bộ.", "Hãy dành thời gian cho những điều quan trọng.", "Hoàn thành từng việc, từng chút một.", "Những nỗ lực hôm nay sẽ không vô ích.", "Đã đến lúc tập trung cho mục tiêu của mình.", "Buổi tối yên bình, tâm trí sẵn sàng.", "Hãy biến thời gian còn lại thành giá trị.", "Một chút kiên trì trước khi ngày khép lại.", "Đừng quên lý do bạn bắt đầu.", "Học tập hôm nay, tự tin ngày mai.", "Mọi thành tựu đều bắt đầu từ những điều nhỏ bé.", "Từng bài tập hoàn thành là một bước tiến.", "Không cần so sánh, hãy tập trung vào chính mình.", "Hãy tự hào về những gì đã cố gắng.", "Buổi tối là thời gian để củng cố kiến thức.", "Cùng giải quyết nốt những điều còn dang dở.", "Hãy dành sự tập trung cho phiên học tiếp theo.", "Những giấc mơ lớn cần những hành động nhỏ.", "Một ngày nữa, một chút trưởng thành hơn.", "Tắt xao nhãng, bật chế độ tập trung!", "Kiên trì hôm nay, vững vàng ngày mai.", "Hãy học bằng sự tò mò, không phải áp lực.", "Bạn đang xây dựng tương lai của chính mình.", "Đừng quên ghi nhận những tiến bộ nhỏ.", "Mỗi ngày một chút, rồi sẽ đi rất xa.", "Hãy để kiến thức trở thành sức mạnh.", "Một buổi tối hiệu quả bắt đầu từ đây.", "Cố gắng hết mình, nhưng đừng quên bản thân."],
-            ["Đêm đã xuống, hãy giữ bình yên trong tâm trí.", "Một ngày nữa đang dần khép lại.", "Hôm nay bạn đã tiến bộ hơn một chút.", "Những cố gắng thầm lặng đều đáng trân trọng.", "Hãy hoàn thành những điều thật sự quan trọng.", "Chậm lại và nhìn xem mình đã đi được bao xa.", "Không phải ngày nào cũng hoàn hảo, và điều đó ổn.", "Mỗi ngày đều để lại một bài học.", "Hãy tự hào vì đã không bỏ cuộc.", "Một chút kiến thức nữa cho ngày mai.", "Đêm yên tĩnh, thích hợp để suy ngẫm.", "Hãy khép lại những điều còn dang dở.", "Những nỗ lực hôm nay là món quà cho tương lai.", "Đừng quên ghi nhận chính mình.", "Ngày mai sẽ là một cơ hội mới.", "Hãy để tâm trí nhẹ nhàng trước khi kết thúc ngày.", "Không cần chạy nhanh hơn ai cả.", "Mỗi người có một hành trình riêng.", "Những điều tốt đẹp cần thời gian để hình thành.", "Hãy biến những sai lầm thành kinh nghiệm.", "Hôm nay chưa xong cũng không sao, ngày mai tiếp tục.", "Một ngày đáng nhớ không nhất thiết phải hoàn hảo.", "Hãy trân trọng phiên bản hiện tại của mình.", "Kiến thức tích lũy hôm nay sẽ ở lại ngày mai.", "Cảm ơn bản thân vì đã luôn cố gắng.", "Bình yên một chút, trưởng thành thêm một chút.", "Đã đến lúc tổng kết hành trình hôm nay.", "Mọi nỗ lực đều xứng đáng được ghi nhận.", "Hãy kết thúc ngày bằng một suy nghĩ tích cực."],
-            ["Thành phố chìm vào giấc ngủ, hãy giữ bình yên.", "Đêm đã rất sâu, bạn vẫn xứng đáng được nghỉ ngơi.", "Những ý tưởng đẹp đôi khi đến trong tĩnh lặng.", "Một ngày mới đang chờ phía trước.", "Hãy nhẹ nhàng với chính mình.", "Đừng quên rằng nghỉ ngơi cũng là tiến bộ.", "Những trang sách có thể đợi đến ngày mai.", "Mọi thứ không cần phải hoàn thành trong một đêm.", "Tạm gác những lo toan, dành thời gian cho bản thân.", "Đêm nay, hãy để tâm trí được bình yên.", "Những điều tốt đẹp cần cả thời gian lẫn sự kiên nhẫn.", "Bạn đã cố gắng đủ nhiều cho hôm nay.", "Hãy cho bản thân một khoảng lặng.", "Ngày mai vẫn còn rất nhiều cơ hội.", "Không cần ép mình phải làm mọi thứ ngay lập tức.", "Đôi khi, dừng lại cũng là một quyết định đúng.", "Một tâm trí được nghỉ ngơi sẽ lại đầy ý tưởng.", "Hãy để những suy nghĩ nhẹ nhàng dẫn lối.", "Đêm khuya là lúc thế giới chậm lại.", "Mọi hành trình dài đều cần những khoảng nghỉ.", "Bạn không cần chứng minh điều gì với thời gian.", "Ngày hôm nay đã có những điều đáng tự hào.", "Hãy khép lại những lo lắng của hôm nay.", "Cho bản thân cơ hội bắt đầu lại vào ngày mai.", "Một chút bình yên trước khi ngày mới đến.", "Hãy trân trọng cả những phút giây tĩnh lặng.", "Đừng quên chăm sóc người đang nỗ lực: chính bạn.", "Tương lai được xây dựng bằng sự bền bỉ, không phải kiệt sức.", "Đã đến lúc để ngày mai bắt đầu thật tốt."]
+            ["Thành phố còn ngủ, bạn đã bắt đầu.", "Một khởi đầu sớm, một ngày đầy hy vọng.", "Bình minh chưa đến, quyết tâm đã thức.", "Từng phút yên bình đều đáng giá.", "Hôm nay, hãy tiến thêm một chút nhé.", "Những điều lớn lao bắt đầu từ những bước nhỏ.", "Một buổi sáng mới đang chờ bạn viết tiếp.", "Khi thế giới còn im lặng, hãy lắng nghe mục tiêu.", "Khởi đầu chậm rãi, nhưng đừng dừng lại.", "Ánh sáng đầu ngày dành cho những người kiên trì.", "Một chút nỗ lực trước bình minh.", "Đừng quên rằng bạn đang tiến bộ.", "Khoảng lặng tuyệt đẹp để tập trung.", "Hãy để hôm nay bắt đầu thật ý nghĩa.", "Những trang sách đầu ngày, những ước mơ dài lâu.", "Chào ngày mới từ một tâm trí đầy quyết tâm.", "Không cần vội vàng, chỉ cần bắt đầu.", "Mỗi buổi sớm là một cơ hội mới.", "Tập trung vào điều quan trọng nhất.", "Một ngày tốt đẹp bắt đầu từ chính bạn.", "Hãy dành buổi sáng này cho tương lai.", "Sự kiên trì không cần tiếng vỗ tay.", "Bình minh sẽ đến, cứ tiếp tục nhé.", "Học một chút, hiểu thêm một điều.", "Im lặng, tập trung và tiến về phía trước.", "Hôm nay cũng là một ngày đáng để cố gắng.", "Những nỗ lực thầm lặng luôn có ý nghĩa.", "Hãy bắt đầu ngày mới bằng một điều tốt đẹp.", "Một tâm trí tỉnh táo, một mục tiêu rõ ràng.", "Chào người dậy sớm nhất thành phố!", "Hôm nay bạn định đón bình minh à?", "Mặt trời còn chưa thức, bạn đã online rồi à!", "Một ngày mới bắt đầu sớm thế nhỉ?", "Hôm nay có chuyện gì khiến bạn dậy sớm vậy?", "Thành phố vẫn còn ngái ngủ đấy!", "Chào người bạn của những buổi bình minh.", "Bạn thích sự yên tĩnh của giờ này đúng không?", "Sớm thế này, chắc hẳn có kế hoạch đặc biệt!", "Ngoài kia vẫn còn tối, nhưng bạn đã sẵn sàng.", "Một mình tận hưởng khoảng lặng đầu ngày nhé!", "Hôm nay lại chọn bắt đầu trước mọi người à?", "Bình minh sắp đến rồi, cùng chờ nhé!", "Chào buổi sáng của những người kiên trì!", "Bạn có nghe thành phố đang dần thức giấc không?"],
+            ["Chào ngày mới, một hành trình mới bắt đầu!", "Nạp năng lượng và chinh phục hôm nay nhé!", "Hôm nay lại có thêm cơ hội để tiến bộ.", "Một ngày mới, một phiên bản tốt hơn.", "Hãy biến kế hoạch thành hành động.", "Năng lượng tích cực, kiến thức tích lũy.", "Bắt đầu ngày mới bằng một mục tiêu nhỏ.", "Mỗi sáng thức dậy là một cơ hội mới.", "Hôm nay, bạn muốn chinh phục điều gì?", "Matcha latte có thể đợi, mục tiêu thì không!", "Học tập tích cực, ngày mới rực rỡ.", "Hãy để sự tò mò dẫn lối.", "Tâm trí sẵn sàng, kiến thức đang chờ.", "Một ngày hiệu quả bắt đầu từ sự tập trung.", "Đừng quên dành thời gian cho những ước mơ.", "Hãy làm hôm nay trở nên đáng nhớ.", "Tiến bộ từng chút, tự tin từng ngày.", "Nắng đã lên, cùng bắt đầu thôi!", "Hôm nay là cơ hội để vượt qua chính mình.", "Mỗi bài học là một viên gạch tương lai.", "Chúc bạn có một ngày học tập thật suôn sẻ.", "Hãy giữ sự hứng thú với những điều mới.", "Bắt đầu tốt, duy trì tốt, kết thúc tốt.", "Đánh thức trí tò mò của bạn nào!", "Một ngày mới với vô vàn điều để khám phá.", "Tập trung vào mục tiêu, đừng quên tận hưởng.", "Hãy để hôm nay tốt hơn hôm qua.", "Những điều tuyệt vời cần một khởi đầu.", "Từng nhiệm vụ hoàn thành là một chiến thắng.", "Chào buổi sáng! Hôm nay thế nào rồi?", "Ăn sáng chưa đấy?", "Hôm nay có gì thú vị đang chờ bạn nhỉ?", "Đã nạp đủ năng lượng chưa nào?", "Hôm nay mình cùng tiến bộ thêm chút nhé?", "Có vẻ bạn đã sẵn sàng cho một ngày mới!", "Đừng quên mang theo sự tò mò nhé!", "Sáng nay bạn định chinh phục môn gì?", "Hy vọng hôm nay mọi thứ đều suôn sẻ!", "Một ngày mới, đừng quên mỉm cười nhé!", "Chào buổi sáng, người bạn chăm chỉ!"],
+            ["Đã vào guồng rồi, tiếp tục thôi!", "Giữ nhịp tập trung, bạn đang làm rất tốt.", "Đây là lúc biến sự cố gắng thành kết quả.", "Thêm một chút kiên trì nữa nhé.", "Đừng để những xao nhãng lấy mất thời gian.", "Từng vấn đề đều có cách giải quyết.", "Chậm một chút cũng được, miễn là hiểu.", "Hãy đào sâu hơn những điều bạn đang học.", "Một giờ tập trung đáng giá hơn nhiều giờ phân tâm.", "Tiếp tục xây dựng nền tảng kiến thức nhé.", "Những câu hỏi hay tạo nên những tư duy tốt.", "Đừng ngại thử một cách giải mới.", "Bạn đã đi được một đoạn đường rồi.", "Hãy hoàn thành điều mình đã bắt đầu.", "Kiên nhẫn với những kiến thức khó.", "Mỗi lần hiểu ra là một lần trưởng thành.", "Tập trung vào trang sách trước mắt.", "Đừng chỉ học để nhớ, hãy học để hiểu.", "Một chút thử thách sẽ làm tư duy sắc bén hơn.", "Hãy dành sự chú ý cho điều quan trọng.", "Càng luyện tập, tư duy càng linh hoạt.", "Đừng để một câu khó làm bạn chùn bước.", "Tiến độ tốt đến từ sự tập trung bền bỉ.", "Hôm nay hãy thử vượt qua giới hạn cũ.", "Mỗi phút học tập đều có thể tạo khác biệt.", "Cứ tò mò, cứ đặt câu hỏi, cứ khám phá.", "Đã đến lúc biến lý thuyết thành kỹ năng.", "Một mục tiêu nhỏ đang chờ bạn hoàn thành.", "Hãy giữ vững phong độ nhé!", "Tiếp tục nào, thành quả đang dần hình thành.", "Đã vào guồng chưa đấy?", "Bài tập hôm nay có làm khó bạn không?", "Tập trung nào, đừng để mình phải nhắc nhé!", "Học được thêm điều gì thú vị chưa?", "Có câu nào khiến bạn phải suy nghĩ mãi không?", "Đừng để tab khác cám dỗ nhé!", "Hôm nay năng suất đến đâu rồi?", "Một chút nữa thôi, bạn làm được mà!", "Đang học thật hay đang ngắm màn hình đấy?", "Kiến thức mới đang chờ bạn khám phá!", "Đã hoàn thành được mục tiêu đầu tiên chưa?", "Hôm nay não bộ hoạt động hết công suất nhé!", "Có vẻ đây là thời điểm tốt để tăng tốc!", "Đừng quên nghỉ mắt một chút nhé!", "Tiếp tục thôi, mình vẫn đang đồng hành đây!"],
+            ["Một buổi sáng nỗ lực, một buổi trưa bình yên.", "Đến lúc cho tâm trí nghỉ ngơi một chút.", "Bạn đã làm tốt trong buổi sáng rồi.", "Chậm lại một chút để đi xa hơn.", "Nạp lại năng lượng cho hành trình phía trước.", "Đừng quên dành thời gian cho bản thân.", "Một khoảng nghỉ nhỏ cũng rất đáng giá.", "Hãy tận hưởng những phút giây bình yên.", "Nghỉ ngơi cũng là một phần của tiến bộ.", "Buổi trưa nhẹ nhàng, tâm trí thảnh thơi.", "Tạm gác bài vở, tận hưởng bữa trưa nhé!", "Hãy để tâm trí được thư giãn.", "Không cần lúc nào cũng phải thật bận rộn.", "Một chút bình yên giữa ngày dài.", "Bạn không cần hoàn hảo, chỉ cần tiến bộ.", "Hít thở sâu và tận hưởng hiện tại.", "Những nỗ lực buổi sáng xứng đáng được ghi nhận.", "Chúc bạn có một bữa trưa thật ngon!", "Hãy để buổi trưa trở thành khoảng nghỉ dễ chịu.", "Năng lượng mới sẽ đến sau phút nghỉ ngơi.", "Đừng quên chăm sóc chính mình.", "Một tâm trí thoải mái sẽ học tốt hơn.", "Tạm dừng để chuẩn bị cho những điều tiếp theo.", "Hãy tận hưởng một chút nắng trưa.", "Mọi thứ vẫn đang tiến triển tốt đẹp.", "Không cần chạy đua với thời gian.", "Một buổi trưa bình yên dành cho bạn.", "Nghỉ một chút, rồi lại tiếp tục nhé.", "Cân bằng hôm nay, bền bỉ ngày mai.", "Chào buổi trưa! Đói bụng chưa nào?", "Học cả sáng rồi, nghỉ một chút thôi!", "Trưa nay ăn món gì ngon thế?", "Đừng để chiếc bụng réo giữa giờ học nhé!", "Đã đến giờ nạp năng lượng rồi!", "Công việc có thể đợi, bữa trưa thì không!", "Hôm nay ăn uống đầy đủ nhé!", "Một buổi sáng năng suất, xứng đáng có bữa trưa ngon!", "Đừng mải học mà quên giờ ăn nhé!", "Ngoài trời đang nắng, nhớ uống đủ nước!", "Trưa rồi, cho bộ não nghỉ giải lao nào!", "Bạn thích cơm nhà hay một món gì đó đặc biệt?", "Tạm biệt sách vở một lát nhé!", "Một chút thư giãn để buổi chiều thêm tỉnh táo.", "Chúc bạn có một bữa trưa thật ngon miệng!"],
+            ["Chào buổi chiều, cùng khởi động lại nào!", "Một nửa ngày đã qua, hành trình vẫn tiếp tục.", "Đừng để cơn buồn ngủ chiến thắng nhé!", "Khởi động lại năng lượng, tiếp tục mục tiêu.", "Buổi chiều là cơ hội cho những điều còn dang dở.", "Hãy bắt đầu bằng một nhiệm vụ đơn giản.", "Không cần hoàn hảo, chỉ cần tiếp tục.", "Một chút quyết tâm sẽ tạo nên khác biệt.", "Đã đến lúc trở lại đường đua!", "Tập trung thêm một chút, bạn làm được mà.", "Hãy biến buổi chiều thành khoảng thời gian hiệu quả.", "Những điều khó khăn sẽ dễ hơn khi bắt đầu.", "Tiếp tục tiến về phía trước, từng bước một.", "Đừng để những kế hoạch chỉ nằm trên giấy.", "Một buổi chiều tốt bắt đầu từ một lựa chọn tốt.", "Hãy hoàn thành một việc trước khi bắt đầu việc khác.", "Mỗi nỗ lực đều đang góp phần tạo nên tương lai.", "Giữ vững nhịp độ của riêng bạn.", "Học thêm một chút, tự tin thêm một chút.", "Hãy thử thách bản thân với điều mới mẻ.", "Tư duy sắc bén bắt đầu từ sự kiên trì.", "Không có tiến bộ nào là vô nghĩa.", "Đã đến lúc chinh phục danh sách công việc.", "Cứ tiếp tục, bạn sẽ cảm ơn bản thân sau này.", "Đừng để buổi chiều trôi qua vô ích.", "Một mục tiêu nhỏ, một bước tiến lớn.", "Hãy tập trung vào những gì bạn kiểm soát.", "Kiến thức hôm nay là lợi thế ngày mai.", "Buổi chiều còn nhiều điều thú vị đang chờ.", "Cùng làm cho hôm nay trở nên đáng giá!", "Ngủ trưa dậy chưa hay vẫn còn mơ màng?", "Chào buổi chiều, tỉnh táo trở lại nào!", "Đừng để chiếc giường níu kéo bạn nhé!", "Bộ não đã khởi động lại chưa?", "Chiều rồi, cùng quay lại đường đua thôi!", "Một ly nước có thể giúp bạn tỉnh táo hơn đấy!", "Hôm nay buổi chiều có kế hoạch gì?", "Đừng để thời gian trôi qua trong vô thức nhé!", "Hết giờ nghỉ rồi, mình bắt đầu thôi!", "Có vẻ bạn cần một chút động lực nhỉ?", "Chiều nay quyết tâm hoàn thành mục tiêu nào!", "Đừng lo, mọi thứ vẫn trong tầm kiểm soát.", "Học một chút rồi bạn sẽ thấy dễ dàng hơn.", "Nào, đánh thức tinh thần học tập thôi!", "Buổi chiều này hãy dành cho những điều có ích nhé!"],
+            ["Hành trình hôm nay vẫn tiếp tục.", "Một ngày bận rộn, nhưng bạn vẫn đang tiến bộ.", "Hãy dành thời gian cho những điều quan trọng.", "Hoàn thành từng việc, từng chút một.", "Những nỗ lực hôm nay sẽ không vô ích.", "Đã đến lúc tập trung cho mục tiêu của mình.", "Buổi tối yên bình, tâm trí sẵn sàng.", "Hãy biến thời gian còn lại thành giá trị.", "Một chút kiên trì trước khi ngày khép lại.", "Đừng quên lý do bạn bắt đầu.", "Học tập hôm nay, tự tin ngày mai.", "Mọi thành tựu đều bắt đầu từ những điều nhỏ bé.", "Từng bài tập hoàn thành là một bước tiến.", "Không cần so sánh, hãy tập trung vào chính mình.", "Hãy tự hào về những gì đã cố gắng.", "Buổi tối là thời gian để củng cố kiến thức.", "Cùng giải quyết nốt những điều còn dang dở.", "Hãy dành sự tập trung cho phiên học tiếp theo.", "Những giấc mơ lớn cần những hành động nhỏ.", "Một ngày nữa, một chút trưởng thành hơn.", "Tắt xao nhãng, bật chế độ tập trung!", "Kiên trì hôm nay, vững vàng ngày mai.", "Hãy học bằng sự tò mò, không phải áp lực.", "Bạn đang xây dựng tương lai của chính mình.", "Đừng quên ghi nhận những tiến bộ nhỏ.", "Mỗi ngày một chút, rồi sẽ đi rất xa.", "Hãy để kiến thức trở thành sức mạnh.", "Một buổi tối hiệu quả bắt đầu từ đây.", "Cố gắng hết mình, nhưng đừng quên bản thân.", "Chào buổi tối! Một ngày dài rồi nhỉ?", "Vừa đi học về à? Nghỉ một chút nhé!", "Hôm nay ở trường có gì vui không?", "Lại gặp nhau trong một phiên học mới rồi!", "Buổi tối là khoảng thời gian của riêng bạn.", "Hôm nay đã có điều gì khiến bạn vui chưa?", "Đừng quên dành chút thời gian cho sở thích nhé!", "Một ngày bận rộn, nhưng bạn vẫn đang cố gắng.", "Tối nay mình cùng hoàn thành vài mục tiêu nhé?", "Ngoài kia đã lên đèn rồi đấy!", "Hôm nay có chuyện gì muốn kể không?", "Chắc bạn cũng đã trải qua một ngày dài!", "Cùng tổng kết những việc còn dang dở nào.", "Một buổi tối bình yên đang chờ bạn.", "Chào người bạn quen thuộc của những buổi tối!"],
+            ["Đêm đã xuống, hãy giữ bình yên trong tâm trí.", "Một ngày nữa đang dần khép lại.", "Hôm nay bạn đã tiến bộ hơn một chút.", "Những cố gắng thầm lặng đều đáng trân trọng.", "Hãy hoàn thành những điều thật sự quan trọng.", "Chậm lại và nhìn xem mình đã đi được bao xa.", "Không phải ngày nào cũng hoàn hảo, và điều đó ổn.", "Mỗi ngày đều để lại một bài học.", "Hãy tự hào vì đã không bỏ cuộc.", "Một chút kiến thức nữa cho ngày mai.", "Đêm yên tĩnh, thích hợp để suy ngẫm.", "Hãy khép lại những điều còn dang dở.", "Những nỗ lực hôm nay là món quà cho tương lai.", "Đừng quên ghi nhận chính mình.", "Ngày mai sẽ là một cơ hội mới.", "Hãy để tâm trí nhẹ nhàng trước khi kết thúc ngày.", "Không cần chạy nhanh hơn ai cả.", "Mỗi người có một hành trình riêng.", "Những điều tốt đẹp cần thời gian để hình thành.", "Hãy biến những sai lầm thành kinh nghiệm.", "Hôm nay chưa xong cũng không sao, ngày mai tiếp tục.", "Một ngày đáng nhớ không nhất thiết phải hoàn hảo.", "Hãy trân trọng phiên bản hiện tại của mình.", "Kiến thức tích lũy hôm nay sẽ ở lại ngày mai.", "Cảm ơn bản thân vì đã luôn cố gắng.", "Bình yên một chút, trưởng thành thêm một chút.", "Đã đến lúc tổng kết hành trình hôm nay.", "Mọi nỗ lực đều xứng đáng được ghi nhận.", "Hãy kết thúc ngày bằng một suy nghĩ tích cực.", "Vẫn còn thức đấy à?", "Chào cú đêm phiên bản học tập!", "Hôm nay còn bao nhiêu nhiệm vụ chưa hoàn thành?", "Đêm nay có vẻ khá yên tĩnh nhỉ?", "Bạn đang cố giải quyết nốt điều gì vậy?", "Đừng để một bài toán giữ chân bạn quá lâu nhé!", "Một ngày dài sắp khép lại rồi.", "Có vẻ đây là khoảng thời gian yêu thích của bạn?", "Ngoài kia đã yên tĩnh, còn bạn thì sao?", "Đang học bài hay đang suy nghĩ về cuộc đời?", "Đừng quên dành lời khen cho bản thân hôm nay.", "Hôm nay bạn đã làm được nhiều điều rồi đấy!", "Còn một chút nữa thôi, nhưng đừng quên nghỉ ngơi.", "Đêm nay hãy nhẹ nhàng với chính mình nhé.", "Ngày mai vẫn còn nhiều điều thú vị đang chờ!"],
+            ["Thành phố chìm vào giấc ngủ, hãy giữ bình yên.", "Đêm đã rất sâu, bạn vẫn xứng đáng được nghỉ ngơi.", "Những ý tưởng đẹp đôi khi đến trong tĩnh lặng.", "Một ngày mới đang chờ phía trước.", "Hãy nhẹ nhàng với chính mình.", "Đừng quên rằng nghỉ ngơi cũng là tiến bộ.", "Những trang sách có thể đợi đến ngày mai.", "Mọi thứ không cần phải hoàn thành trong một đêm.", "Tạm gác những lo toan, dành thời gian cho bản thân.", "Đêm nay, hãy để tâm trí được bình yên.", "Những điều tốt đẹp cần cả thời gian lẫn sự kiên nhẫn.", "Bạn đã cố gắng đủ nhiều cho hôm nay.", "Hãy cho bản thân một khoảng lặng.", "Ngày mai vẫn còn rất nhiều cơ hội.", "Không cần ép mình phải làm mọi thứ ngay lập tức.", "Đôi khi, dừng lại cũng là một quyết định đúng.", "Một tâm trí được nghỉ ngơi sẽ lại đầy ý tưởng.", "Hãy để những suy nghĩ nhẹ nhàng dẫn lối.", "Đêm khuya là lúc thế giới chậm lại.", "Mọi hành trình dài đều cần những khoảng nghỉ.", "Bạn không cần chứng minh điều gì với thời gian.", "Ngày hôm nay đã có những điều đáng tự hào.", "Hãy khép lại những lo lắng của hôm nay.", "Cho bản thân cơ hội bắt đầu lại vào ngày mai.", "Một chút bình yên trước khi ngày mới đến.", "Hãy trân trọng cả những phút giây tĩnh lặng.", "Đừng quên chăm sóc người đang nỗ lực: chính bạn.", "Tương lai được xây dựng bằng sự bền bỉ, không phải kiệt sức.", "Đã đến lúc để ngày mai bắt đầu thật tốt.", "Chào cú đêm! Bạn chưa ngủ nữa à? 🦉", "Ủa, giờ này vẫn còn online sao?", "Bạn định thức cùng mặt trăng luôn à?", "Lại một đêm chưa chịu đóng laptop rồi!", "Đồng hồ điểm 12 giờ rồi đấy, biết chưa?", "Cú đêm hôm nay có nhiệm vụ gì đặc biệt?", "Thành phố ngủ hết rồi, bạn vẫn còn đây à?", "Đang giải bài tập hay lạc vào thế giới Internet?", "Đừng nói là bạn định học đến sáng nhé!", "Hôm nay có chuyện gì khiến bạn thức muộn vậy?", "Mình nghĩ chiếc giường đang nhớ bạn đấy!", "Bài tập không chạy mất đâu, nghỉ ngơi thôi!", "Đêm nay đủ yên tĩnh để lắng nghe chính mình.", "Bạn đã dành đủ thời gian cho bản thân hôm nay chưa?", "Thôi nào, ngày mai mình gặp lại nhé! 🌙"]
         ];
 
             // <pure>
@@ -5243,6 +5679,164 @@ const NotifySound = (() => {
                 return list[hash(key) % list.length];
             }
             // </pure>
+
+            // ----- Chúc mừng khi hoàn thành một tiết dài (>= 45 phút): đổi câu phụ tạm thời rồi trả về câu theo buổi -----
+            // Câu theo buổi (pickSentence) vẫn cố định theo ngày + khung giờ, nên khi hết thời gian chúc mừng sẽ quay lại đúng câu cũ, không random lại.
+            const CELEBRATE_MIN_MINUTES = 45;
+            const OWN_CHANCE = 0.4;        // môn có bộ câu riêng: 40% câu riêng (hiện 10s), 60% câu ngắn (hiện 5s)
+            const OWN_MS = 10000, CHEER_MS = 5000;
+            const CELEBRATE = {
+                toan: ["Tuyệt vời! Thêm một bài toán đã chịu khuất phục!", "Chúc mừng! Hôm nay não bộ vừa tăng thêm vài đơn vị tư duy.", "Xong Toán rồi! Xứng đáng nhận một tràng pháo tay.", "Đạo hàm có thể khó, nhưng bạn còn khó bỏ cuộc hơn!", "Một bước tiến nhỏ, một khoảng cách lớn đến mục tiêu.", "Chúc mừng! Bạn vừa giải được thêm một ẩn số của cuộc đời.", "Không cần là thiên tài, chỉ cần kiên trì như hôm nay!", "Thêm một buổi Toán được hoàn thành xuất sắc!", "Những con số hôm nay đã không thắng được bạn.", "Tuyệt! Bộ não vừa được nâng cấp phiên bản mới.", "Tích phân đã được xử lý, xin chia buồn với tích phân!", "Bạn vừa chứng minh một định lý quan trọng: kiên trì sẽ có kết quả.", "Mỗi bài giải đúng là một điểm cộng cho tương lai.", "Chúc mừng! Thêm một lần chiến thắng chiếc máy tính cầm tay.", "Hôm nay bạn và Toán học đã hòa thuận hơn rồi đấy!", "Một buổi học hiệu quả, không cần phép màu.", "Cứ tích lũy từng bài, điểm số sẽ dần lên tiếng.", "Tuyệt vời! Bạn vừa vượt qua thêm một thử thách logic.", "Hôm nay không chỉ giải bài, mà còn rèn cả tư duy.", "Xong Toán rồi! Não có thể tạm ngừng chạy ma trận.", "Không có bài toán nào đáng sợ bằng việc không chịu bắt đầu.", "Chúc mừng! Bạn vừa cộng thêm một chút bản lĩnh.", "Sai rồi sửa, khó rồi vượt qua — đó mới là Toán học!", "Một buổi học nữa được hoàn thành, quá ổn!", "Bạn vừa tìm được nghiệm đẹp nhất: sự tiến bộ.", "Hãy tự hào, vì bạn đã dành thời gian để tốt hơn hôm qua.", "Toán học hôm nay: 0, bạn: 1!", "Mỗi công thức được hiểu là một cánh cửa được mở ra.", "Hoàn thành! Chúc mừng nhà toán học tương lai!"],
+                ly: ["Chúc mừng! Bạn vừa bảo toàn được sự kiên trì của mình.", "Một buổi Vật lý hoàn thành, năng lượng tích cực tăng lên!", "Tuyệt vời! Hôm nay bạn đã vượt qua lực cản mang tên bài tập.", "Không cần vận tốc ánh sáng, chỉ cần tiến bộ mỗi ngày.", "Định luật Newton đã chứng minh: bạn xứng đáng được nghỉ!", "Chúc mừng! Thêm một lần chiến thắng lực ma sát.", "Hôm nay động lượng học tập của bạn khá lớn đấy!", "Công suất học tập hôm nay thật đáng nể.", "Bạn vừa biến năng lượng tiềm năng thành kết quả thực tế!", "Điện trở có thể cản dòng điện, nhưng không cản được quyết tâm của bạn.", "Xong Vật lý! Không cần dùng lực để kéo bạn ra khỏi bàn học nữa.", "Sóng có thể giao thoa, nhưng sự tập trung của bạn thì không!", "Một buổi học nữa, hiệu suất ngày càng cao!", "Chúc mừng! Bạn vừa cân bằng được thêm một phương trình.", "Hôm nay lực hấp dẫn của chiếc giường chưa thắng được bạn.", "Thêm một lần chứng minh định luật bảo toàn năng lượng bằng hành động!", "Cứ tiếp tục nhé, quỹ đạo tiến bộ đang rất đẹp.", "Điện áp có thể cao, nhưng tinh thần của bạn còn cao hơn!", "Vật lý không dễ, nhưng bạn đang làm rất tốt.", "Bạn vừa vượt qua thêm một bài toán chuyển động!", "Chúc mừng! Bộ não vừa xử lý thêm một lượng công đáng kể.", "Không phải mọi dao động đều là mất ổn định, đôi khi đó là quá trình học tập!", "Thêm một buổi Vật lý được hoàn thành trọn vẹn.", "Lực đàn hồi kéo bạn trở lại bàn học, thật đáng quý!", "Hôm nay bạn đã tạo ra một lực tác dụng rất lớn lên tương lai.", "Cứ học đều, thành quả sẽ có gia tốc tích cực!", "Vật lý hôm nay đã bớt bí ẩn hơn một chút.", "Chúc mừng! Bạn vừa vượt qua thêm một ngưỡng năng lượng.", "Không có công nào là vô ích nếu bạn thực sự hiểu bài.", "Hoàn thành! Newton chắc cũng gật gù hài lòng."],
+                hoa: ["Chúc mừng! Một buổi Hóa học đã phản ứng thành công!", "Tuyệt vời! Hôm nay bạn đã tạo ra một sản phẩm mang tên tiến bộ.", "Thêm một ngày, kiến thức Hóa học lại kết tủa thêm một chút!", "Bạn vừa cân bằng được cả phương trình lẫn sự kiên trì.", "Hóa học có thể nhiều phản ứng, nhưng bạn vẫn giữ được bình tĩnh.", "Chúc mừng! Không cần xúc tác, bạn vẫn tiến bộ!", "Hôm nay quyết tâm của bạn có nồng độ khá cao.", "Một buổi học hoàn thành, hiệu suất phản ứng đạt 100%!", "Acid có thể mạnh, nhưng ý chí của bạn cũng không vừa.", "Chúc mừng! Thêm một lần làm chủ bảng tuần hoàn.", "Hôm nay electron đã tìm được đúng quỹ đạo, còn bạn đã tìm được động lực!", "Kiến thức hôm nay đã được hấp thụ, không bị bay hơi!", "Bạn vừa tạo ra một liên kết bền vững với sự chăm chỉ.", "Không có phản ứng nào đáng sợ bằng phản ứng lười học!", "Hôm nay bạn đã trung hòa thêm một chút khó khăn.", "Thêm một buổi Hóa, thêm một chút tự tin.", "Chúc mừng! Bạn vừa vượt qua một phản ứng tưởng chừng bất khả thi.", "Hóa học không chỉ là công thức, mà còn là sự kiên trì.", "Bạn đang tích lũy kiến thức như nguyên tử tích lũy electron!", "Một buổi học chất lượng, không cần chất xúc tác đặc biệt.", "Hôm nay không có kết tủa thất vọng, chỉ có thành quả!", "Chúc mừng! Bạn vừa tăng độ tinh khiết của kiến thức.", "Cứ phản ứng tích cực như thế này nhé!", "Bảng tuần hoàn đã có thêm một người bạn chăm chỉ.", "Thêm một lần chiến thắng những con số mol đáng yêu!", "Bạn vừa hoàn thành một quá trình chuyển hóa bản thân.", "Kiến thức càng tích lũy, phản ứng càng nhanh!", "Không cần đốt cháy giai đoạn, cứ tiến bộ từng chút.", "Chúc mừng! Hôm nay bạn đã có một phản ứng tỏa năng lượng tích cực.", "Hoàn thành! Nhà hóa học tương lai đang tiến bộ từng ngày!"],
+                dgnl: ["Chúc mừng! Thêm một chặng đường chinh phục ĐGNL!", "Một đề nữa đã hoàn thành, mục tiêu đang gần hơn!", "Tuyệt vời! Bạn vừa tăng thêm một chút năng lực tổng hợp.", "Đề thi có thể dài, nhưng quyết tâm của bạn còn dài hơn!", "Thêm một lần rèn luyện khả năng xử lý áp lực.", "Chúc mừng! Não bộ vừa trải qua một buổi tập gym.", "Hôm nay bạn đã tích lũy thêm một lượng lớn kinh nghiệm.", "Mỗi câu hỏi đều là một cơ hội để tiến bộ.", "Đừng sợ đề khó, hãy sợ việc bỏ qua cơ hội luyện tập!", "Một đề hôm nay, một bước gần hơn với cánh cửa đại học.", "Chúc mừng! Bạn vừa sống sót qua một cuộc chiến với thời gian.", "Đọc nhanh, hiểu sâu, xử lý gọn — đang ngày càng tốt hơn!", "Hôm nay tư duy của bạn đã được thử thách đúng nghĩa.", "Không cần giải đúng tất cả ngay hôm nay, chỉ cần tốt hơn hôm qua.", "Thêm một lần làm quen với áp lực phòng thi!", "Chúc mừng! Bạn vừa mở khóa thêm một kỹ năng mới.", "Đề thi thử không quyết định tương lai, nhưng giúp bạn chuẩn bị cho nó.", "Mỗi lỗi sai được phát hiện là một điểm yếu được khắc phục.", "Hôm nay bạn đã luyện tập như một thí sinh thực thụ!", "Đừng để một câu khó làm mất điểm những câu dễ nhé!", "Một buổi ĐGNL nữa đã hoàn thành, quá tuyệt!", "Bạn đang xây dựng lợi thế từ những giờ luyện tập âm thầm.", "Chúc mừng! Khả năng suy luận vừa được nâng cấp.", "Từng đề một, từng kỹ năng một, từng bước đến mục tiêu!", "Hôm nay tốc độ xử lý có vẻ đã tăng thêm vài phần trăm.", "Đừng chỉ săn điểm số, hãy săn cả những kiến thức còn thiếu!", "Một ngày luyện đề tốt hơn là một ngày chỉ lo lắng về đề thi.", "Chúc mừng! Bạn vừa vượt qua thêm một thử thách tổng hợp."]
+            };
+            const CHEER = ["Hoorayyy!", "Yeahhh!", "Yessss!", "Woohooo!", "Yayyyy!", "Let's gooo!", "Awesomeee!", "Whoopeee!", "Wuhuuu!", "Booyahhh!", "Yippieee!", "Hihiii!", "Weeeee!", "Ta-daaa!", "Tadaaa!", "Heheee!", "Yay yay!", "Okii dokiii!", "So gooood!", "Lovelyyy!", "Naileddd!", "Crushed it!", "Well done!", "Big win!", "Level up!", "Mission complete!", "Powerrr!", "Boommmm!", "Unstoppable!", "Let's go!"];
+
+            const plain = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase().trim();
+            function celebrateKey(name) {   // "Toán", "Toán BTVN", "Lý", "Lí", "Hóa BTVN", "ĐGNL"... -> khóa bộ câu riêng (hoặc null)
+                const n = plain(name);
+                if (/^toan(\s|$)/.test(n)) return 'toan';
+                if (/^(ly|li|vat ly|vat li)(\s|$)/.test(n)) return 'ly';
+                if (/^(hoa|hoa hoc)(\s|$)/.test(n)) return 'hoa';
+                if (/dgnl|danh gia nang luc/.test(n)) return 'dgnl';
+                return null;
+            }
+            let override = '', overrideTimer = null, lastCelebrate = '';
+            function pickDistinct(list) {
+                let t = list[Math.floor(Math.random() * list.length)];
+                for (let i = 0; i < 6 && list.length > 1 && t === lastCelebrate; i++) t = list[Math.floor(Math.random() * list.length)];
+                return t;
+            }
+            function celebrateTask(task) {
+                if (!task || !task.completed || !subEl) return;
+                if ((parseInt(task.duration) || 60) < CELEBRATE_MIN_MINUTES) return;
+                const sj = (typeof SUBJECTS !== 'undefined') ? SUBJECTS[task.subjectId] : null;
+                const key = sj ? ((task.subjectId === 'school_hw' && task.hwSubject) ? celebrateKey(task.hwSubject) : celebrateKey(sj.name)) : null;
+                const own = key ? CELEBRATE[key] : null;
+                const useOwn = !!own && Math.random() < OWN_CHANCE;
+                const text = pickDistinct(useOwn ? own : CHEER);
+                lastCelebrate = text;
+                override = text;
+                clearTimeout(overrideTimer);
+                swapText(subEl, text);
+                overrideTimer = setTimeout(() => { override = ''; render(); }, useOwn ? OWN_MS : CHEER_MS);
+            }
+
+
+            // ----- Sinh nhật -----
+            const BDAY_KEY = 'timetable.birthday';          // 'YYYY-MM-DD'
+            const BDAY_SHOWN_KEY = 'timetable.birthdayShown'; // ngày (YYYY-MM-DD) đã hiện popup
+            const BDAY_SENTENCES = ["Chúc mừng sinh nhật! Hôm nay bạn là nhân vật chính.", "Thêm một tuổi mới, thêm một phiên bản tuyệt vời hơn.", "Hôm nay không cần hoàn hảo, chỉ cần vui là đủ!", "Sinh nhật vui vẻ! Chúc bạn một năm mới đầy bất ngờ đẹp.", "Hôm nay bài vở có thể đợi, bánh kem thì không!", "Chúc bạn tuổi mới khỏe mạnh, bình yên và thật nhiều niềm vui.", "Một năm nữa trưởng thành, một năm nữa rạng rỡ hơn.", "Hãy tự thưởng cho mình thật nhiều điều ngọt ngào hôm nay!", "Những nỗ lực của năm qua xứng đáng được ăn mừng.", "Chúc mừng sinh nhật! Ước điều gì thì cứ ước thật lớn nhé.", "Tuổi mới, mục tiêu mới, và vẫn là bạn đáng yêu như mọi khi.", "Hôm nay là ngày của bạn, hãy tận hưởng trọn vẹn nhé!", "Sinh nhật vui vẻ! Mong mọi điều bạn mong chờ sẽ thành hiện thực.", "Bạn đã đi một chặng đường dài, hôm nay hãy tự hào về nó.", "Thổi nến chưa nào? Đừng quên ước một điều thật đẹp! 🎂", "Chúc bạn một ngày thật ngọt như chiếc bánh sinh nhật. 🎉"];
+            const BDAY_WISHES = ["Chúc bạn tuổi mới thật nhiều niềm vui, sức khỏe và những cột mốc đáng nhớ.", "Mong năm mới của bạn học được điều mình thích, đạt được điều mình muốn và luôn có người đồng hành.", "Hôm nay hãy gác bớt bài vở và tự thưởng cho mình một điều thật ngọt ngào nhé!", "Cảm ơn bạn vì đã nỗ lực suốt một năm qua. Chúc bạn một năm mới còn rực rỡ hơn nữa!", "Chúc bạn luôn giữ được sự tò mò, lòng kiên trì và nụ cười như hôm nay.", "Mong mọi dự định của bạn trong tuổi mới đều nở hoa. Sinh nhật thật vui nhé!"];
+            let memoryBday = '', memoryShown = '', bdayTimer = null, bdayAudio = null;
+
+            const pad2 = n => String(n).padStart(2, '0');
+            const todayKey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+            const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+            function getBirthday() {
+                let v = '';
+                try { v = localStorage.getItem(BDAY_KEY) || ''; } catch (e) { v = memoryBday; }
+                return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+            }
+            function lastShown() { try { return localStorage.getItem(BDAY_SHOWN_KEY) || ''; } catch (e) { return memoryShown; } }
+            function markShown(k) { memoryShown = k; try { localStorage.setItem(BDAY_SHOWN_KEY, k); } catch (e) {} }
+            function isBirthdayToday(now) {
+                const b = getBirthday();
+                if (!b) return false;
+                let m = +b.slice(5, 7), d = +b.slice(8, 10);
+                if (m === 2 && d === 29 && !isLeap(now.getFullYear())) d = 28;   // sinh nhật 29/2: năm không nhuận mừng vào 28/2
+                return now.getMonth() + 1 === m && now.getDate() === d;
+            }
+            function pickBirthdaySentence(now) {
+                const key = `${todayKey(now)}|${slotOf(now.getHours())}|bday`;
+                return BDAY_SENTENCES[hash(key) % BDAY_SENTENCES.length];
+            }
+            function fireBirthdayConfetti() {
+                if (typeof confetti !== 'function' || reducedMotion()) return;
+                const colors = ['#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#3b82f6', '#10b981', '#fde047'];
+                const end = Date.now() + 3200;
+                confetti({ particleCount: 150, spread: 100, startVelocity: 45, origin: { x: 0.5, y: 0.55 }, colors, zIndex: 120, disableForReducedMotion: true });
+                (function frame() {
+                    confetti({ particleCount: 3, angle: 60, spread: 62, origin: { x: 0, y: 0.75 }, colors, zIndex: 120, disableForReducedMotion: true });
+                    confetti({ particleCount: 3, angle: 120, spread: 62, origin: { x: 1, y: 0.75 }, colors, zIndex: 120, disableForReducedMotion: true });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                })();
+            }
+            function playBirthdaySound() {   // dùng chính tiếng ping của thông báo; nếu trình duyệt chặn tự phát thì phát ở lần chạm đầu tiên
+                try {
+                    if (!bdayAudio) { bdayAudio = new Audio('./ping_sound.mp3'); bdayAudio.volume = 0.7; }
+                    bdayAudio.currentTime = 0;
+                    const pr = bdayAudio.play();
+                    if (pr && pr.catch) pr.catch(() => {
+                        const retry = () => {
+                            document.removeEventListener('pointerdown', retry, true); document.removeEventListener('keydown', retry, true);
+                            const m = document.getElementById('modal-birthday');
+                            if (m && m.classList.contains('is-open')) bdayAudio.play().catch(() => {});
+                        };
+                        document.addEventListener('pointerdown', retry, true); document.addEventListener('keydown', retry, true);
+                    });
+                } catch (e) { console.warn('[Greeting] Không phát được âm thanh sinh nhật', e); }
+            }
+            function showBirthday(now, isPreview) {
+                const name = getName();
+                const b = getBirthday();
+                const age = b ? now.getFullYear() - +b.slice(0, 4) : 0;
+                document.getElementById('bday-title').textContent = `Chúc mừng sinh nhật${name ? ', ' + name : ''}!`;
+                document.getElementById('bday-chip').textContent = (age >= 1 && age <= 120) ? `Tuổi ${age} 🎉` : '';
+                const wishes = BDAY_WISHES;
+                document.getElementById('bday-desc').textContent = wishes[isPreview ? Math.floor(Math.random() * wishes.length) : hash(todayKey(now) + '|wish') % wishes.length];
+                openModal('modal-birthday');
+                clearTimeout(bdayTimer);
+                bdayTimer = setTimeout(() => { fireBirthdayConfetti(); playBirthdaySound(); }, 280);   // pháo giấy + âm thanh cùng lúc popup hiện
+            }
+            // Hiện popup ở lần mở web đầu tiên trong ngày sinh nhật (chờ nếu đang có hộp thoại khác mở hoặc chưa có tên)
+            function maybeShowBirthday() {
+                const now = new Date();
+                if (!isBirthdayToday(now) || !getName()) return;
+                const key = todayKey(now);
+                if (lastShown() === key) return;
+                if (document.querySelector('.modal-backdrop.is-open')) return;
+                markShown(key);
+                showBirthday(now, false);
+            }
+            function closeBirthday() { closeModal('modal-birthday'); }
+            function flashBdayMsg(text, ok) {
+                const msg = document.getElementById('settings-bday-msg');
+                if (!msg) return;
+                msg.textContent = text;
+                msg.classList.toggle('is-ok', ok); msg.classList.toggle('is-err', !ok);
+                msg.classList.add('is-on');
+                clearTimeout(msg._t);
+                msg._t = setTimeout(() => msg.classList.remove('is-on'), 2400);
+            }
+            function saveBirthdayFromSettings() {
+                const input = document.getElementById('settings-bday-input');
+                if (!input) return;
+                const v = input.value;
+                if (!v) { flashBdayMsg('Hãy chọn ngày sinh của bạn.', false); return; }
+                const d = dayjs(v);
+                if (!d.isValid() || d.isAfter(dayjs()) || d.year() < 1900) { flashBdayMsg('Ngày sinh không hợp lệ.', false); return; }
+                memoryBday = v;
+                try { localStorage.setItem(BDAY_KEY, v); } catch (e) { console.warn('[Greeting] Không lưu được sinh nhật vào localStorage', e); }
+                render();
+                flashBdayMsg('Đã lưu sinh nhật.', true);
+                if (isBirthdayToday(new Date()) && lastShown() !== todayKey(new Date()) && getName()) {   // đặt đúng ngày hôm nay: chúc luôn
+                    setTimeout(() => { closeSettings(); setTimeout(maybeShowBirthday, 450); }, 800);
+                }
+            }
+            function clearBirthday() {
+                memoryBday = '';
+                try { localStorage.removeItem(BDAY_KEY); } catch (e) {}
+                const input = document.getElementById('settings-bday-input');
+                if (input) input.value = '';
+                render();
+                flashBdayMsg('Đã xóa sinh nhật.', true);
+            }
+            function previewBirthday() {
+                closeSettings();
+                setTimeout(() => showBirthday(new Date(), true), 380);
+            }
 
             let memoryName = '';
             let titleEl = null, subEl = null, msgTimer = null;
@@ -5281,13 +5875,17 @@ const NotifySound = (() => {
                 const title = `Chào buổi ${period(now.getHours())}${name ? ', ' + name : ''}!`;
                 swapText(titleEl, title);
                 titleEl.title = title;
-                swapText(subEl, pickSentence(now));
+                swapText(subEl, override || (isBirthdayToday(now) ? pickBirthdaySentence(now) : pickSentence(now)));
             }
 
             // ----- Cài đặt: đổi tên -----
             function renderSettings() {
                 const input = document.getElementById('settings-name-input');
                 if (input) input.value = getName();
+                const bi = document.getElementById('settings-bday-input');
+                if (bi) { bi.value = getBirthday(); bi.max = todayKey(new Date()); }
+                const bm = document.getElementById('settings-bday-msg');
+                if (bm) { bm.classList.remove('is-on'); bm.textContent = ''; }
                 const msg = document.getElementById('settings-name-msg');
                 if (msg) { msg.classList.remove('is-on'); msg.textContent = ''; }
             }
@@ -5318,6 +5916,7 @@ const NotifySound = (() => {
                 if (!setName(input.value)) { msg.textContent = 'Hãy nhập tên để mình gọi bạn nhé.'; shake(input); input.focus(); return; }
                 msg.textContent = '';
                 closeModal('modal-welcome');
+                setTimeout(maybeShowBirthday, 700);
             }
             function showWelcome() {
                 openModal('modal-welcome');
@@ -5328,8 +5927,8 @@ const NotifySound = (() => {
                 titleEl = document.getElementById('greeting-title');
                 subEl = document.getElementById('greeting-sub');
                 render();
-                setInterval(render, 20000);                       // qua mốc giờ mới -> lời chào + câu phụ đổi mượt
-                document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+                setInterval(() => { render(); maybeShowBirthday(); }, 20000);   // qua mốc giờ mới -> lời chào + câu phụ đổi mượt (và qua nửa đêm đúng sinh nhật -> chúc mừng)
+                document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); maybeShowBirthday(); } });
 
                 const wi = document.getElementById('welcome-name-input');
                 document.getElementById('welcome-submit').addEventListener('click', submitWelcome);
@@ -5339,10 +5938,18 @@ const NotifySound = (() => {
                 document.getElementById('settings-name-save').addEventListener('click', saveFromSettings);
                 document.getElementById('settings-name-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveFromSettings(); } });
 
+                document.getElementById('settings-bday-save').addEventListener('click', saveBirthdayFromSettings);
+                document.getElementById('settings-bday-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveBirthdayFromSettings(); } });
+                const bm = document.getElementById('modal-birthday');
+                document.getElementById('bday-close').addEventListener('click', closeBirthday);
+                bm.addEventListener('mousedown', (e) => { if (e.target === bm) closeBirthday(); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bm.classList.contains('is-open')) closeBirthday(); });
+
                 if (!getName()) setTimeout(showWelcome, 450);     // máy lần đầu / chưa nhập tên
+                setTimeout(maybeShowBirthday, 900);               // lần mở web đầu tiên trong ngày sinh nhật
             }
 
-            return { init, getName, setName, renderSettings };
+            return { init, getName, setName, renderSettings, celebrateTask, previewBirthday, clearBirthday };
         })();
 
         // ---------------------------------------------------------------------
