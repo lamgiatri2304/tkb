@@ -1,0 +1,424 @@
+/* PenguinPet — CSS riêng (namespace #penguin-*, .pg-*). Nạp bằng <link> trong index.html */
+#penguin-world{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+#penguin-world *{pointer-events:none}
+#penguin-character{position:absolute;left:0;top:0;width:28px;height:28px;will-change:transform;transform-origin:50% 100%}
+#penguin-character .pd,#penguin-character .pf{width:100%;height:100%}
+#penguin-character .pd{transition:transform .35s ease}
+#penguin-character .pf{transform-origin:50% 100%;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+#penguin-character svg{display:block;overflow:visible;width:100%;height:100%}
+#penguin-character .sh{position:absolute;left:0;top:0}
+#penguin-character svg g{transform-box:fill-box}
+#penguin-character .fl,#penguin-character .fr,#penguin-character .sh ellipse{transform-box:fill-box;transform-origin:50% 50%;transition:transform .3s}
+#penguin-character .p-fl{transform-origin:70% 12%;transition:transform .3s}
+#penguin-character .p-fr{transform-origin:30% 12%;transition:transform .3s}
+#penguin-character .p-eyes{transform-origin:50% 50%;animation:pg-blink 4.6s infinite}
+#penguin-character .p-beak{transform-origin:50% 0}
+#penguin-character .p-body{transform-origin:50% 100%;animation:pg-br 3.4s ease-in-out infinite}
+#penguin-character .p-face{transition:transform .3s}
+#penguin-character .e-op,#penguin-character .e-sl,#penguin-character .p-open,#penguin-character .p-hat,#penguin-character .p-hammer,#penguin-character .p-conf,#penguin-character .p-pillow,#penguin-character .p-sitfeet{display:none}
+#penguin-character .p-blanket{opacity:0;transform:translateY(9px);transition:opacity .5s,transform .7s}
+#penguin-character[data-blanket="1"] .p-blanket{opacity:1;transform:none}
+#penguin-character[data-a=peek] .e-hp,#penguin-character[data-a=walk] .e-hp,#penguin-character[data-a=climb] .e-hp,#penguin-character[data-a=look] .e-hp,#penguin-character[data-a=build] .e-hp,#penguin-character[data-a=slide] .e-hp,#penguin-character[data-a=sleep] .e-hp{display:none}
+#penguin-character[data-a=peek] .e-op,#penguin-character[data-a=walk] .e-op,#penguin-character[data-a=climb] .e-op,#penguin-character[data-a=look] .e-op,#penguin-character[data-a=build] .e-op,#penguin-character[data-a=slide] .e-op{display:inline}
+#penguin-character[data-a=sleep] .e-sl{display:inline}
+#penguin-character[data-a=jump] .p-open,#penguin-character[data-a=celebrate] .p-open,#penguin-character[data-a=slide] .p-open,#penguin-character[data-a=yawn] .p-open{display:inline}
+#penguin-character[data-a=jump] .p-closed,#penguin-character[data-a=celebrate] .p-closed,#penguin-character[data-a=slide] .p-closed,#penguin-character[data-a=yawn] .p-closed{display:none}
+#penguin-character[data-a=build] .p-hat,#penguin-character[data-a=build] .p-hammer,#penguin-character[data-a=celebrate] .p-conf,#penguin-character[data-a=sleep] .p-pillow{display:inline}
+@keyframes pg-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes pg-br{50%{transform:scale(1.025,1.04)}}
+@keyframes pg-bob{0%,100%{transform:rotate(4deg)}50%{transform:translateY(-2px) rotate(8deg)}}
+@keyframes pg-step{50%{transform:translate(1.5px,-3px)}}
+@keyframes pg-sw{50%{transform:rotate(var(--r))}}
+@keyframes pg-wave{0%,100%{transform:rotate(-135deg)}50%{transform:rotate(-165deg)}}
+@keyframes pg-scr{0%,100%{transform:rotate(-158deg)}50%{transform:rotate(-170deg)}}
+@keyframes pg-look{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.5px)}65%{transform:translateX(2.5px)}}
+@keyframes pg-ham{0%,100%{transform:rotate(-120deg)}45%{transform:rotate(-35deg)}}
+@keyframes pg-nod{0%,100%{transform:rotate(0)}45%{transform:rotate(6deg)}}
+@keyframes pg-stretch{40%,70%{transform:scale(.95,1.12)}}
+@keyframes pg-jump{0%,100%{transform:scale(1.08,.9)}40%{transform:translateY(-9px) scale(.95,1.08)}}
+@keyframes pg-celj{0%,100%{transform:scale(1.06,.92)}45%{transform:translateY(-7px) scale(.96,1.06)}}
+@keyframes pg-sh{40%{transform:scale(.7);opacity:.6}}
+@keyframes pg-yawn{30%,70%{transform:scale(1.15,1.5)}}
+@keyframes pg-land{0%{transform:translateY(2px) scale(1.14,.8)}55%{transform:scale(.97,1.05)}100%{transform:none}}
+@keyframes pg-conf{0%{transform:translateY(-4px);opacity:0}20%{opacity:1}100%{transform:translateY(34px);opacity:0}}
+@keyframes pg-z{0%{opacity:0;transform:translate(0,4px) scale(.6)}30%{opacity:.85}100%{opacity:0;transform:translate(8px,-16px) scale(1.1)}}
+#penguin-character[data-a=walk] .pf,#penguin-character[data-a=climb] .pf{animation:pg-bob .5s ease-in-out infinite}
+#penguin-character[data-a=walk] .pf{animation-duration:var(--wd,.5s)}
+#penguin-character[data-a=climb] .pf{animation-duration:.32s}
+#penguin-character[data-a=walk] .fl,#penguin-character[data-a=climb] .fl{animation:pg-step .5s infinite}
+#penguin-character[data-a=walk] .fl{animation-duration:var(--wd,.5s)}
+#penguin-character[data-a=walk] .fr,#penguin-character[data-a=climb] .fr{animation:pg-step .5s -.25s infinite}
+#penguin-character[data-a=walk] .fr{animation-duration:var(--wd,.5s);animation-delay:calc(var(--wd,.5s) / -2)}
+#penguin-character[data-a=walk] .p-fl,#penguin-character[data-a=walk] .p-fr{--r:20deg;animation:pg-sw .5s infinite}
+#penguin-character[data-a=walk] .p-fl,#penguin-character[data-a=walk] .p-fr{animation-duration:var(--wd,.5s)}
+#penguin-character[data-a=walk] .p-fr{--r:-20deg}
+#penguin-character[data-a=walk] .p-face,#penguin-character[data-a=climb] .p-face,#penguin-character[data-a=slide] .p-face{transform:translateX(1.5px)}
+#penguin-character[data-a=climb] .p-fl{transform:rotate(150deg)}
+#penguin-character[data-a=climb] .p-fr{transform:rotate(-150deg)}
+#penguin-character[data-a=wave] .p-fr{animation:pg-wave .55s infinite}
+#penguin-character[data-a=look] .p-fr{animation:pg-scr .5s infinite}
+#penguin-character[data-a=look] .p-face{animation:pg-look 2.6s ease-in-out}
+#penguin-character[data-a=look] .pf{transform:rotate(-5deg)}
+#penguin-character[data-a=build] .pf{animation:pg-nod .8s ease-in-out infinite}
+#penguin-character[data-a=build] .p-fr{animation:pg-ham .8s ease-in-out infinite}
+#penguin-character[data-a=stretch] .pf{animation:pg-stretch 1.6s ease-in-out}
+#penguin-character[data-a=stretch] .p-fl,#penguin-character[data-a=celebrate] .p-fl{transform:rotate(150deg)}
+#penguin-character[data-a=stretch] .p-fr,#penguin-character[data-a=celebrate] .p-fr{transform:rotate(-150deg)}
+#penguin-character[data-a=sit] .pf{transform:translateY(2px) scale(1.04,.88)}
+#penguin-character[data-a=sit] .p-feet{display:none}
+#penguin-character[data-a=sit] .p-sitfeet{display:inline}
+#penguin-character[data-a=sit] .p-fl{transform:rotate(14deg)}
+#penguin-character[data-a=sit] .p-fr{transform:rotate(-14deg)}
+#penguin-character[data-a=jump] .pf{animation:pg-jump .6s ease-out}
+#penguin-character[data-a=jump] .p-fl{transform:rotate(75deg)}
+#penguin-character[data-a=jump] .p-fr{transform:rotate(-75deg)}
+#penguin-character[data-a=jump] .fl,#penguin-character[data-a=celebrate] .fl{transform:translate(-2px,-3px) rotate(-20deg)}
+#penguin-character[data-a=jump] .fr,#penguin-character[data-a=celebrate] .fr{transform:translate(2px,-1px) rotate(20deg)}
+#penguin-character[data-a=jump] .sh ellipse,#penguin-character[data-a=celebrate] .sh ellipse{animation:pg-sh .6s}
+#penguin-character[data-a=celebrate] .pf{animation:pg-celj .7s ease-in-out infinite}
+#penguin-character[data-a=celebrate] .p-conf .k{animation:pg-conf 1.4s linear infinite}
+#penguin-character[data-a=crouch] .pf{transform:translateY(1.5px) scale(1.1,.84);transition-duration:.12s}
+#penguin-character[data-a=land] .pf{animation:pg-land .3s ease-out}
+#penguin-character[data-a=slide] .pf{transform:rotate(-24deg) translateY(1px)}
+#penguin-character[data-a=slide] .p-fl{transform:rotate(60deg)}
+#penguin-character[data-a=slide] .p-fr{transform:rotate(-125deg)}
+#penguin-character[data-a=slide] .fl{transform:translate(-3px,-3px) rotate(-30deg)}
+#penguin-character[data-a=slide] .fr{transform:translate(3px,-5px) rotate(30deg)}
+#penguin-character[data-a=sleep] .pf{transform:translate(14px,-4px) rotate(-90deg)}
+#penguin-character[data-a=sleep] .p-eyes{animation:none}
+#penguin-character[data-a=sleep] .p-body{animation-duration:2.6s}
+#penguin-character[data-a=yawn] .pf{transform:rotate(-5deg);animation:pg-stretch 1.6s ease-in-out}
+#penguin-character[data-a=yawn] .p-fr{transform:translate(-4px,-1px) rotate(-150deg)}
+#penguin-character[data-a=yawn] .p-beak{animation:pg-yawn 1.6s}
+#penguin-character[data-a=yawn] .p-eyes{animation:none}
+#penguin-character[data-a=peek] .pf{transform:rotate(-4deg)}
+#penguin-character[data-a=peek] .p-face{animation:pg-look 1.4s ease-in-out}
+#penguin-character .pg-zz{position:absolute;left:8px;top:-8px;opacity:0}
+#penguin-character[data-a=sleep] .pg-zz{opacity:1}
+#penguin-character .pg-zz i{position:absolute;left:0;top:0;font:800 9px/1 'Plus Jakarta Sans',system-ui,sans-serif;font-style:normal;color:#475569;opacity:0;animation:pg-z 3s infinite}
+#penguin-character .pg-zz i:nth-child(2){animation-delay:1s;left:4px}
+#penguin-character .pg-zz i:nth-child(3){animation-delay:2s;left:8px}
+.pg-step{position:absolute;background:linear-gradient(#fff,#dff1fb);border:1px solid #c3e0f0;border-bottom:0;border-radius:3px 3px 0 0;box-sizing:border-box;box-shadow:inset 0 2px 0 #fff,1px 1px 3px rgba(30,64,100,.22);transform-origin:50% 100%;animation:pg-pop .35s cubic-bezier(.34,1.56,.64,1)}
+.pg-step.out{animation:pg-melt .6s forwards}
+.pg-drip{background:#a9d8ef}
+.pg-chute{position:absolute;left:0;top:0;overflow:visible;transition:opacity .6s}
+.pg-chute.out{opacity:0}
+.pg-chute path{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset .9s ease-in}
+.pg-chute .c1{stroke:#bfe3f3;stroke-width:6}
+.pg-chute .c2{stroke:#fff;stroke-width:1.6;opacity:.85}
+.pg-flake{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 2px #9fd2ec;animation:pg-fall .9s ease-out forwards}
+@keyframes pg-pop{from{transform:scaleY(0);opacity:0}}
+@keyframes pg-melt{to{transform:scaleY(.1);opacity:0}}
+@keyframes pg-fall{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@media (prefers-reduced-motion:reduce){#penguin-character .pf,#penguin-character .p-fl,#penguin-character .p-fr,#penguin-character .p-body{animation:none!important}}
+
+/* ===== Tính cách: tired / fold / focus / watch + giấy gấp sao + núi sao ===== */
+#penguin-character[data-a=tired] .pf{transform:translateY(2px) scale(1.04,.9) rotate(3deg)}
+#penguin-character[data-a=tired] .p-body{animation-duration:1.3s}
+#penguin-character[data-a=tired] .e-hp,#penguin-character[data-a=fold] .e-hp,#penguin-character[data-a=focus] .e-hp,#penguin-character[data-a=watch] .e-hp{display:none}
+#penguin-character[data-a=tired] .e-sl,#penguin-character[data-a=fold] .e-op,#penguin-character[data-a=focus] .e-op,#penguin-character[data-a=watch] .e-op{display:inline}
+#penguin-character[data-a=fold] .pf,#penguin-character[data-a=focus] .pf{transform:translateY(2px) scale(1.04,.88)}
+#penguin-character[data-a=fold] .p-feet,#penguin-character[data-a=focus] .p-feet{display:none}
+#penguin-character[data-a=fold] .p-sitfeet,#penguin-character[data-a=focus] .p-sitfeet{display:inline}
+#penguin-character[data-a=fold] .p-face{transform:translateY(1.2px)}
+#penguin-character[data-a=fold] .p-fl{--r:-24deg;animation:pg-sw 1.1s infinite}
+#penguin-character[data-a=fold] .p-fr{--r:24deg;animation:pg-sw 1.1s -.5s infinite}
+#penguin-character[data-a=focus] .p-fr{animation:pg-write 1.6s ease-in-out infinite}
+#penguin-character[data-a=watch] .p-face{transform:translate(var(--gx,0px),var(--gy,0px));transition:transform .12s}
+@keyframes pg-write{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
+@keyframes pg-puff{40%{transform:scale(1.35)}}
+@keyframes pg-starpop{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.4)}100%{transform:scale(1)}}
+#penguin-character:not([data-a=fold]) .pg-paper{display:none}
+#penguin-character .pg-paper{position:absolute;left:8px;top:17px;width:12px;height:10px;opacity:0;transition:opacity .3s}
+#penguin-character .pg-paper:not([data-s="0"]){opacity:1}
+#penguin-character .pg-paper svg{width:100%;height:100%;overflow:visible}
+#penguin-character .pg-paper g{display:none}
+#penguin-character .pg-paper[data-s="1"] .s1,#penguin-character .pg-paper[data-s="2"] .s2,#penguin-character .pg-paper[data-s="3"] .s3,#penguin-character .pg-paper[data-s="4"] .s4{display:inline}
+#penguin-character .pg-paper[data-s="4"]{animation:pg-puff .5s}
+#penguin-character .pg-paper .c{fill:var(--pc,#fbbf24)}
+#penguin-pile{position:absolute;left:0;bottom:2px;width:100%;height:50px}
+#penguin-world .pg-pile{position:absolute;bottom:0;width:52px;height:46px;pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-select:none;transition:left .5s ease}
+.pg-star{position:absolute;width:7px;height:7px;overflow:visible;animation:pg-starpop .45s cubic-bezier(.34,1.56,.64,1)}
+.pg-star.old{animation:none}
+.pg-fly{position:absolute;left:0;top:0;width:7px;height:7px}
+.pg-fly svg{width:100%;height:100%;display:block}
+/* ===== dizzy (giật mình khi sao nổ) + inspect (nheo mắt ngắm đống sao đầy) ===== */
+#penguin-character[data-a=dizzy] .e-hp,#penguin-character[data-a=inspect] .e-hp{display:none}
+#penguin-character[data-a=dizzy] .e-op,#penguin-character[data-a=inspect] .e-op{display:inline}
+#penguin-character[data-a=dizzy] .p-eyes{animation:none}
+#penguin-character[data-a=dizzy] .pf{animation:pg-dizzy .55s ease-in-out infinite}
+#penguin-character[data-a=dizzy] .p-fl{transform:rotate(40deg)}
+#penguin-character[data-a=dizzy] .p-fr{transform:rotate(-40deg)}
+#penguin-character[data-a=inspect] .pf{transform:rotate(-5deg) translateY(.5px)}
+#penguin-character[data-a=inspect] .p-eyes{animation:none;transform:scaleY(.55)}
+#penguin-character[data-a=inspect] .p-face{transform:translateX(1.5px)}
+#penguin-character[data-a=inspect] .p-fr{animation:pg-scr .6s infinite}
+@keyframes pg-dizzy{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+
+/* ===== read / shiver / cheer_sit / peek_side / nap_lean ===== */
+#penguin-character[data-a=read] .e-hp,#penguin-character[data-a=peek_side] .e-hp{display:none}
+#penguin-character[data-a=read] .e-op,#penguin-character[data-a=peek_side] .e-op{display:inline}
+#penguin-character[data-a=shiver] .e-hp,#penguin-character[data-a=nap_lean] .e-hp{display:none}
+#penguin-character[data-a=shiver] .e-sl,#penguin-character[data-a=nap_lean] .e-sl{display:inline}
+#penguin-character[data-a=read] .pf{transform:rotate(-3deg)}
+#penguin-character[data-a=read] .p-face{animation:pg-read 2.8s ease-in-out infinite}
+#penguin-character[data-a=read] .p-fl{transform:rotate(26deg)}
+#penguin-character[data-a=read] .p-fr{transform:rotate(-26deg)}
+#penguin-character[data-a=shiver] .pf{animation:pg-shiver .09s linear infinite}
+#penguin-character[data-a=shiver] .p-fl{transform:rotate(8deg)}
+#penguin-character[data-a=shiver] .p-fr{transform:rotate(-8deg)}
+#penguin-character[data-a=cheer_sit] .pf{transform:translateY(2px) scale(1.04,.88)}
+#penguin-character[data-a=cheer_sit] .p-feet{display:none}
+#penguin-character[data-a=cheer_sit] .p-sitfeet{display:inline}
+#penguin-character[data-a=cheer_sit] .p-fl{--r:-26deg;animation:pg-sw .28s infinite}
+#penguin-character[data-a=cheer_sit] .p-fr{--r:26deg;animation:pg-sw .28s infinite}
+#penguin-character[data-a=peek_side] .pf{transform:rotate(-4deg)}
+#penguin-character[data-a=peek_side] .p-face{animation:pg-look 1.4s ease-in-out}
+#penguin-character[data-a=nap_lean] .p-feet{display:none}
+#penguin-character[data-a=nap_lean] .p-sitfeet{display:inline}
+#penguin-character[data-a=nap_lean] .p-eyes{animation:none}
+#penguin-character[data-a=nap_lean] .pf{animation:pg-nap 2.4s ease-in-out infinite}
+@keyframes pg-read{0%,100%{transform:translateX(-1.6px)}50%{transform:translateX(1.6px)}}
+@keyframes pg-shiver{0%,100%{transform:translateX(-.7px)}50%{transform:translateX(.7px)}}
+@keyframes pg-nap{0%,100%{transform:translateY(2px) scale(1.04,.9) rotate(-12deg)}50%{transform:translateY(2px) scale(1.04,.9) rotate(-18deg)}}
+
+/* ===== Câu cá trên hồ băng ===== */
+.pg-lake{position:absolute;width:124px;height:18px;transform-origin:50% 60%;animation:pg-lakein .9s cubic-bezier(.34,1.56,.64,1)}
+.pg-lake svg{display:block;overflow:visible}
+.pg-lake.out{animation:pg-lakeout .9s ease-in forwards}
+.pg-lake .hole{transform-box:fill-box;transform-origin:50% 50%;transform:scale(var(--h,0));transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.pg-rod{position:absolute;left:0;top:0;overflow:visible;transition:opacity .4s;animation:pg-fadein .4s}
+@keyframes pg-lakein{from{transform:scale(.05,.2);opacity:0}}
+@keyframes pg-lakeout{to{transform:scale(.6,.1);opacity:0}}
+@keyframes pg-fadein{from{opacity:0}}
+@keyframes pg-rod{0%,100%{transform:rotate(-78deg)}50%{transform:rotate(-86deg)}}
+@keyframes pg-chew{50%{transform:scale(1.1,1.3)}}
+#penguin-character[data-a=fish] .e-hp,#penguin-character[data-a=reel] .e-hp{display:none}
+#penguin-character[data-a=fish] .e-op,#penguin-character[data-a=reel] .e-op{display:inline}
+#penguin-character[data-a=fish] .pf{transform:rotate(3deg)}
+#penguin-character[data-a=fish] .p-face{transform:translate(1px,1.2px)}
+#penguin-character[data-a=fish] .p-fr{animation:pg-rod 2.2s ease-in-out infinite}
+#penguin-character[data-a=reel] .pf{transform:rotate(-9deg) translateY(.5px);transition-duration:.15s}
+#penguin-character[data-a=reel] .p-fr{transform:rotate(-125deg)}
+#penguin-character[data-a=gulp] .pf{transform:rotate(-6deg)}
+#penguin-character[data-a=gulp] .p-open{display:inline}
+#penguin-character[data-a=gulp] .p-closed{display:none}
+#penguin-character[data-a=eat] .pf{animation:pg-nod .5s ease-in-out infinite}
+#penguin-character[data-a=eat] .p-beak{animation:pg-chew .3s ease-in-out infinite}
+
+/* ===== Nhịp chân theo tốc độ: JS đặt --wd (giây/chu kỳ bước) trên #penguin-character; chạy (run) khi hứng khởi / bỏ chạy ===== */
+#penguin-character[data-a=run] .e-hp{display:none}
+#penguin-character[data-a=run] .e-op{display:inline}
+#penguin-character[data-a=run] .pf{animation:pg-runbob var(--wd,.3s) ease-in-out infinite}
+#penguin-character[data-a=run] .fl{animation:pg-rstep var(--wd,.3s) infinite}
+#penguin-character[data-a=run] .fr{animation:pg-rstep var(--wd,.3s) calc(var(--wd,.3s) / -2) infinite}
+#penguin-character[data-a=run] .p-fl,#penguin-character[data-a=run] .p-fr{--r:34deg;animation:pg-sw var(--wd,.3s) infinite}
+#penguin-character[data-a=run] .p-fr{--r:-34deg}
+#penguin-character[data-a=run] .p-face{transform:translateX(2px)}
+@keyframes pg-runbob{0%,100%{transform:rotate(10deg)}50%{transform:translateY(-3px) rotate(15deg)}}
+@keyframes pg-rstep{50%{transform:translate(2.6px,-5px)}}
+
+/* ===== Tab bị ẩn: ngưng vẽ nhân vật + tạm dừng mọi hoạt ảnh (JS giữ nguyên hành động đang dở để chạy tiếp khi quay lại) ===== */
+#penguin-world.pg-off{visibility:hidden}
+#penguin-world.pg-off,#penguin-world.pg-off *{animation-play-state:paused!important}
+
+/* ===== v1.1: hành vi theo giờ / ngữ cảnh + cử chỉ nhỏ ===== */
+#penguin-character .p-mug,#penguin-character .p-fr2{display:none}
+#penguin-character .p-fr2{transform-origin:30% 12%}
+
+/* tea: ngồi, hai cánh ôm cốc, nhấp từng ngụm */
+#penguin-character[data-a=tea] .pf{transform:translateY(2px) scale(1.04,.88)}
+#penguin-character[data-a=tea] .p-feet{display:none}
+#penguin-character[data-a=tea] .p-sitfeet{display:inline}
+#penguin-character[data-a=tea] .p-fl{transform:rotate(-52deg)}
+#penguin-character[data-a=tea] .p-fr{transform:rotate(46deg)}
+#penguin-character[data-a=tea] .p-mug{display:inline;transform-origin:50% 100%;animation:pg-mugin .4s ease-out,pg-sip 4.4s .4s ease-in-out infinite}
+#penguin-character .p-mug .stm{opacity:0;animation:pg-steam 2.2s ease-out infinite}
+#penguin-character .p-mug .s2{animation-delay:1.1s}
+@keyframes pg-mugin{from{opacity:0;transform:translateY(4px) scale(.6)}}
+@keyframes pg-sip{0%,38%,100%{transform:translateY(0) rotate(0)}48%,62%{transform:translateY(-6px) rotate(-10deg)}72%{transform:translateY(0) rotate(0)}}
+@keyframes pg-steam{0%{opacity:0;transform:translateY(2px)}30%{opacity:.75}100%{opacity:0;transform:translateY(-4px)}}
+
+/* count: đếm ngược 10 giây cuối phiên tập trung (≤3 giây: nhún nhanh hơn) */
+#penguin-character[data-a=count] .e-hp{display:none}
+#penguin-character[data-a=count] .e-op{display:inline}
+#penguin-character[data-a=count] .pf{animation:pg-count .55s ease-in-out infinite}
+#penguin-character[data-a=count][data-hot="1"] .pf{animation-duration:.3s}
+#penguin-character[data-a=count] .p-fl{transform:rotate(55deg)}
+#penguin-character[data-a=count] .p-fr{transform:rotate(-55deg)}
+@keyframes pg-count{0%,100%{transform:scale(1.04,.94)}50%{transform:translateY(-3px) scale(.97,1.05)}}
+
+/* scratch: gãi đầu (cánh phụ vẽ đè lên đầu) */
+#penguin-character[data-a=scratch] .p-fr{display:none}
+#penguin-character[data-a=scratch] .p-fr2{display:inline;animation:pg-scratch .24s ease-in-out infinite}
+#penguin-character[data-a=scratch] .pf{animation:pg-tilt 1.1s ease-in-out infinite}
+@keyframes pg-scratch{0%,100%{transform:rotate(-168deg)}50%{transform:rotate(-190deg)}}
+@keyframes pg-tilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+
+/* shake: giũ người */
+#penguin-character[data-a=shake] .pf{animation:pg-shake .1s linear infinite}
+#penguin-character[data-a=shake] .p-fl{transform:rotate(40deg)}
+#penguin-character[data-a=shake] .p-fr{transform:rotate(-40deg)}
+@keyframes pg-shake{0%,100%{transform:rotate(-9deg) scale(1.03,.97)}50%{transform:rotate(9deg) scale(.97,1.03)}}
+
+/* sneeze: ngửa đầu rồi hắt xì */
+#penguin-character[data-a=sneeze_pre] .pf{transform:rotate(-9deg) translateY(-1px) scale(.98,1.05)}
+#penguin-character[data-a=sneeze] .pf{transform:rotate(15deg) translateY(1.5px) scale(1.08,.88);transition-duration:.08s}
+#penguin-character[data-a=sneeze_pre] .p-open,#penguin-character[data-a=sneeze] .p-open{display:inline}
+#penguin-character[data-a=sneeze_pre] .p-closed,#penguin-character[data-a=sneeze] .p-closed{display:none}
+#penguin-character[data-a=sneeze_pre] .p-fl,#penguin-character[data-a=sneeze] .p-fl{transform:rotate(10deg)}
+#penguin-character[data-a=sneeze_pre] .p-fr,#penguin-character[data-a=sneeze] .p-fr{transform:rotate(-10deg)}
+
+/* belly: trượt bụng (nhìn từ phía trước: thân dẹt sát đất, hai cánh dang ngang giữ thăng bằng) */
+#penguin-character[data-a=belly] .pf{transform:translateY(6px) scale(1.15,.72);transition-duration:.18s}
+#penguin-character[data-a=belly] .p-head,#penguin-character[data-a=belly] .p-face{transform-box:view-box;transform-origin:20px 24px;transform:scale(.87,1.25)}
+#penguin-character[data-a=belly] .p-feet{display:none}
+#penguin-character[data-a=belly] .e-hp{display:none}
+#penguin-character[data-a=belly] .e-op{display:inline}
+#penguin-character[data-a=belly] .p-fl{transform:rotate(84deg)}
+#penguin-character[data-a=belly] .p-fr{transform:rotate(-84deg)}
+
+/* dấu chân, vệt trượt, bông tuyết */
+.pg-foot{position:absolute;width:5.4px;height:6.3px;opacity:0;animation:pg-foot 5s ease-out forwards}
+.pg-foot svg{display:block;width:100%;height:100%;overflow:visible}
+.pg-trail{position:absolute;height:2px;border-radius:2px;background:rgba(148,163,184,.55);opacity:1}
+.pg-snow{position:absolute;left:0;top:0;width:9px;height:9px;will-change:transform;filter:drop-shadow(0 0 1px rgba(124,196,234,.6))}
+.pg-snow svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes pg-foot{0%{opacity:0}6%{opacity:.6}100%{opacity:0}}
+
+/* ===== micro-movement: cử động nhỏ chuyển tiếp ===== */
+#penguin-character[data-a=m_ready] .pf{transform:translateY(1px) scale(1.03,.95);transition-duration:.2s}
+#penguin-character[data-a=m_sway] .pf{animation:pg-sway 1s ease-in-out}
+#penguin-character[data-a=m_flutter] .p-fl{animation:pg-flutl .52s ease-in-out 2}
+#penguin-character[data-a=m_flutter] .p-fr{animation:pg-flutr .52s ease-in-out 2}
+#penguin-character[data-a=m_tilt] .pf{transform:rotate(3.5deg)}
+#penguin-character[data-a=m_breathe] .pf{animation:pg-breath 1.2s ease-in-out}
+#penguin-character[data-a=m_settle] .pf{animation:pg-settle .48s ease-out}
+#penguin-character[data-a=m_getup] .pf{animation:pg-getup .55s ease-out}
+#penguin-character[data-a=m_nod] .e-hp{display:none}
+#penguin-character[data-a=m_nod] .e-sl{display:inline}
+#penguin-character[data-a=m_nod] .pf{animation:pg-nod 1.35s ease-in-out}
+@keyframes pg-sway{0%,100%{transform:rotate(0)}30%{transform:rotate(-2.2deg)}70%{transform:rotate(2.2deg)}}
+@keyframes pg-flutl{0%,100%{transform:rotate(0)}50%{transform:rotate(16deg)}}
+@keyframes pg-flutr{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+@keyframes pg-breath{0%,100%{transform:scale(1)}50%{transform:scale(1.03,.975)}}
+@keyframes pg-settle{0%{transform:scale(1.04,.94)}55%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes pg-getup{0%{transform:translateY(1px) scale(1.05,.92)}45%{transform:translateY(-2px) scale(.96,1.06)}100%{transform:none}}
+@keyframes pg-nod{0%,100%{transform:rotate(0)}35%{transform:rotate(5deg) translateY(1px)}55%{transform:rotate(1deg)}75%{transform:rotate(4deg) translateY(.5px)}}
+
+/* ===== Subtitle: chữ tách riêng để chim chui qua khe / ngồi tựa / tuyết đọng (chỉ tồn tại tạm thời trong lúc diễn) ===== */
+.pg-w { display: inline-block; position: relative; }
+.pg-wsnow { position: absolute; pointer-events: none; transition: opacity .12s; }
+.pg-crumb { position: absolute; left: 0; top: 0; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .6px #9ad0ee; pointer-events: none; }
+
+/* ===== Pill: chân thả đung đưa · loạng choạng khi cưỡi pill · gợn sóng mặt nước ===== */
+#penguin-character .p-dfeet{display:none}
+#penguin-character[data-a=dangle] .p-feet,#penguin-character[data-a=dangle] .p-sitfeet{display:none}
+#penguin-character[data-a=dangle] .p-dfeet{display:inline}
+#penguin-character[data-a=dangle] .pf{transform:translateY(2px) scale(1.04,.88)}
+#penguin-character[data-a=dangle] .p-fl{transform:rotate(14deg)}
+#penguin-character[data-a=dangle] .p-fr{transform:rotate(-14deg)}
+#penguin-character .df1,#penguin-character .df2{transform-box:fill-box;transform-origin:50% 0}
+#penguin-character[data-a=dangle] .df1{animation:pg-dl 1.15s ease-in-out infinite alternate}
+#penguin-character[data-a=dangle] .df2{animation:pg-dl 1.15s ease-in-out infinite alternate;animation-delay:-.575s}
+@keyframes pg-dl{from{transform:rotate(-17deg)}to{transform:rotate(19deg)}}
+#penguin-character[data-a=ride] .e-hp{display:none}
+#penguin-character[data-a=ride] .e-op{display:inline}
+#penguin-character[data-a=ride] .pf{transform:translateY(1px) scale(1.05,.93)}
+#penguin-character[data-a=ride] .p-fl{animation:pg-balL .26s ease-in-out infinite alternate}
+#penguin-character[data-a=ride] .p-fr{animation:pg-balR .26s ease-in-out infinite alternate}
+@keyframes pg-balL{from{transform:rotate(38deg)}to{transform:rotate(80deg)}}
+@keyframes pg-balR{from{transform:rotate(-80deg)}to{transform:rotate(-38deg)}}
+.pg-ripbox{position:absolute;overflow:hidden;border-radius:12px;pointer-events:none}
+.pg-rip{position:absolute;top:5px;width:30px;height:8px;border-radius:50%;border:1.2px solid rgba(255,255,255,.85);box-sizing:border-box;opacity:0}
+
+/* ===== Tưới mầm cây (bình tưới + giọt nước) ===== */
+#penguin-character .p-can{display:none}
+#penguin-character[data-a=water] .p-can{display:inline}
+#penguin-character[data-a=water] .p-fr{transform:rotate(-140deg)}
+#penguin-character[data-a=water] .p-fl{transform:rotate(12deg)}
+#penguin-character[data-a=water] .pf{transform:rotate(-3deg)}
+#penguin-character .can-t{transform-box:view-box;transform-origin:39.5px 8.5px}
+#penguin-character[data-a=water] .can-t{animation:pg-pour .75s ease-out forwards}
+@keyframes pg-pour{0%{transform:rotate(0)}55%{transform:rotate(33deg)}100%{transform:rotate(28deg)}}
+.pg-drop{position:absolute;left:0;top:0;width:3px;height:4.2px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:linear-gradient(#cdeeff,#4aa8e8);box-shadow:0 0 0 .5px rgba(60,140,210,.5);pointer-events:none}
+
+/* ===== Micro-movement mới + chuyển tiếp (quay người, phanh khi dừng) ===== */
+#penguin-character[data-a=m_peck] .pf{animation:pg-peck 1.5s ease-in-out}
+@keyframes pg-peck{0%,100%{transform:rotate(0) translateY(0)}16%{transform:rotate(15deg) translateY(2px)}30%{transform:rotate(1deg)}46%{transform:rotate(15deg) translateY(2px)}62%{transform:rotate(0)}}
+#penguin-character[data-a=m_rock] .pf{animation:pg-rock 1.35s ease-in-out}
+@keyframes pg-rock{0%,100%{transform:rotate(0) translateX(0)}28%{transform:rotate(-3.2deg) translateX(-.6px)}64%{transform:rotate(3.2deg) translateX(.6px)}}
+#penguin-character[data-a=m_ruffle] .pf{animation:pg-ruffle .26s linear 4}
+@keyframes pg-ruffle{0%,100%{transform:scale(1,1) rotate(0)}25%{transform:scale(1.035,.97) rotate(1.6deg)}75%{transform:scale(1.035,.97) rotate(-1.6deg)}}
+#penguin-character[data-a=m_blink] .p-eyes{animation:pg-blink2 .95s ease-in-out}
+@keyframes pg-blink2{0%,100%{transform:scaleY(1)}12%{transform:scaleY(.08)}26%{transform:scaleY(1)}48%{transform:scaleY(1)}60%{transform:scaleY(.08)}74%{transform:scaleY(1)}}
+#penguin-character[data-a=m_flick] .p-fl{animation:pg-flick .7s ease-in-out}
+@keyframes pg-flick{0%,100%{transform:rotate(0)}30%{transform:rotate(52deg)}50%{transform:rotate(30deg)}70%{transform:rotate(48deg)}}
+#penguin-character[data-a=m_turn] .pf{animation:pg-turn .26s ease-out}
+@keyframes pg-turn{0%{transform:scale(.86,1.04)}100%{transform:scale(1,1)}}
+#penguin-character[data-a=m_brake] .pf{animation:pg-brake .24s ease-out}
+@keyframes pg-brake{0%{transform:rotate(-5deg) translateX(1px)}100%{transform:rotate(0) translateX(0)}}
+/* ===== Cổng thời gian ===== */
+.pg-portal{position:absolute;width:48px;height:68px;transform:scale(0);opacity:0;filter:drop-shadow(0 0 6px #38d5ff);will-change:transform}
+.pg-portal svg{width:100%;height:100%;overflow:visible}
+.pg-portal .swirl{transform-origin:0 0;animation:pg-swirl 1.8s linear infinite}
+.pg-portal.charge .swirl{animation-duration:.5s}
+@keyframes pg-swirl{to{transform:rotate(-360deg)}}
+.pg-spark,.pg-flash,.pg-ring{position:absolute;z-index:7;pointer-events:none;font-style:normal}
+.pg-spark{margin:-2px 0 0;border-radius:9px;transform-origin:0 50%;background:#38cfff;box-shadow:0 0 9px 2px rgba(56,207,255,.8)}
+.pg-flash{width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,#8df3ff 40%,rgba(34,184,255,0) 70%)}
+.pg-ring{box-sizing:border-box;translate:-50% -50%;border:0 solid #5fdcff;border-radius:50%;box-shadow:0 0 18px 3px rgba(56,207,255,.7),inset 0 0 18px rgba(56,207,255,.6)}
+/* Lời thoại của nhân vật: 1 kiểu duy nhất, cùng ngôn ngữ với pill đen trên thanh tab */
+.pg-say{position:absolute;z-index:6;box-sizing:border-box;min-width:19px;height:19px;padding:0 8px;border-radius:10px;background:#0f172a;color:#fff;box-shadow:0 0 0 1.5px #fff,0 4px 12px rgba(15,23,42,.22);font:700 11px/19px 'Plus Jakarta Sans',system-ui,sans-serif;font-style:normal;letter-spacing:0;text-align:center;white-space:nowrap;pointer-events:none;transform-origin:12px 100%;animation:pg-say-in .28s cubic-bezier(.34,1.56,.64,1) both}
+.pg-say::after{content:'';position:absolute;left:6px;bottom:-3px;width:7px;height:7px;border-radius:1px 1px 3px 1px;background:inherit;transform:rotate(45deg);z-index:-1}
+.pg-say.left{transform-origin:calc(100% - 12px) 100%}
+.pg-say.left::after{left:auto;right:6px}
+.pg-say.urgent{background:#dc2626}
+#penguin-character .pg-bub{left:14px;top:-19px;animation:pg-say-in .28s cubic-bezier(.34,1.56,.64,1) both,pg-say-out .2s 1.15s ease-in forwards}
+#penguin-character .pg-bub.left{left:auto;right:14px}
+#penguin-character .pg-bub.side{left:30px;top:1px;transform-origin:0 50%}
+#penguin-character .pg-bub.side::after{left:-3px;right:auto;bottom:6px}
+#penguin-character .pg-bub.side.left{left:auto;right:30px;transform-origin:100% 50%}
+#penguin-character .pg-bub.side.left::after{left:auto;right:-3px}
+@keyframes pg-say-in{from{opacity:0;translate:0 4px;scale:.6}to{opacity:1;translate:0 0;scale:1}}
+@keyframes pg-say-out{to{opacity:0;translate:0 -4px}}
+@media (prefers-reduced-motion:reduce){.pg-say,#penguin-character .pg-bub{animation:none}}
+#penguin-character.pg-blink .p-eyes{animation:none!important;transform:scaleY(.1);transform-origin:20px 14px}
+/* ===== Người tuyết ===== */
+.pg-snowpart{position:absolute;overflow:visible}
+#penguin-world .pg-snowball{position:absolute;left:0;top:0;z-index:5;pointer-events:none}
+.pg-snowball svg{position:absolute;left:-5.5556%;top:-5.5556%;width:111.1111%;height:111.1111%;max-width:none;overflow:visible}
+#penguin-world .pg-snowitem{position:absolute;left:0;top:0;z-index:6;pointer-events:none}
+.pg-snowitem svg{display:block;width:100%;height:100%;overflow:visible}
+#penguin-character[data-a=carry] .p-fl{transform:rotate(-45deg)}
+#penguin-character[data-a=carry] .p-fr{transform:rotate(-95deg)}
+#penguin-character[data-a=carry_low] .p-fl{transform:rotate(-20deg)}
+#penguin-character[data-a=carry_low] .p-fr{transform:rotate(-45deg)}
+#penguin-character.pg-moving[data-a^=carry] .pf{animation:pg-bob .5s ease-in-out infinite}
+#penguin-character.pg-moving[data-a^=carry] .fl{animation:pg-step .5s infinite}
+#penguin-character.pg-moving[data-a^=carry] .fr{animation:pg-step .5s -.25s infinite}
+
+/* ===== Trang phục theo mùa (seasonal.js đặt data-pg-costume trên <html>) ===== */
+#penguin-character [class^="c-"]:not(.c-hat){display:none}
+html[data-pg-costume="tet"] #penguin-character .c-tet,
+html[data-pg-costume="newyear"] #penguin-character .c-newyear,
+html[data-pg-costume="midautumn"] #penguin-character .c-midautumn,
+html[data-pg-costume="hungvuong"] #penguin-character .c-hungvuong,
+html[data-pg-costume="vulan"] #penguin-character .c-vulan,
+html[data-pg-costume="ongtao"] #penguin-character .c-ongtao,
+html[data-pg-costume="holiday"] #penguin-character .c-holiday,
+html[data-pg-costume="halloween"] #penguin-character .c-halloween,
+html[data-pg-costume="birthday"] #penguin-character .c-birthday,
+html[data-pg-costume="xmas"] #penguin-character .c-xmas{display:inline}
+/* đang đội mũ lễ thì cất mũ bảo hộ lúc xây thang */
+html[data-pg-costume="tet"] #penguin-character .p-hat,
+html[data-pg-costume="newyear"] #penguin-character .p-hat,
+html[data-pg-costume="midautumn"] #penguin-character .p-hat,
+html[data-pg-costume="hungvuong"] #penguin-character .p-hat,
+html[data-pg-costume="vulan"] #penguin-character .p-hat,
+html[data-pg-costume="ongtao"] #penguin-character .p-hat,
+html[data-pg-costume="holiday"] #penguin-character .p-hat,
+html[data-pg-costume="halloween"] #penguin-character .p-hat,
+html[data-pg-costume="birthday"] #penguin-character .p-hat,
+html[data-pg-costume="xmas"] #penguin-character .p-hat{display:none}
+#penguin-character[data-a=belly] .c-hat{transform-box:view-box;transform-origin:20px 24px;transform:scale(.87,1.25)}
