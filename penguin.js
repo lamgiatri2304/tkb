@@ -1623,8 +1623,10 @@
             const sx = px + S / 2 + d * CAN_X, sy = pfy - CAN_Y, DUR = 2300; let acc = 0, kp = 0;
             icEl.style.transformOrigin = '50% 92%';
             grow = icEl.animate([{ scale: 1 }, { scale: 1.22 }], { duration: DUR + 300, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });   // mầm phồng dần
-            await tween(t, DUR, k => {
-                const dt = (k - kp) * DUR / 1000; kp = k; acc += dt * 30;
+            const TAIL = 600;   // thêm thời gian cho giọt cuối bay tới mầm (dài hơn tau tối đa .56s)
+            await tween(t, DUR + TAIL, k => {
+                const now = k * (DUR + TAIL), dt = (now - kp) / 1000; kp = now;
+                if (now <= DUR) acc += dt * 30;                                                 // hết DUR thì ngừng vẩy
                 while (acc >= 1) {                                                              // vẩy nước: mỗi giọt bay theo vòng cung chạm đúng một điểm trên mầm
                     acc -= 1;
                     const T = { x: ic.l + ic.w * rf(.3, .75), y: ic.t + ic.h * rf(.25, .8) }, tau = rf(.38, .56);
@@ -1637,7 +1639,6 @@
                     else p.dr.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)';
                 }
             });
-            await wait(t, 350);
             grow.cancel(); grow = null;
             icEl.animate([{ scale: 1.22 }, { scale: .92, offset: .32 }, { scale: 1.07, offset: .62 }, { scale: .99, offset: .84 }, { scale: 1 }], { duration: 720, easing: 'ease-out' });   // nảy một nhịp
             setA('watch'); gaze(-1.6, -1); await wait(t, 1000); gaze(0, 0); setA('idle');
