@@ -13,8 +13,9 @@
             tired: 20, wake: .85, restMax: 300000, nodeBoost: 14, starMs: [10000, 15000], pileMax: 28,
             rates: {                                     // năng lượng / giây theo tư thế (âm = tiêu hao, dương = hồi)
                 walk: -.25, run: -.5, climb: -.9, build: -.9, jump: -.6, celebrate: -.5, slide: -.5, wave: -.1,
-                idle: .02, look: .02, read: .02, fish: .03, eat: .05, sit: .06, focus: .02,
+                idle: .02, watch: .03, look: .02, read: .02, fish: .03, eat: .05, sit: .06, focus: .02,
                 fold: .2, tired: .03, sleep: .6, tea: .12, belly: -.6, count: .02, scratch: .02, shake: .02,         // gấp sao (hồi nhanh), mệt, ngủ
+                juggle: -.5, moon: -.4, balance: -.3,
                 decay: .03                               // hạ dần khi đang vượt trần (sau Pomodoro / hoàn thành node)
             }
         },
@@ -22,6 +23,12 @@
         wave: { away: 15000, p: 0.4, cool: 20 * 60000 },
         fish: { windows: [['10:00', '11:30'], ['15:00', '15:30'], ['17:30', '19:30']], perWindow: [1, 2], graceMin: 3 },   // khung giờ câu cá; mỗi khung 1–2 lần (mỗi lần = câu + ăn 1 con cá)
         pomo: { countdown: 10, teaFirstMs: [5000, 9000], teaAgainMs: [100000, 150000], teaMs: [16000, 24000], timeSel: '' },   // timeSel: selector CSS của chữ mm:ss nếu tự dò không ra
+        personality: {                                       // chỉnh tính cách ở đây
+            enabled: true, moodMs: [35000, 100000], recentLimit: 8, seqChance: .06, microChance: .6,
+            moveGap: 1,                                          // số lượt tại chỗ tối thiểu giữa hai lần đi
+            groups: { stationary: 14, absurd: 34, locomotion: 40, special: 12 },
+            rest: { stationary: [1500, 4000], absurd: [2000, 4500], locomotion: [3000, 7000], special: [6000, 12000], relaxed: [3000, 7000] }
+        },
         quirk: 0.3,                                          // xác suất mỗi lần chọn hành vi rơi vào nhóm cử chỉ nhỏ (gãi đầu, giũ người, hắt hơi, đuổi tuyết, trượt bụng)
         night: { startH: 23, startR: 120, wakeH: 5, wakeR: 120 },   // random phút cộng thêm
         nap: { startH: 11, startR: 120, dMin: 20, dMax: 35 },
@@ -83,7 +90,7 @@
     function newTask() { abort(); return (cur = { dead: false, timers: new Set(), rej: new Set() }); }
     function abort() {
         if (porting || !cur) return;          // đang diễn cổng thời gian: không cho hành động khác cắt ngang
-        cur.dead = true; cur.timers.forEach(clearTimeout); cur.rej.forEach(f => f()); cur = null;
+        cancelPose(); lastAct = null; cur.dead = true; cur.timers.forEach(clearTimeout); cur.rej.forEach(f => f()); cur = null;
     }
     let disabled = false;                                   // tắt nhân vật từ Cài đặt: không chạy hành động nào nữa
     function run(fn) {
@@ -115,11 +122,13 @@
         waits.forEach(w => { if (w.id) { clearTimeout(w.id); w.id = 0; w.left = Math.max(0, w.left - (frozenAt - w.at)); } });
         if (world) world.classList.add('pg-off');
         Phys.reset(); SubFx.end();
+        if (poseJob) poseJob.anims.forEach(x => x.pause());
     }
     function thaw() {                                       // tab hiện lại: chạy tiếp phần còn lại của từng bộ đếm
         if (!frozen) return; frozen = false; frozenTotal += performance.now() - frozenAt;
         if (world) world.classList.remove('pg-off');
         waits.forEach(w => w.arm());
+        if (poseJob) poseJob.anims.forEach(x => x.play());
     }
 
     /* ---------- Physics: lớp vật lý nền (trọng lực · va chạm đỉnh khối · lò xo · độ nén ∝ độ cao rơi) ----------
@@ -313,8 +322,38 @@
         '<path d="M23.4 27.4 Q27 27 27 29.8 Q27 32.2 23.2 31.8" fill="none" stroke="#7fc4b5" stroke-width="1.2" stroke-linecap="round"/><path d="M16.2 26 H23.8 V30 Q23.8 33 20 33 Q16.2 33 16.2 30Z" fill="#c9eee6" stroke="#7fc4b5" stroke-width=".8" stroke-linejoin="round"/>' +
         '<ellipse cx="20" cy="26" rx="3.8" ry="1" fill="#b45309"/><path d="M17 29.6 H23" stroke="#fff" stroke-opacity=".85" stroke-width="1.2" stroke-linecap="round"/></g>' +
         '<g class="p-blanket"><path d="M5 25 Q12 21.5 20 23 Q28 21.5 35 25 Q37.8 31 35.6 37.2 Q33 39.6 30 38 Q27 40.2 24 38.6 Q21 40.4 18 38.6 Q15 40.2 12 38.6 Q8 39.6 5.4 37.2 Q2.2 31 5 25Z" fill="#c9eee6" stroke="#9fd8cb" stroke-width=".8" stroke-linejoin="round"/><path d="M6.2 26.6 Q20 22.4 33.8 26.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.7" stroke-linecap="round"/><path d="M9 33 Q20 36.2 31 33" fill="none" stroke="#9fd8cb" stroke-opacity=".7" stroke-width=".8" stroke-linecap="round"/><g fill="#fff"><circle cx="11" cy="30.5" r="1.2"/><circle cx="21" cy="31" r="1.2"/><circle cx="29" cy="29.5" r="1.2"/><circle cx="16" cy="35.5" r="1"/><circle cx="26" cy="35.8" r="1"/></g></g>' +
-        '<g class="p-conf"><rect class="k" x="5" y="2" width="2.4" height="1.3" fill="#f87171" style="animation-delay:-.1s"/><rect class="k" x="12" y="-2" width="2.4" height="1.3" fill="#60a5fa" style="animation-delay:-.5s"/><rect class="k" x="29" y="0" width="2.4" height="1.3" fill="#fbbf24" style="animation-delay:-.3s"/><rect class="k" x="35" y="4" width="2.4" height="1.3" fill="#34d399" style="animation-delay:-.7s"/><rect class="k" x="22" y="-3" width="2.4" height="1.3" fill="#a78bfa" style="animation-delay:-.9s"/><rect class="k" x="1" y="9" width="2.4" height="1.3" fill="#94a3b8" style="animation-delay:-.2s"/></g></svg>';
+        '<g class="p-broom"><path d="M33 20L43 35" stroke="#a9713d" stroke-width="2.2" stroke-linecap="round"/><path d="M41 34L45 32L49 39.500L39 39.500Z" fill="#eab34a" stroke="#b7791f" stroke-width=".8"/><path d="M29 19Q34 19 37.5 25Q38.5 29 35 29Q31 27.5 29 23Z" fill="url(#pgFr)"/></g><g class="p-brolly"><path d="M30-17V30q0 3-3 2.5" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/><path class="up" d="M7-1Q9-14 30-14T53-1q-5.75-3.5-11.5 0q-5.75-3.5-11.5 0q-5.75-3.5-11.5 0q-5.75-3.5-11.5 0Z" fill="#22c55e" stroke="#15803d" stroke-width=".8"/><path class="flip" d="M7-14Q11 0 30 0T53-14q-8 6-14 5q-8 5-16 0q-6 1-14-5Z" fill="#22c55e" stroke="#15803d" stroke-width=".8"/><path d="M29 19Q31.5 20 32 26Q31.5 30 28.5 29Q27.5 26 29 19Z" fill="url(#pgFr)"/></g><g class="p-conf"><rect class="k" x="5" y="2" width="2.4" height="1.3" fill="#f87171" style="animation-delay:-.1s"/><rect class="k" x="12" y="-2" width="2.4" height="1.3" fill="#60a5fa" style="animation-delay:-.5s"/><rect class="k" x="29" y="0" width="2.4" height="1.3" fill="#fbbf24" style="animation-delay:-.3s"/><rect class="k" x="35" y="4" width="2.4" height="1.3" fill="#34d399" style="animation-delay:-.7s"/><rect class="k" x="22" y="-3" width="2.4" height="1.3" fill="#a78bfa" style="animation-delay:-.9s"/><rect class="k" x="1" y="9" width="2.4" height="1.3" fill="#94a3b8" style="animation-delay:-.2s"/></g></svg>';
     const setA = a => { el.dataset.a = a; };
+    /* ---------- Pose Transition Engine: chỉ dùng ở điểm bàn giao; setA() vẫn đổi ngay như cũ ---------- */
+    const POSE_PARTS = '.pf, .p-fl, .p-fr, .fl, .fr, .p-face';
+    let poseJob = null;
+    const cancelPose = () => {
+        const j = poseJob; if (!j) return; poseJob = null;
+        j.anims.forEach(x => x.cancel());
+        j.saved.forEach(([n, tr, ps]) => { n.style.animationPlayState = ps; void getComputedStyle(n).transform; n.style.transition = tr; });
+    };
+    const poseMs = (from, to) => from === 'sit' ? 420 : to === 'sit' ? 380 : /^(dizzy|land)$/.test(to) ? 130
+        : /^(walk|run|moon|m_brake)$/.test(from) ? 250 : from === 'crouch' ? 340 : /^(celebrate|wave|cheer_sit)$/.test(from) ? 320 : 210;
+    async function transitionPose(t, to, reset) {           // reset: dọn inline style SAU khi đã chụp tư thế cũ
+        cancelPose();
+        const from = el.dataset.a;
+        if (CFG.reduced || t.dead || !el.animate) { if (reset) reset(); setA(to); return; }
+        const nodes = [].slice.call(el.querySelectorAll(POSE_PARTS)), old = nodes.map(n => getComputedStyle(n).transform);
+        if (reset) reset();
+        const job = poseJob = { anims: [], saved: nodes.map(n => [n, n.style.transition, n.style.animationPlayState]) };
+        nodes.forEach(n => { n.style.transition = 'none'; n.style.animationPlayState = 'paused'; });   // keyframes mới đứng ở frame đầu
+        setA(to);
+        const ms = poseMs(from, to);
+        nodes.forEach((n, i) => {
+            const end = getComputedStyle(n).transform;
+            if (end === old[i]) return;
+            const x = n.animate([{ transform: old[i] }, { transform: end }], { duration: ms, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
+            if (frozen) x.pause();
+            job.anims.push(x);
+        });
+        try { if (job.anims.length) await wait(t, ms); }
+        finally { if (poseJob === job) cancelPose(); }
+    }
     const crouch = async (t, ms) => { if (CFG.reduced) return; setA('crouch'); await wait(t, ms || 110); };   // nhún lấy đà
     const land = async t => { const fh = Phys.consume(); if (fh) Phys.touch(px + S / 2, pfy, fh); if (CFG.reduced) return; setA('land'); await wait(t, 300); };                  // tiếp đất: nén rồi bật lại
     const setDir = d => { dir = d; dEl.style.transform = d < 0 ? 'scaleX(-1)' : ''; };
@@ -371,7 +410,7 @@
         await tween(t, pr.T * 1000, k => { px = x0 + nd * pr.at(k * pr.T); place(); footprint(nd); });
         px = x0 + d; place();
         if (!CFG.reduced && !fast && Math.abs(d) > 70) { setA('m_brake'); await wait(t, 200); }   // dừng sau quãng dài: ngả người ra sau lấy thăng bằng
-        setA('idle');
+        await transitionPose(t, 'idle');
     }
     async function hop(t, tx, ty, dur, arc) {
         const x0 = px, y0 = pfy;
@@ -569,6 +608,10 @@
         fishForce = 0;
         run(async t => { await fishSeq(t, forced, ent); await life(t); }); return true;
     }
+    /* ---------- Biến thể hiếm của trò cũ ---------- */
+    let forceVar = '';                                      // test() ép một biến thể xảy ra
+    const luck = (name, p) => forceVar === name || (!forceVar && Math.random() < p);
+    const SLIPPER = '<ellipse cx="7" cy="0" rx="7.5" ry="4" fill="#38bdf8" stroke="#0369a1" stroke-width=".8"/><path d="M3 0L9 -3M3 0L9 3" fill="none" stroke="#ef4444" stroke-width="1.4" stroke-linecap="round"/>';
     async function fishSeq(t, test, ent) {                  // test = true: không đụng tới lịch trong ngày
         fishing = true; let ok = false, lakeEl = null, rodEl = null;
         try {
@@ -590,6 +633,7 @@
             setA('fish'); await wait(t, 500);
             world.insertAdjacentHTML('beforeend', rodSvg(env.W, env.H)); rodEl = world.lastElementChild;
             const q = s => rodEl.querySelector(s), at = (n, o) => { for (const k in o) n.setAttribute(k, o[k]); };
+            const shoe = luck('slipper', .15); if (shoe) q('.fh').innerHTML = SLIPPER;   // câu trúng dép
             const hand = [cxP + sd * 14, pfy - 15], tip = [cxP + sd * 30, pfy - 36], st = { hx: c, hy: hy0, f: null };
             const paint = () => {
                 at(q('.rod'), { x1: hand[0], y1: hand[1], x2: tip[0], y2: tip[1] });
@@ -611,11 +655,18 @@
                 st.f = { x: c + (ex - c) * e, y: hy0 + (ey - hy0) * e - Math.sin(Math.PI * e) * 20, a: 80 + Math.sin(k * 28) * 24, s: .4 + .75 * Math.min(1, k * 4) };
                 st.hx = st.f.x; st.hy = st.f.y; paint();
             });
+            if (shoe) {                                     // nhìn chiếc dép → "?" → "…" → quăng đi → ngồi buồn
+                setA('watch'); gaze(2.2, -1); bubble('?'); await wait(t, 1300); bubble('…'); await wait(t, 1100); gaze(0, 0);
+                setA('wave'); const fx = clamp(ex - sd * 90, 4, env.W - 16);
+                await tween(t, 800, k => { st.f = { x: ex + (fx - ex) * k, y: ey + (gy - 4 - ey) * k - Math.sin(Math.PI * k) * 18, a: 80 - sd * 500 * k, s: 1.1 }; st.hx = tip[0]; st.hy = tip[1] + 8; paint(); });
+                rodEl.style.opacity = 0; setA('sit'); bubble('…'); await wait(t, 1800);
+            } else {
             /* 5. nuốt cá */
             setA('gulp');
             await tween(t, 380, k => { st.f.x = ex + (mx - ex) * k; st.f.y = ey + (my - ey) * k; st.f.s = 1.15 - .9 * k; st.f.a = 80 + 10 * k; st.hx = st.f.x; st.hy = st.f.y; paint(); });
             st.f = null; paint(); rodEl.style.opacity = 0;                                                          // cất cần
             setA('eat'); bubble('♪'); await wait(t, 1700);
+            }
             /* 6. lỗ liền lại, hồ tan */
             hole.style.setProperty('--h', 0); await wait(t, 450);
             lakeEl.classList.add('out'); setA('stretch'); await wait(t, 1300); setA('idle');
@@ -688,7 +739,12 @@
     function clearClip() { hiding = false; if (world) world.style.clipPath = ''; }
     /* Mọi lời thoại (bóng nhanh khi sinh hoạt + lời ở cổng thời gian) dùng chung 1 kiểu .pg-say */
     function speechNode(txt, tone) {
-        const b = document.createElement('span'); b.className = 'pg-say' + (tone ? ' ' + tone : ''); b.textContent = txt; return b;
+        const b = document.createElement('span'); b.className = 'pg-say' + (tone ? ' ' + tone : ''); b.textContent = txt;
+        if (!/[\p{L}\p{N}]/u.test(txt) || /^z+$/i.test(txt)) {      // chỉ có dấu câu / ký hiệu → không đóng hộp, tô màu nổi bật
+            b.classList.add('pg-mark');
+            b.dataset.m = /[?!]{2}/.test(txt) ? 'wow' : txt.includes('!') ? 'bang' : txt.includes('?') ? 'ask' : /[♪★]/.test(txt) ? 'joy' : 'calm';
+        }
+        return b;
     }
     let bubEl = null, bubT = 0;
     function bubble(txt, tone) {                            // luôn chỉ 1 bóng thoại: cái mới thay cái cũ, không chồng chữ
@@ -856,15 +912,40 @@
     function onNodeDone() {                                 // hoàn thành một node
         readPlanner(); MIND.hype = Date.now() + 20000; MIND.energy = Math.min(100, MIND.energy + CFG.mind.nodeBoost); saveEnergy(); react(MIND.energy < 35 ? cheerSit : cheer);
     }
-    function setMode(m) {                                   // 'normal' | 'focus' (giờ nghỉ Pomodoro = sinh hoạt bình thường)
+    const FOCUS_GRACE = 5000;                                // cho hành động đang dở tối đa 5s để tự kết thúc
+    let resting = false, focusing = false, graceId = 0;      // resting: đang trong quãng nghỉ · focusing: đã vào dáng tập trung
+    const interruptible = () => !(gazing || asleep || demoing);
+    async function toFocus(t) {                              // chuyển từ từ: đứng dậy/xuống đất → khuỵu gối → ngồi → tập trung
+        if (perch) await leavePile(t); if (hiding) toGround(); await settle(t);
+        if (el.dataset.a !== 'sit') {
+            setA('idle'); gaze(0, 0); await wait(t, 700);
+            gaze(0, 2); setA('crouch'); await wait(t, 350);
+        }
+        setA('sit'); gaze(0, 0); await wait(t, 1200);
+        await life(t);
+    }
+    function setMode(m) {                                    // 'normal' | 'focus' (giờ nghỉ Pomodoro = sinh hoạt bình thường)
         if (m === MIND.mode) return;
-        MIND.mode = m;
-        if (gazing || asleep || demoing) return;
-        run(async t => { if (perch) await leavePile(t); if (hiding) toGround(); await settle(t); await life(t); });
+        MIND.mode = m; clearTimeout(graceId);
+        const wasFocusing = focusing; focusing = false;
+        if (!interruptible()) return;
+        if (m !== 'focus') {
+            if (!wasFocusing && cur) return;                 // tắt Pomodoro khi chim chưa kịp ngồi: cứ làm tiếp việc đang dở
+            run(async t => { if (perch) await leavePile(t); if (hiding) toGround(); await settle(t); await life(t); });
+            return;
+        }
+        if (!cur || resting) return run(toFocus);            // đang rảnh: ngồi xuống luôn, nhưng từ tốn
+        const task = cur;
+        const check = () => {
+            if (MIND.mode !== 'focus' || focusing || cur !== task || !interruptible()) return;
+            if (document.hidden) { graceId = setTimeout(check, 1000); return; }
+            run(toFocus);
+        };
+        graceId = setTimeout(check, FOCUS_GRACE);
     }
     async function focusSeq(t) {                            // Pomodoro đang chạy: ngồi tập trung, hạn chế di chuyển
         if (perch) await leavePile(t); if (hiding) toGround(); else if (onRail || stairs) await descend(t);
-        setA('focus'); await wait(t, rnd(20000, 40000));
+        focusing = true; setA('focus'); await wait(t, rnd(20000, 40000));
         if (Math.random() < .4) { setA('stretch'); await wait(t, 1700); }
     }
 
@@ -1116,6 +1197,16 @@
             done = true; savePiles();
             await walkTo(t, tx + side * (gap(22) + 8) - S / 2);
             setDir(-side); setA('cheer_sit'); bubble('⛄'); await wait(t, 2200);
+            const head = luck('headfall', .35) && pileEl.querySelector('[data-id="' + p.id + '"] .pg-snowpart:nth-child(2)');
+            if (head) {                                     // vừa khoe xong thì đầu người tuyết rụng → chim lắp lại
+                const fall = head.animate([{ translate: '0 0', rotate: '0deg' }, { translate: side * 7 + 'px -2px', rotate: side * 40 + 'deg', offset: .35 }, { translate: side * 17 + 'px 19px', rotate: side * 200 + 'deg' }], { duration: 750, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
+                try {
+                    await wait(t, 750); flakes(tx + side * 17, env.ground - 4, 6); setA('dizzy'); bubble('?!'); await wait(t, 1500);
+                    setA('look'); bubble('…'); await wait(t, 1100);
+                    await crouch(t, 300); setA('jump'); fall.reverse(); await hop(t, px, env.ground, 750, 16); await land(t);
+                    setA('watch'); await wait(t, 1200); bubble('♪'); await wait(t, 800);
+                } finally { fall.cancel(); }
+            }
         } finally {
             if (ball) ball.remove();
             pfy = env.ground; el.classList.remove('pg-moving'); place();
@@ -1123,11 +1214,25 @@
             if (!done && MIND.piles.indexOf(p) >= 0) removePile(p.id);          // bị ngắt giữa chừng: dọn người tuyết dở dang
         }
     }
+    async function starBonk(t, color) {                     // tung sao quá thẳng → rơi trúng đầu
+        const f = prop(world, 'pg-fly', '<svg viewBox="0 0 10 10"><path d="' + STAR_D + '" fill="' + color + '"/></svg>');
+        const x = px + S / 2 - 3.5, top = pfy - S;
+        const at = (dx, y, r) => { f.style.transform = 'translate(' + (x + dx).toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + r.toFixed(0) + 'deg)'; };
+        try {
+            setA('wave'); await tween(t, 450, k => at(0, pfy - 12 - (pfy - 12) * Math.sin(k * Math.PI / 2), k * 360));
+            setA('watch'); gaze(0, -2.2); await wait(t, 250);
+            await tween(t, 350, k => at(0, (top + 1) * k * k, 360));
+            gaze(0, 0); setA('dizzy'); bubble('!');
+            await tween(t, 600, k => at(dir * 18 * k, top + (pfy - 7 - top) * k * k - Math.sin(Math.PI * k) * 8, 360 + 400 * k));
+            await wait(t, 900); setA('scratch'); await wait(t, 1200);
+        } finally { f.remove(); }
+    }
     async function foldStar(t) {                            // 1 ngôi sao: dải giấy → thắt nút → quấn → bóp phồng
         const m = CFG.mind, dur = rnd(m.starMs[0], m.starMs[1]), c = STAR_COLORS[activePile(true).n % 6], split = [.18, .3, .34, .18];
         paperEl.style.setProperty('--pc', c);
         for (let s = 1; s <= 4; s++) { paperEl.dataset.s = s; await wait(t, dur * split[s - 1]); }
         paperEl.dataset.s = 0;
+        if (luck('starfall', .08)) { await starBonk(t, c); setA('fold'); }
         let p = activePile(true); await toss(t, c, p);
         if (MIND.piles.indexOf(p) < 0 || p.n >= CFG.mind.pileMax) p = activePile(true);   // đống bị nổ giữa chừng / đã đầy
         p.n++; MIND.stars++; store.set('stars_' + MIND.day, MIND.stars); savePiles(); renderPile(p);
@@ -1177,19 +1282,6 @@
             f.style.cssText = 'left:' + (x + rf(-3, 3)).toFixed(1) + 'px;top:' + (y + rf(-3, 3)).toFixed(1) + 'px;--dx:' + (sx * rf(.4, 1)).toFixed(1) + 'px;--dy:' + (sy + rf(-6, 8)).toFixed(1) + 'px';
             world.appendChild(f); setTimeout(() => f.remove(), 950);
         }
-    }
-    function pickQuirk(e) {                                 // chọn 1 cử chỉ nhỏ; trọng số theo năng lượng / chỗ trống, né kiểu vừa làm
-        const L = [['scratch', 1], ['shake', 1], ['sneeze', .6]];
-        if (blockOK() && !CFG.reduced) L.push(['water', 2.5], ['gear', 2.5]);                 // tương tác với icon mầm cây / bánh răng cài đặt
-        if (subOK()) L.push(['slip', 2.2], ['lean', 1.2], ['snowword', 1.2]);   // tương tác với chữ subtitle
-        if (!CFG.reduced) {
-            if (env.W >= 260 && env.ground >= 34) L.push(['snow', e > .25 ? 2.5 : .8]);
-            if (e > .35 && Math.max(env.maxX - px, px - env.minX) >= 150) L.push(['belly', 4 * e]);
-        }
-        const ws = L.map(x => recent.includes(x[0]) ? x[1] * .3 : x[1]);
-        let r = Math.random() * ws.reduce((a, b) => a + b, 0);
-        for (let i = 0; i < L.length; i++) if ((r -= ws[i]) < 0) return L[i][0];
-        return null;
     }
     async function scratchSeq(t) {                          // gãi đầu: nghiêng đầu, cánh gãi liên hồi, hơi ngơ ngác
         setDir(Math.random() < .5 ? -1 : 1); bubble('?');
@@ -1671,7 +1763,643 @@
         } finally { /* WAAPI tự trả bánh răng về như cũ khi hết hiệu ứng; huỷ giữa chừng thì bỏ ngay */ if (t.dead) { if (spin) spin.cancel(); if (nud) nud.cancel(); } }
     }
 
-    const ACTIONS = { water: waterSeq, gear: gearSeq, bounce: bounceAct, dangle: dangleAct, ride: rideAct, slip: slipSeq, lean: leanSeq, snowword: snowWordSeq, tea: teaSeq, snowman: buildSnowman, scratch: scratchSeq, shake: shakeSeq, sneeze: sneezeSeq, snow: snowChase, belly: bellySlide };
+    /* ---------- Ngủ gật đứng · Quét tuyết · Che ô ---------- */
+    async function ready(t) { await settle(t); if (hiding) toGround(); env = measure(); pfy = env.ground; rot = 0; place(); }
+    const roomDir = () => (env.maxX - px >= px - env.minX ? 1 : -1);
+    function prop(parent, cls, html) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html || ''; parent.appendChild(d); return d; }
+
+    async function dozeSeq(t) {                             // gật gù → đổ sấp → bật dậy → ngó xem có ai thấy không
+        await ready(t); setDir(roomDir());
+        setA('doze'); bubble('z'); await wait(t, 3600);
+        setA('faceplant'); await wait(t, 720); spray(px + S / 2 + dir * 14, pfy - 3, 6, dir * 14, -8); await wait(t, 1000);
+        setA('rise'); await wait(t, 700); setA('jump'); bubble('!'); await wait(t, 600); await land(t);
+        const d = dir;
+        for (const s of [-d, d]) { setDir(s); setA('watch'); gaze(2.2, 0); await wait(t, 550); }
+        gaze(0, 0); setA('stretch'); bubble('…'); await wait(t, 1500); await transitionPose(t, 'idle');
+    }
+
+    async function sweepSeq(t) {                            // quét tuyết thành đống gọn → hắt hơi → bay sạch
+        await ready(t);
+        const d = roomDir(), room = d > 0 ? env.maxX - px : px - env.minX, L = Math.min(90, room - 24);
+        if (L < 40) return void (outcome = 'skip'), void console.info('[PenguinPet] sweep: không đủ chỗ để quét');
+        setDir(d);
+        let heap = null;
+        try {
+            heap = prop(stairsEl, 'pg-heap'); heap.style.top = (pfy - 8) + 'px';
+            const x0 = px, hx = k => x0 + S / 2 + d * (22 + L * k) - 8;
+            let last = 0;
+            setA('sweep');
+            await tween(t, 3600, k => {
+                px = x0 + d * L * k; place();
+                heap.style.left = hx(k).toFixed(1) + 'px'; heap.style.transform = 'scale(' + (.25 + .75 * k).toFixed(2) + ')';
+                if (k - last > .13) { last = k; spray(px + S / 2 + d * 18, pfy - 3, 2, d * 9, -5); }
+            });
+            setA('look'); bubble('♪'); await wait(t, 1400);    // ngắm thành quả
+            setA('sneeze_pre'); bubble('…'); await wait(t, 950);
+            setA('sneeze'); bubble('Hắt xì!'); heap.remove(); spray(hx(1) + 8, pfy - 5, 18, d * 30, -14);
+            await wait(t, 800); setA('watch'); gaze(2.2, .8); await wait(t, 1500); gaze(0, 0);
+            setA('tired'); bubble('…'); await wait(t, 1600); setA('idle');
+        } finally { if (heap) heap.remove(); }
+    }
+
+    const BROLLY = '<svg viewBox="5 -17 50 50" width="35" height="35"><path d="M30-17V30q0 3-3 2.5" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/><path class="up" d="M7-1Q9-14 30-14T53-1q-5.75-3.5-11.5 0q-5.75-3.5-11.5 0q-5.75-3.5-11.5 0q-5.75-3.5-11.5 0Z" fill="#22c55e" stroke="#15803d" stroke-width=".8"/><path class="flip" d="M7-14Q11 0 30 0T53-14q-8 6-14 5q-8 5-16 0q-6 1-14-5Z" fill="#22c55e" stroke="#15803d" stroke-width=".8"/></svg>';
+    async function umbrellaSeq(t) {                         // tuyết rơi → che ô → gió lật ô, kéo trượt → ô bay mất
+        await ready(t);
+        if (env.ground < 40) return void console.info('[PenguinPet] umbrella: header quá thấp');
+        const d = roomDir(), room = d > 0 ? env.maxX - px : px - env.minX, L = Math.min(100, room - 4);
+        setDir(d);
+        let fly = null;
+        const snow = n => { for (let i = 0; i < n; i++) flakes(px + rf(-20, 45), rf(0, 12), 1); };
+        try {
+            bubble('!'); setA('watch'); gaze(0, -2.2); snow(5); await wait(t, 800); gaze(0, 0);
+            setA('idle'); el.dataset.um = 'on';
+            for (let i = 0; i < 6; i++) { snow(3); if (i === 2) bubble('♪'); await wait(t, 500); }
+            el.dataset.um = 'flip'; bubble('?!'); spray(px + S / 2 - d * 20, pfy - 20, 8, d * 40, -2); await wait(t, 500);
+            const x0 = px; setA('dizzy');
+            await tween(t, 1300, k => { px = x0 + d * Math.max(0, L) * k * k; rot = d * 14 * Math.sin(Math.PI * Math.min(1, k * 1.2)); place(); });
+            rot = 0; place();
+            const ux = d > 0 ? px + 3.5 : px - 10.5, uy = pfy - S - 12;
+            delete el.dataset.um;
+            fly = prop(world, 'pg-brolly flipped', BROLLY);
+            fly.firstChild.style.scale = d < 0 ? '-1 1' : '';
+            setA('watch'); gaze(2.2, -1.5);
+            await tween(t, 1100, k => { fly.style.transform = 'translate(' + (ux + d * 150 * k).toFixed(1) + 'px,' + (uy - 34 * k).toFixed(1) + 'px) rotate(' + (d * 500 * k).toFixed(0) + 'deg)'; fly.style.opacity = 1 - k * k; });
+            gaze(0, 0); setA('shiver'); await wait(t, 900);
+            setA('sneeze'); bubble('Hắt xì!'); await wait(t, 800); setA('idle');
+        } finally { delete el.dataset.um; if (fly) fly.remove(); rot = 0; place(); }
+    }
+    /* ---------- Tung hứng tuyết · Moonwalk · Đội cá ---------- */
+    const FUN = ['juggle', 'moonwalk', 'fishwalk'];
+    async function juggleSeq(t) {                           // tung 3 viên; viên cuối hay rơi trúng đầu
+        await ready(t); setDir(1);
+        const balls = [], cx = px + S / 2, hy = pfy - 11, top = Math.max(4, pfy - S - 17);
+        let cap = null, flips = [];
+        const freeFlips = () => flips.forEach(f => { f.style.animation = f.style.transition = f.style.transform = ''; });
+        const at = (i, x, y) => { balls[i].style.transform = 'translate(' + (x - 3.5).toFixed(1) + 'px,' + (y - 3.5).toFixed(1) + 'px)'; };
+        try {
+            for (let i = 0; i < 3; i++) { balls.push(prop(world, 'pg-juggle')); at(i, cx + (i === 1 ? 12 : -12), hy - (i === 2 ? 5 : 0)); }
+            setA('juggle'); await wait(t, 500);
+            // Cascade liên tục: bay (F) → nằm trong tay, võng nhẹ (D) → ném tiếp. Quả thứ 12 là cú tung cao kết màn.
+            const B = 260, F = 1.9 * B, D = 3 * B - F, LAST = 11, TOSS = 850, H = hy - top;
+            const head = pfy - S + 2, bonk = luck('snowbonk', .65);
+            outcome = bonk ? 'fail' : 'success';
+            const from = h => cx + (h ? 7 : -7), to = h => cx + (h ? 14 : -14);   // h: 0 tay trái, 1 tay phải
+            const fly = (m, f) => { const h = m % 2; return [from(h) + (to(1 - h) - from(h)) * f, hy - H * 4 * f * (1 - f)]; };
+            const carry = (m, u) => {                        // đỡ sau cú ném m: đường cong Hermite, không giật ở hai đầu
+                const h = m % 2, c = 1 - h, x0 = to(c), x1 = from(c), u2 = u * u, u3 = u2 * u;
+                const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = 3 * u2 - 2 * u3, h11 = u3 - u2;
+                const vx0 = (x0 - from(h)) * D / F, vx1 = (to(h) - x1) * D / F, vy = 4 * H * D / F * .3;
+                return [h00 * x0 + h10 * vx0 + h01 * x1 + h11 * vx1, hy + h10 * vy - h11 * vy];
+            };
+            flips = [].slice.call(el.querySelectorAll('.p-fl, .p-fr'));
+            flips.forEach(f => { f.style.animation = 'none'; f.style.transition = 'none'; });
+            let tossed = false;
+            const tip = el.querySelector('.p-tip');
+            const tipPos = () => { const a = tip.getBoundingClientRect(), w = world.getBoundingClientRect(); return [a.left + a.width / 2 - w.left, a.top + a.height / 2 - w.top]; };
+            await tween(t, LAST * B + TOSS, k => {
+                const ms = k * (LAST * B + TOSS);
+                for (let i = 0; i < 3; i++) {
+                    if (i === 2 && ms >= LAST * B) {         // cú tung cao, xuất phát đúng từ tay phải
+                        const q = (ms - LAST * B) / TOSS, y1 = bonk ? head : hy - 4;
+                        const end = bonk ? [cx, y1] : tipPos(), e2 = ease3(q);   // bắt được: đích là đầu cánh phải
+                        at(2, from(1) + (end[0] - from(1)) * e2, hy + (end[1] - hy) * q - (hy - 4) * 4 * q * (1 - q));
+                        continue;
+                    }
+                    if (ms < i * B) continue;                // chưa tới lượt: nằm yên trong tay
+                    let m = i + 3 * Math.floor((ms - i * B) / (3 * B));
+                    const stop = i === 1 && !bonk ? LAST - 1 : LAST;
+                    if (m >= stop) m -= 3;                   // hết lượt: giữ trong tay
+                    const e = ms - m * B;
+                    const p = e < F ? fly(m, e / F) : m + 3 >= (stop === LAST ? LAST + 1 : stop) ? [to(1 - m % 2), hy - (stop < LAST ? 5 : 0)] : carry(m, Math.min(1, (e - F) / D));
+                    at(i, p[0], p[1]);
+                }
+                flips.forEach(f => {                         // cánh chạy cùng nhịp với bóng
+                    const h = f.classList.contains('p-fr') ? 1 : 0;
+                    const beat = 60 - 22 * Math.cos(Math.PI * (ms - h * B + D / 2) / B);
+                    const a = 40 + (beat - 40) * Math.min(1, ms / B);
+                    let deg = (h ? -1 : 1) * a;
+                    if (!bonk && ms >= LAST * B) {          // tay phải giơ lên đón, tay trái giữ yên hai viên
+                        const u = Math.min(1, (ms - LAST * B) / (TOSS * .6));
+                        deg += ((h ? -115 : 50) - deg) * ease3(u);
+                    }
+                    f.style.transform = 'rotate(' + deg.toFixed(1) + 'deg)';
+                });
+                if (!tossed && ms >= LAST * B) { tossed = true; gaze(0, -2.2); setA('watch'); }
+            });
+            gaze(0, 0);
+            if (bonk) {
+                freeFlips();                                     // bộp! trúng đầu, tuyết dính lại
+                balls[2].remove(); spray(cx, head, 10, 16, -6); spray(cx, head, 10, -16, -6);
+                cap = prop(el.querySelector('.pf'), 'pg-cap');       // nằm trong thân chim → lắc theo chim
+                balls[0].remove(); balls[1].remove();
+                setA('dizzy'); bubble('?!'); await wait(t, 1500);
+                setA('shake'); await wait(t, 650);                  // tuyết vẫn lắc theo một lúc rồi mới văng ra
+                cap.remove(); spray(cx - 4, head, 6, -20, -5); spray(cx + 4, head, 6, 20, -5);
+                await shakeSeq(t);
+            } else {                                        // bắt được: khoe
+                for (let i = 0; i < 25; i++) { const h = tipPos(); at(2, h[0], h[1]); await wait(t, 40); }   // giữ trên tay ~1s cho rõ cú bắt
+                balls.forEach(b => b.remove()); freeFlips(); setA('celebrate'); bubble('♪'); await wait(t, 1800);
+            }
+            await transitionPose(t, 'idle');
+        } finally { freeFlips(); balls.forEach(b => b.remove()); if (cap) cap.remove(); }
+    }
+
+    const SHADES = '<g class="pg-shades" fill="#111827"><rect x="10.2" y="11.6" width="8.4" height="5" rx="2"/><rect x="21.4" y="11.6" width="8.4" height="5" rx="2"/><path d="M18 13h4" stroke="#111827" stroke-width="1.2"/><path d="M12 13l2.5-.4M23.2 13l2.5-.4" stroke="#fff" stroke-width=".8"/></g>';
+    async function moonwalkSeq(t) {                         // đeo kính, trượt lùi; đụng mép thì giả vờ không có gì
+        await ready(t);
+        const L = px - env.minX, R = env.maxX - px;
+        let back = L < R ? -1 : 1;                          // ưu tiên lùi về mép gần hơn
+        if ((back < 0 ? L : R) < 45) back = -back;
+        const room = back < 0 ? L : R, D = Math.min(room, 170), hit = room <= 170;
+        if (D < 30) { outcome = 'skip'; return; }
+        outcome = hit ? 'hit' : 'clean';
+        const face = el.querySelector('.p-face');
+        try {
+            setDir(-back); face.insertAdjacentHTML('beforeend', SHADES);
+            setA('m_tilt'); bubble('♪'); await wait(t, 900);
+            const x0 = px, n = Math.max(2, Math.round(D / 17));
+            setA('moon');
+            await tween(t, n * 440, k => {                  // mỗi nhịp: lướt một đoạn rồi khựng nhẹ
+                const p = k * n, i = Math.floor(p);
+                px = x0 + back * D * Math.min(1, (i + ease3(p - i)) / n); place();
+            });
+            if (hit) {
+                setA('dizzy'); bubble('!'); spray(px + S / 2 + back * 12, pfy - 12, 6, -back * 14, -6);
+                await wait(t, 450);
+                setA('look'); gaze(0, -1.5); bubble('♪'); await wait(t, 1800);        // huýt sáo, nhìn lơ đãng
+                setA('watch'); gaze(2.2, 0); await wait(t, 500);
+                setDir(back); await wait(t, 600); setDir(-back); gaze(0, 0);          // liếc xem có ai thấy không
+                setA('scratch'); await wait(t, 1100);
+            } else { setA('wave'); bubble('★'); await wait(t, 1500); }
+            await transitionPose(t, 'idle');
+        } finally { const s = face.querySelector('.pg-shades'); if (s) s.remove(); }
+    }
+
+    const FISH = '<svg viewBox="-1 -4 16 8" width="18" height="9"><ellipse cx="5" rx="5.5" ry="3" fill="#fb923c"/><ellipse cx="5" cy="1.2" rx="4.2" ry="1.3" fill="#fed7aa"/><path d="M9.5 0L14 -3.4V3.4Z" fill="#f97316"/><circle cx="2.2" cy="-.8" r=".7" fill="#1e293b"/></svg>';
+    let lastFishEnd = '';
+    async function fishWalkSeq(t) {                         // đội cá đi loạng choạng: bước, biến cố và cái kết đều ngẫu nhiên
+        await ready(t);
+        let d = roomDir();
+        const room = s => (s > 0 ? env.maxX - px : px - env.minX);
+        if (room(-d) >= 80 && Math.random() < .35) d = -d;  // đôi khi đi ngược hướng rộng nhất
+        if (room(d) < 40) { outcome = 'skip'; return; }
+        setDir(d);
+        let fish = null;
+        const [c1, c2, c3] = [['#fb923c', '#fed7aa', '#f97316'], ['#60a5fa', '#dbeafe', '#3b82f6'], ['#f472b6', '#fce7f3', '#ec4899'], ['#facc15', '#fef9c3', '#eab308']][rnd(0, 3)];
+        const size = rf(.85, 1.25);
+        const put = (x, y, a) => { fish.style.transform = 'translate(' + (x - 9).toFixed(1) + 'px,' + (y - 4.5).toFixed(1) + 'px) rotate(' + a.toFixed(0) + 'deg) scale(' + size.toFixed(2) + ')'; };
+        const top = () => ({ x: px + S / 2 + Math.sin(rot * Math.PI / 180) * S, y: pfy - S - 1 });
+        const balance = (ms, amp, fn) => {                  // hai sóng lệch pha nên mỗi lần quẫy một kiểu; êm ở đầu và cuối
+            const f1 = rf(45, 75), f2 = rf(90, 150), ph = rf(0, 6.28), side = Math.random() < .5 ? -1 : 1, turns = rnd(1, 2);
+            return tween(t, ms, k => {
+                const env01 = Math.sin(Math.PI * k), w = (Math.sin(k * ms / f1) * .7 + Math.sin(k * ms / f2 + ph) * .3) * env01;
+                if (fn) fn(k);
+                rot = side * Math.sin(k * Math.PI * turns) * amp * env01 * 7; place();
+                const h = top(); put(h.x + w * amp * 2.4, h.y - Math.abs(w) * amp * 2.4, w * amp * 26);
+            });
+        };
+        const flip = async () => {                          // cá bật lên lộn vòng rồi rơi lại đúng đầu
+            const high = rf(9, 16), spin = (Math.random() < .5 ? -1 : 1) * 360;
+            bubble('!'); gaze(0, -2.2);
+            await tween(t, rf(480, 620), k => { const h = top(); put(h.x, h.y - high * 4 * k * (1 - k), spin * k); });
+            gaze(0, 0);
+        };
+        const slide = async () => {                         // cá tuột sang một bên, chim nghiêng theo vớt lại
+            const side = Math.random() < .5 ? -1 : 1, far = rf(8, 12);
+            bubble('?!');
+            await tween(t, rf(650, 850), k => {
+                const q = Math.sin(Math.PI * k);
+                rot = side * q * 11; place();
+                const h = top(); put(h.x + side * far * q, h.y + 4 * q * q, side * 55 * q);
+            });
+        };
+        const turn = async () => {                          // quay đầu đi hướng khác
+            await balance(260, .3); d = -d; setDir(d); await balance(320, .5);
+        };
+        try {
+            fish = prop(world, 'pg-headfish', FISH.replace('#fb923c', c1).replace('#fed7aa', c2).replace('#f97316', c3));
+            setA('watch'); gaze(0, -2.2);
+            const sx = rf(-30, 30), spin = (Math.random() < .5 ? -1 : 1) * 360;
+            await tween(t, rf(500, 750), k => put(px + S / 2 + sx * (1 - k), -6 + (top().y + 6) * k * k, spin * k));
+            gaze(0, 0); setA('balance'); bubble(Math.random() < .5 ? '!' : '♪'); await wait(t, rf(400, 900));
+            const steps = rnd(3, 8);
+            let last = null;
+            for (let i = 0; i < steps; i++) {
+                if (room(d) < 8) { if (room(-d) < 8) break; await turn(); }
+                const x0 = px, len = Math.min(rf(6, 17), room(d)), amp = rf(.2, .5) + i * rf(.08, .18);
+                el.classList.add('pg-moving');
+                await balance(rf(380, 640), amp * .5, k => { px = x0 + d * len * ease3(k); });
+                el.classList.remove('pg-moving');
+                if (Math.random() < .7) await balance(rf(250, 800), amp);
+                const events = [flip, slide, turn].filter(f => f !== last && (f !== turn || room(-d) >= 30));
+                if (Math.random() < .35) { last = events[rnd(0, events.length - 1)]; await last(); }
+            }
+            await balance(rf(500, 900), rf(1.2, 1.7)); bubble('?!');
+            const ends = ['drop', 'gulp', 'slap'].filter(e => e !== lastFishEnd), end = ends[rnd(0, ends.length - 1)];
+            lastFishEnd = end; outcome = end;
+            const a = top(), side = Math.random() < .5 ? -1 : 1, gy = env.ground - 4;
+            rot = 0; place();
+            if (end === 'gulp') {                           // hất cá lên rồi đớp luôn
+                setA('watch'); gaze(0, -2.2);
+                await tween(t, 750, k => put(a.x, a.y - 22 * 4 * k * (1 - k) + 14 * k * k, side * (360 * k + 90 * k * k)));
+                fish.style.opacity = 0; gaze(0, 0);
+                setA('gulp'); await wait(t, 900);
+                setA('celebrate'); bubble('♪'); await wait(t, rf(1300, 1900));
+            } else {
+                const fx = clamp(a.x + side * rf(22, 40), 10, env.W - 10);
+                setA('dizzy');
+                if (end === 'slap') {                       // cá quẫy đuôi tát chim một cái rồi mới rơi
+                    await tween(t, 420, k => put(a.x + side * 15 * Math.sin(Math.PI * k), a.y + 9 * Math.sin(Math.PI * k), side * 360 * k));
+                    bubble('Bốp!'); spray(a.x, a.y + 8, 5, side * 14, -6, true);
+                    await wait(t, 160);
+                }
+                await tween(t, rf(520, 700), k => put(a.x + (fx - a.x) * k, a.y + (gy - a.y) * k * k - Math.sin(Math.PI * k) * 10, side * 260 * k));
+                setDir(side); setA('watch'); gaze(2.2, 1.2);
+                let x = fx;
+                const hops = rnd(2, 5), go = Math.random() < .7 ? side : -side;
+                for (let i = 0; i < hops; i++) {            // cá nảy đành đạch: số lần, độ cao, quãng nhảy khác nhau
+                    const x0 = x, x1 = clamp(x0 + go * rf(6, 14), 10, env.W - 10), high = rf(4, 11) * (1 - i / (hops + 1));
+                    topFlakes(x0, gy, 2, true);
+                    await tween(t, rf(260, 440), k => put(x0 + (x1 - x0) * k, gy - Math.sin(Math.PI * k) * high, Math.sin(k * Math.PI * 4) * 35));
+                    x = x1;
+                }
+                fish.style.transition = 'opacity .5s'; fish.style.opacity = 0;
+                await wait(t, 500); gaze(0, 0);
+                setA(Math.random() < .5 ? 'tired' : 'scratch'); bubble('…'); await wait(t, rf(1200, 2000));
+            }
+            await transitionPose(t, 'idle');
+        } finally { if (fish) fish.remove(); el.classList.remove('pg-moving'); rot = 0; gaze(0, 0); place(); }
+    }
+
+    const NEW3 = ['doze', 'sweep', 'umbrella'];
+    const VARIANTS = { slipper: t => fishSeq(t, true), headfall: buildSnowman, starfall: t => starBonk(t, '#fbbf24') };
+    function test(name) {                                   // test('variants') chạy cả 3 biến thể                                   // PenguinPet.test() chạy cả 3 · test('doze'|'sweep'|'umbrella') chạy 1
+        const list = !name ? NEW3 : name === 'variants' ? Object.keys(VARIANTS) : [name];
+        if (list.some(n => !NEW3.includes(n) && !VARIANTS[n])) return NEW3.concat(Object.keys(VARIANTS), 'variants');
+        if (asleep || demoing) { console.warn('[PenguinPet] Đang ngủ/demo: gọi PenguinPet.wake() hoặc PenguinPet.auto() trước'); return false; }
+        if (disabled || porting || !el) return false;
+        run(async t => {
+            for (const n of list) {
+                console.info('[PenguinPet] test: ' + n); await settle(t); if (hiding) toGround(); env = measure();
+                try { forceVar = VARIANTS[n] ? n : ''; await (VARIANTS[n] || ACTIONS[n])(t); } finally { forceVar = ''; }
+                setA('idle'); await wait(t, 900);
+            }
+            await life(t);
+        });
+        return true;
+    }
+
+    /* ---------- Nhóm A: đứng yên nhưng rất khó hiểu ---------- */
+    async function posed(t, body, seatedPose) {                         // chỉnh dáng bằng style trực tiếp; xong hoặc bị ngắt đều trả lại như cũ
+        await ready(t);
+        const used = new Set();
+        const pose = (sel, tf, sec) => el.querySelectorAll(sel).forEach(n => {
+            used.add(n); if (sel === '.p-face') { n.style.transformBox = 'view-box'; n.style.transformOrigin = '20px 16px'; } n.style.animation = 'none'; n.style.transition = 'transform ' + (sec || .35) + 's ease-in-out'; n.style.transform = tf;
+        });
+        const clearPose = () => used.forEach(n => { n.style.animation = n.style.transition = n.style.transform = n.style.transformBox = n.style.transformOrigin = ''; });
+        try { await transitionPose(t, seatedPose ? 'sit' : 'watch'); gaze(0, 0); await body(pose); await transitionPose(t, el.dataset.a === 'sit' ? 'sit' : 'idle', clearPose); }
+        finally { used.forEach(n => { n.style.animation = n.style.transition = n.style.transform = n.style.transformBox = n.style.transformOrigin = ''; }); el.classList.remove('pg-blink'); gaze(0, 0); }
+    }
+    const thinkSeq = t => posed(t, async pose => {          // khựng lại, ngẩng mặt, nghiêng trái 3s rồi nghiêng phải
+        await wait(t, 700);
+        gaze(0, -2); pose('.p-face', 'translateY(-1.8px)'); await wait(t, 600);
+        pose('.pf', 'rotate(-11deg)', .6); await wait(t, 3000);
+        pose('.pf', 'rotate(11deg)', .7); await wait(t, rnd(1500, 2500));
+        pose('.pf', ''); pose('.p-face', ''); gaze(0, 0); await wait(t, 500);
+    });
+    const stareSeq = t => posed(t, async pose => {          // nhìn thẳng người dùng 5–8s, chớp hai lần thật chậm
+        const slowBlink = async () => { pose('.p-eyes', 'scaleY(.08)', .45); await wait(t, 750); pose('.p-eyes', 'scaleY(1)', .45); await wait(t, 900); };
+        pose('.p-eyes', 'scaleY(1)');                       // tắt chớp mắt tự động
+        await wait(t, rnd(5000, 8000));
+        await slowBlink(); await slowBlink();
+        await wait(t, 500); setDir(-dir); await wait(t, 700);
+    });
+    const wingsSeq = t => posed(t, async pose => {          // phát hiện mình có cánh
+        setDir(1);
+        for (const [sel, a, x] of [['.p-fl', 112, -2.4], ['.p-fr', -112, 2.4]]) {
+            pose(sel, 'rotate(' + a + 'deg)', .6); gaze(x, 0); await wait(t, 1500);
+            pose(sel, 'rotate(0deg)', .5); gaze(0, 0); await wait(t, 600);
+        }
+        pose('.p-fl', 'rotate(88deg)', .7); pose('.p-fr', 'rotate(-88deg)', .7); await wait(t, 800);
+        gaze(-2.2, 0); await wait(t, 700); gaze(2.2, 0); await wait(t, 700);
+        gaze(0, -2); bubble('…'); await wait(t, 1600);
+        pose('.p-fl', 'rotate(0deg)', .6); pose('.p-fr', 'rotate(0deg)', .6); await wait(t, 700);
+    });
+    const feetSeq = t => posed(t, async pose => {           // kiểm tra từng chân, đứng một chân quá lâu thì loạng choạng
+        setDir(1); pose('.p-face', 'translateY(2px)');
+        gaze(-1.8, 2); await wait(t, 700);
+        pose('.fl', 'translate(-1.5px,-3px)'); await wait(t, 1300);
+        pose('.fl', ''); gaze(1.8, 2); await wait(t, 700);
+        pose('.fr', 'translate(1.5px,-3px)'); await wait(t, 2400);
+        setA('balance'); bubble('!');
+        for (const a of [10, -9, 7, -4, 0]) { pose('.pf', 'rotate(' + a + 'deg)', .18); await wait(t, 200); }
+        pose('.fr', ''); pose('.p-face', ''); setA('watch'); gaze(0, 0); await wait(t, 700);
+    });
+    const nothingSeq = t => posed(t, async pose => {        // nhìn chăm chú lên góc header, quay đi rồi kiểm tra lại
+        const side = Math.random() < .5 ? -1 : 1, home = dir;
+        const lookUp = async ms => { setDir(side); setA('watch'); gaze(2.4, -2.4); pose('.p-face', 'translate(1.5px,-1.5px)'); pose('.pf', 'rotate(-6deg)'); await wait(t, ms); };
+        const back = async ms => { pose('.p-face', ''); pose('.pf', ''); gaze(0, 0); setDir(home); setA('idle'); await wait(t, ms); };
+        await wait(t, 300); bubble('!'); await lookUp(rnd(3000, 4200));
+        await back(rnd(1800, 3000));
+        await lookUp(rnd(1200, 1800)); bubble('?'); await wait(t, 600);
+        await back(600);
+    });
+    const shySeq = t => posed(t, async pose => {            // khép cánh, nhích chân, cúi đầu rồi liếc ngang
+        pose('.p-fl', 'rotate(-9deg)'); pose('.p-fr', 'rotate(9deg)');
+        pose('.pf', 'translateY(1px) scale(.95,.96)'); pose('.p-face', 'translateY(2.2px)'); gaze(0, 2);
+        await wait(t, 900);
+        for (let i = 0; i < 4; i++) {
+            const foot = i % 2 ? '.fr' : '.fl';
+            pose(foot, 'translate(' + (i % 2 ? -1.2 : 1.2) + 'px,-1px)', .15); await wait(t, 220); pose(foot, '', .15); await wait(t, 260);
+        }
+        gaze(2.4, .5); bubble('///'); await wait(t, 1400); gaze(0, 2); await wait(t, 600); gaze(-2.4, .5); await wait(t, rnd(1800, 2800));
+        pose('.pf', 'translateY(0) scale(1.03,.97)', .8); pose('.p-fl', 'rotate(8deg)', .8); pose('.p-fr', 'rotate(-8deg)', .8); bubble('phù…');
+        pose('.p-face', ''); gaze(0, 0); await wait(t, 1200);
+    });
+
+    /* ---------- Nhóm B: hành động có kết thúc bất ngờ ---------- */
+    const flippers = (pose, a, sec) => { pose('.p-fl', 'rotate(' + a.toFixed(1) + 'deg)', sec); pose('.p-fr', 'rotate(' + (-a).toFixed(1) + 'deg)', sec); };
+    const tripSeq = t => posed(t, async pose => {           // suýt té dù không có gì, rồi giả vờ không ai thấy
+        const d = Math.random() < .5 ? -1 : 1;
+        await wait(t, rnd(1200, 2400));
+        setA('balance'); bubble('!!'); flippers(pose, 110, .12);
+        for (const a of [22, -16, 13, -9, 5, 0]) { pose('.pf', 'rotate(' + d * a + 'deg)', .16); await wait(t, 180); }
+        setA('watch'); flippers(pose, 0, .15); await wait(t, 1800);
+        gaze(2.4, 0); await wait(t, 700); gaze(-2.4, 0); await wait(t, 700); gaze(0, 0); await wait(t, 900);
+    });
+    const flySeq = t => posed(t, async pose => {            // thử bay → không được → im lặng → ngồi xuống
+        setDir(1);
+        for (const x of [-2.4, 2.4]) { gaze(x, .5); flippers(pose, 35, .3); await wait(t, 700); }
+        gaze(0, -2);
+        const flap = (ms, amp, hz, hop) => tween(t, ms, k => {
+            const w = Math.sin(k * ms / 1000 * hz * 2 * Math.PI);
+            flippers(pose, 20 + amp * (.5 + .5 * w), .001);
+            pose('.pf', 'translateY(' + (-hop * Math.max(0, w)).toFixed(1) + 'px)', .001);
+        });
+        await flap(1200, 40, 2.5, 0); await wait(t, 500);
+        await flap(1600, 100, 4.5, 1); bubble('!'); await wait(t, 300);
+        for (let i = 0; i < 3; i++) {
+            pose('.pf', 'translateY(1.5px) scale(1.1,.84)', .15); await wait(t, 220);
+            pose('.pf', 'translateY(-' + (5 + i * 2) + 'px) scale(.95,1.06)', .18); flippers(pose, 130, .1); await wait(t, 200);
+            pose('.pf', '', .15); flippers(pose, 40, .15); await wait(t, 260);
+        }
+        await flap(1400, 110, 6, 2.5);
+        flippers(pose, 0, .5); pose('.pf', '', .3); gaze(0, 0); await wait(t, 2000);
+        gaze(0, 2); await wait(t, 900);
+        pose('.p-fl', ''); pose('.p-fr', ''); setA('sit'); bubble('…'); await wait(t, rnd(3500, 5000));
+    });
+    const spinSeq = t => posed(t, async pose => {           // xoay nhiều vòng ngẫu nhiên rồi chóng mặt, càng xoay nhiều càng choáng
+        const turns = rnd(3, 8), per = rf(230, 360), reverse = Math.random() < .35, hop = Math.random() < .5 ? rf(2, 5) : 0;
+        const spin = (n, ms) => tween(t, ms, k => {
+            const e = k * k * (3 - 2 * k);
+            pose('.pf', 'translateY(' + (-hop * Math.sin(Math.PI * k)).toFixed(1) + 'px) scaleX(' + Math.cos(2 * Math.PI * n * e).toFixed(2) + ')', .001);
+        });
+        flippers(pose, rnd(45, 100), .25); await wait(t, rnd(300, 700));
+        await spin(turns, turns * per);
+        if (reverse) { bubble('♪'); await wait(t, rnd(200, 450)); const n = rnd(1, 3); await spin(n, n * per * .9); }
+        setA('dizzy'); flippers(pose, 30); pose('.pf', '', .001); el.querySelector('.pf').style.animation = '';
+        bubble('@_@'); await wait(t, 700 + turns * rf(150, 250));
+        setA('watch'); pose('.pf', '');
+        const sway = 4 + turns * 1.2, side = Math.random() < .5 ? -1 : 1, n = rnd(4, 7);
+        for (let i = 0; i < n; i++) {
+            const a = side * (i % 2 ? -1 : 1) * sway * (1 - i / n);
+            pose('.p-face', 'rotate(' + a.toFixed(1) + 'deg)', .3); pose('.pf', 'rotate(' + (a * .5).toFixed(1) + 'deg)', .3); gaze(a / 5, 0);
+            await wait(t, rnd(300, 450));
+        }
+        pose('.pf', ''); pose('.p-face', ''); gaze(0, 0); flippers(pose, 0);
+        if (turns >= 6 && Math.random() < .5) { pose('.p-fl', ''); pose('.p-fr', ''); setA('sit'); bubble('…'); await wait(t, rnd(1800, 2800)); }
+        else await wait(t, 700);
+    });
+    const snowballSeq = t => posed(t, async pose => {       // bóng bám theo đúng đầu cánh (.p-tip) ở mọi tư thế
+        const d = roomDir(); setDir(d);
+        const ball = prop(world, 'pg-juggle'), tip = el.querySelector('.p-tip');
+        let hold = 0, size = 0, gx = null, alive = true;    // hold: 0 = nằm trên đất, 1 = nằm ở đầu cánh
+        const hand = () => { const a = tip.getBoundingClientRect(), w = world.getBoundingClientRect(); return { x: a.left + a.width / 2 - w.left, y: a.top + a.height / 2 - w.top }; };
+        const follow = () => {
+            if (!alive || t.dead) return;
+            const h = hand(), low = env.ground - 3.5, x = gx === null ? h.x : gx + (h.x - gx) * hold, y = low + (h.y - low) * hold;
+            ball.style.transform = 'translate(' + (x - 3.5).toFixed(1) + 'px,' + (y - 3.5).toFixed(1) + 'px) scale(' + size.toFixed(2) + ')';
+            requestAnimationFrame(follow);
+        };
+        const grip = (to, ms) => { const from = hold; return tween(t, ms, k => { hold = from + (to - from) * ease3(k); }); };
+        const crouch = () => { pose('.pf', 'translateY(4px) rotate(26deg)'); pose('.p-fr', 'rotate(-38deg)'); pose('.p-fl', 'rotate(-20deg)'); gaze(2, 2); };
+        try {
+            follow(); crouch(); await wait(t, 500);
+            gx = hand().x;
+            for (let i = 1; i <= 5; i++) { size = .4 + i * .12; pose('.p-fr', 'rotate(' + (i % 2 ? -26 : -40) + 'deg)', .18); spray(gx, env.ground - 3, 2, 8, -4); await wait(t, 260); }
+            pose('.p-fr', 'rotate(-38deg)', .2); await wait(t, 250);
+            await grip(1, 250); gx = null;                  // nhặt lên: từ đây bóng dính vào tay
+            pose('.pf', ''); pose('.p-fl', 'rotate(10deg)'); pose('.p-fr', 'rotate(-105deg)', .6); gaze(2.2, -1); await wait(t, 2200);
+            pose('.pf', 'rotate(-12deg)'); pose('.p-fr', 'rotate(-165deg)', .45); await wait(t, 1300);
+            bubble('…'); pose('.pf', ''); pose('.p-fr', 'rotate(-70deg)', .6); gaze(2, 0); await wait(t, 1400);
+            crouch(); await wait(t, 600);
+            gx = hand().x; await grip(0, 250);              // đặt xuống: bóng ở lại trên đất
+            pose('.pf', ''); flippers(pose, 0); gaze(0, 0); await wait(t, 900);
+            ball.style.transition = 'opacity .5s'; ball.style.opacity = 0; await wait(t, 500);
+        } finally { alive = false; ball.remove(); }
+    });
+    const pokeSeq = t => posed(t, async pose => {           // chọc đất 3 lần, lần 4 dí mặt vào nhìn, bỏ đi… à không
+        const d = roomDir(); setDir(d);
+        const x = px + S / 2 + d * 15, y = env.ground - 2;
+        pose('.pf', 'translateY(2px) rotate(18deg)'); gaze(2, 2); await wait(t, 700);
+        for (let i = 0; i < 3; i++) {
+            pose('.p-fr', 'rotate(-48deg)', .15); await wait(t, 170); spray(x, y, 3, d * 8, -5);
+            pose('.p-fr', 'rotate(-18deg)', .25); await wait(t, 650);
+        }
+        pose('.pf', 'translateY(3px) rotate(40deg)', .9); pose('.p-face', 'translate(1.5px,2px)'); await wait(t, 2800);
+        pose('.pf', ''); pose('.p-face', ''); pose('.p-fr', ''); gaze(0, 0); await wait(t, 500);
+        setDir(-d); await wait(t, 300);
+        for (const f of ['.fl', '.fr']) { pose(f, 'translate(1.5px,-2px)', .15); await wait(t, 220); pose(f, '', .15); await wait(t, 120); }
+        await wait(t, 800); setDir(d); gaze(2, 2); bubble('…'); await wait(t, rnd(2500, 3500));
+    });
+    const brainSeq = t => posed(t, async pose => {          // đang ngồi, đầu gục dần rồi bật dậy, xong không làm gì
+        setA('sit'); await wait(t, 2000);
+        pose('.p-face', 'translateY(3px)', 3.5); pose('.pf', 'translateY(4px) rotate(46deg) scale(1.04,.88)', 4); await wait(t, 4600);
+        setA('watch'); pose('.pf', 'translateY(2px) rotate(-6deg) scale(1.04,.88)', .14); pose('.p-face', 'translateY(-1px)', .14);
+        gaze(0, -2); bubble('!'); await wait(t, 1400);
+        setA('sit'); pose('.pf', '', .5); pose('.p-face', '', .5); gaze(0, 0); await wait(t, rnd(3000, 4500));
+    });
+
+    /* ---------- Nhóm C: ngồi rất đời thường ---------- */
+    const seated = (t, body) => posed(t, async pose => {    // foot(i, x, y): dời bàn chân ngồi (0 trái, 1 phải) bằng `translate`, không đè transform của hình
+        const feet = [].slice.call(el.querySelectorAll('.p-sitfeet path'));
+        const foot = (i, x, y, sec) => { const n = feet[i]; if (!n) return; n.style.transition = 'translate ' + (sec || .35) + 's ease-in-out'; n.style.translate = x + 'px ' + y + 'px'; };
+        try { setA('sit'); await wait(t, 600); await body(pose, foot, feet); }
+        finally { feet.forEach(n => { n.style.transition = n.style.translate = ''; }); }
+    }, true);
+    const swingSeq = t => seated(t, async (pose, foot) => { // đung đưa chân lệch nhịp, thỉnh thoảng ngó quanh
+        const rounds = rnd(3, 5);
+        for (let r = 0; r < rounds; r++) {
+            const ms = rf(2200, 3600), hz = rf(.8, 1.3);
+            await tween(t, ms, k => {
+                const env01 = Math.min(1, 5 * Math.sin(Math.PI * k)), a = k * ms / 1000 * hz * 2 * Math.PI;
+                [0, 1].forEach(i => { const w = Math.sin(a + i * 2.2) * env01; foot(i, +(w * 1.2).toFixed(2), +(1 - Math.abs(w) * 3).toFixed(2), .001); });
+            });
+            if (Math.random() < .65) {
+                pose('.p-face', 'translateY(-1.5px)'); gaze(rf(-2.4, 2.4), -2); await wait(t, rnd(900, 1600));
+                gaze(0, 0); pose('.p-face', '');
+            }
+        }
+    });
+    const lieSeq = t => seated(t, async (pose, foot) => {   // ngả ra sau, chân chổng lên, nằm 8–15s rồi lật dậy
+        await wait(t, 900);
+        pose('.pf', 'translate(12px,-4px) rotate(-82deg)', 1.1); flippers(pose, 48, 1);
+        foot(0, 4, -1, .9); foot(1, 3, -4, .9); await wait(t, 1300);
+        pose('.p-eyes', 'scaleY(.12)', .8);
+        const until = rnd(8000, 15000);
+        for (let used = 0, i = 0; used < until; i++) {
+            const ms = rnd(2200, 3600); await wait(t, ms); used += ms;
+            if (Math.random() < .5) { foot(i % 2, 6, -2, .3); await wait(t, 320); foot(i % 2, i % 2 ? 3 : 4, i % 2 ? -4 : -1, .3); used += 320; }
+        }
+        pose('.p-eyes', 'scaleY(1)', .2); bubble('!'); await wait(t, 600);
+        pose('.pf', 'translate(12px,-4px) rotate(-96deg)', .25); await wait(t, 280);
+        pose('.pf', '', .45); flippers(pose, 14, .4); foot(0, 0, 0); foot(1, 0, 0); await wait(t, 900);
+    });
+    const hugSeq = t => seated(t, async (pose, foot) => {   // thu chân sát người, lắc qua lại, thỉnh thoảng thò một chân
+        const tuck = i => foot(i, i ? -3 : 3, -2.5);
+        tuck(0); tuck(1); flippers(pose, -12); pose('.p-face', 'translateY(1.5px)'); await wait(t, 600);
+        const n = rnd(8, 14);
+        for (let i = 0; i < n; i++) {
+            pose('.pf', 'translateY(2px) rotate(' + (i % 2 ? -6 : 6) + 'deg) scale(1.04,.88)', .8); await wait(t, 850);
+            if (Math.random() < .25) { const f = rnd(0, 1); foot(f, f ? 3 : -3, 0); await wait(t, rnd(700, 1200)); tuck(f); await wait(t, 350); }
+        }
+        pose('.pf', ''); pose('.p-face', ''); foot(0, 0, 0); foot(1, 0, 0); await wait(t, 600);
+    });
+    const preenSeq = t => seated(t, async pose => {         // hai cánh gập ra trước bụng, vai giữ nguyên nên không rời thân
+        const fl = el.querySelector('.p-fl'), after = fl.nextSibling, body = fl.parentNode;
+        const groom = async (brush, held, k) => {           // k: chiều gập (+1 cánh phải, -1 cánh trái)
+            pose(held, 'rotate(' + (-k * 42) + 'deg)', .5); gaze(-k * 1.6, 2); pose('.p-face', 'translate(' + (-k) + 'px,1.5px)'); await wait(t, 600);
+            for (let i = rnd(5, 8); i > 0; i--) {
+                pose(brush, 'rotate(' + k * 72 + 'deg)', .3); await wait(t, 340);
+                pose(brush, 'rotate(' + k * 34 + 'deg)', .45); await wait(t, 480);
+            }
+            pose(brush, 'rotate(' + k * 14 + 'deg)'); pose(held, 'rotate(' + (-k * 95) + 'deg)', .5); gaze(-k * 2.3, 0); await wait(t, 1800);
+            bubble('✨'); await wait(t, 700); pose(held, 'rotate(' + (-k * 14) + 'deg)'); await wait(t, 500);
+        };
+        try {
+            await groom('.p-fr', '.p-fl', 1);
+            gaze(2.3, 1); pose('.p-face', 'translate(1.5px,1px)'); await wait(t, 1300); bubble('?!'); await wait(t, 900);
+            body.appendChild(fl);                           // đưa cánh trái lên lớp trên để vuốt được cánh phải
+            await groom('.p-fl', '.p-fr', -1);
+            pose('.p-face', ''); gaze(0, 0); await wait(t, 700);
+        } finally { body.insertBefore(fl, after); }
+    });
+    const pushSeq = t => seated(t, async (pose, foot, feet) => {   // dùng chân đẩy cục tuyết qua lại 2px rồi ngắm
+        setDir(roomDir()); await wait(t, 300);
+        const ball = prop(world, 'pg-juggle');
+        try {
+            const a = feet[1].getBoundingClientRect(), w = world.getBoundingClientRect();
+            const x = (dir > 0 ? a.right + 3 : a.left - 3) - w.left, y = a.bottom - w.top - 3.5;   // sát mép ngoài, ngang đáy bàn chân
+            const put = dx => { ball.style.transform = 'translate(' + (x + dir * dx - 3.5).toFixed(1) + 'px,' + (y - 3.5) + 'px)'; };
+            ball.style.transition = 'transform .25s ease-out'; put(0);
+            pose('.p-face', 'translateY(2px)'); gaze(2, 2); await wait(t, 900);
+            for (let i = rnd(4, 7); i > 0; i--) {
+                for (const dx of [2, -2]) { foot(1, dx, dx > 0 ? 0 : -1.5, .25); put(dx); await wait(t, rnd(450, 700)); }
+            }
+            foot(1, 0, 0); put(0); await wait(t, 700);
+            pose('.pf', 'translateY(2px) rotate(9deg) scale(1.04,.88)', .7); await wait(t, 2000);
+            bubble('♪'); pose('.pf', ''); pose('.p-face', ''); gaze(0, 0); await wait(t, 1200);
+            ball.style.transition = 'opacity .5s'; ball.style.opacity = 0; await wait(t, 500);
+        } finally { ball.remove(); }
+    });
+
+    /* ---------- Nhóm D: tự dưng bị khùng ---------- */
+    const stepFoot = async (t, pose, f, up, ms) => { pose(f, 'translate(0px,-' + up + 'px)', ms / 1000); await wait(t, ms); pose(f, '', ms / 1000); await wait(t, ms); };
+    const danceSeq = t => posed(t, async pose => {          // nhảy không nhạc, dừng đột ngột
+        const beat = rnd(240, 330), n = rnd(14, 22);
+        for (let i = 0; i < n; i++) {
+            const k = i % 2 ? 1 : -1;
+            pose('.fl', k < 0 ? 'translate(-2px,-2px)' : '', .12); pose('.fr', k > 0 ? 'translate(2px,-2px)' : '', .12);
+            pose('.p-face', 'rotate(' + k * 4 + 'deg)', .18); pose('.pf', 'translateX(' + k * 1.5 + 'px) rotate(' + -k * 5 + 'deg)', .18);
+            pose('.p-fl', 'rotate(' + (i % 4 < 2 ? 100 : 20) + 'deg)', .2); pose('.p-fr', 'rotate(' + (i % 3 ? -30 : -120) + 'deg)', .2);
+            if (i % 6 === 2) bubble('♪');
+            await wait(t, beat);
+        }
+        await wait(t, 1800); gaze(2.4, 0); await wait(t, 500);   // đứng hình giữa điệu nhảy
+        ['.fl', '.fr', '.p-face', '.pf', '.p-fl', '.p-fr'].forEach(x => pose(x, '', .3)); gaze(0, 0); await wait(t, 900);
+    });
+    const marchSeq = t => posed(t, async pose => {          // đi tại chỗ rất nghiêm túc
+        setDir(roomDir()); gaze(2.2, 0);
+        const n = rnd(10, 16);
+        for (let i = 0; i < n; i++) {
+            flippers(pose, i % 2 ? 24 : 6, .2); pose('.pf', 'rotate(' + (i % 2 ? 3 : -3) + 'deg)', .2);
+            await stepFoot(t, pose, i % 2 ? '.fr' : '.fl', 3, 170);
+        }
+        pose('.pf', ''); flippers(pose, 0); await wait(t, 500);
+        pose('.p-face', 'translateY(2px)'); gaze(0, 2); await wait(t, 1500); bubble('?'); await wait(t, 1400);
+        pose('.p-face', ''); gaze(0, 0); await wait(t, 500);
+    });
+    const bowSeq = t => posed(t, async pose => {            // cúi chào không khí
+        await wait(t, 700); flippers(pose, -8); await wait(t, 900);
+        pose('.pf', 'rotate(32deg) scale(1,.94)', .7); pose('.p-face', 'translateY(2px)', .7); gaze(0, 2); await wait(t, 1600);
+        pose('.pf', '', .6); pose('.p-face', '', .6); gaze(0, 0); await wait(t, 2600);
+        flippers(pose, 0); await wait(t, 500);
+    });
+    const clapSeq = t => posed(t, async pose => {           // tự vỗ tay, không ai vỗ cùng
+        const fl = el.querySelector('.p-fl'), after = fl.nextSibling, body = fl.parentNode;
+        try {
+            body.appendChild(fl);                           // đưa cánh trái ra trước để hai cánh chạm nhau
+            for (let i = rnd(3, 4); i > 0; i--) {
+                pose('.p-fl', 'rotate(-52deg)', .12); pose('.p-fr', 'rotate(52deg)', .12); await wait(t, 160); bubble('bộp');
+                pose('.p-fl', 'rotate(-10deg)', .18); pose('.p-fr', 'rotate(10deg)', .18); await wait(t, 260);
+            }
+            flippers(pose, 0, .3); await wait(t, 500);
+        } finally { body.insertBefore(fl, after); }
+        gaze(-2.4, 0); await wait(t, 900); gaze(2.4, 0); await wait(t, 900); gaze(0, 0); bubble('…'); await wait(t, 1500);
+    });
+    const oneLegSeq = t => posed(t, async pose => {         // đứng một chân, chân thứ hai thua nhanh hơn
+        for (const [f, k, hold] of [['.fl', 1, 3000], ['.fr', -1, 900]]) {
+            setA('watch'); flippers(pose, 80, .5); pose(f, 'translate(' + -k * 2 + 'px,-4px)'); await wait(t, hold);
+            setA('balance'); bubble('!');
+            for (let i = 1; i <= 7; i++) { pose('.pf', 'rotate(' + (i % 2 ? k : -k) * i * 1.6 + 'deg)', .11); await wait(t, 120); }
+            pose(f, '', .15); pose('.pf', '', .2); flippers(pose, 0, .3); await wait(t, 900);
+        }
+        setA('watch'); gaze(0, 2); await wait(t, 1000);
+    });
+    const recallSeq = t => posed(t, async pose => {         // nhớ ra rồi quên ngay
+        await wait(t, 800);
+        pose('.pf', 'translateY(-2px) scale(.95,1.07)', .12); gaze(0, -1); bubble('!'); await wait(t, 1100);
+        pose('.pf', '', .3); gaze(-2.4, 0); await wait(t, 800); gaze(2.4, 0); await wait(t, 800);
+        gaze(0, -2); pose('.p-face', 'rotate(-8deg)'); bubble('?'); await wait(t, 1500);
+        pose('.p-face', ''); gaze(0, 0); await wait(t, 600);
+    });
+
+    /* ---------- Danh sách hành vi nhóm A–D ----------
+       Mỗi dòng: [tên, trọng số, ý tưởng, hàm]. Chưa có hàm → act() chỉ hiện ý tưởng, KHÔNG tự xuất hiện ngẫu nhiên.
+       Làm xong: thay null bằng async t => { ... } (dùng setA, wait, bubble, gaze, setDir, tween, prop). */
+    const EXTRA = [
+        // A — đứng yên nhưng rất khó hiểu
+        ['a_think', 1, 'Suy nghĩ về cuộc đời', thinkSeq],
+        ['a_stare', .25, 'Nhìn chằm chằm vào màn hình', stareSeq],
+        ['a_wings', .8, 'Phát hiện mình có cánh', wingsSeq],
+        ['a_feet', .8, 'Kiểm tra chân', feetSeq],
+        ['a_nothing', 1, 'Nhìn một thứ không tồn tại', nothingSeq],
+        ['a_shy', .8, 'Đứng ngại ngùng', shySeq],
+        // B — kết thúc bất ngờ
+        ['b_trip', 1, 'Suýt té dù không có gì', tripSeq],
+        ['b_fly', 1, 'Thử bay', flySeq],
+        ['b_spin', .8, 'Tự xoay rồi chóng mặt', spinSeq],
+        ['b_snowball', 1, 'Nặn cục tuyết rồi không biết làm gì', snowballSeq],
+        ['b_poke', .8, 'Chọc mặt đất', pokeSeq],
+        ['b_brain', .8, 'Não mất kết nối', brainSeq],
+        // C — ngồi rất đời thường
+        ['c_swing', 1, 'Ngồi đung đưa hai chân', swingSeq],
+        ['c_lie', .6, 'Nằm ngửa nghỉ đời', lieSeq],
+        ['c_hug', 1, 'Ngồi co chân', hugSeq],
+        ['c_preen', .8, 'Chải lông', preenSeq],
+        ['c_push', .8, 'Đẩy cục tuyết', pushSeq],
+        // D — tự dưng bị khùng
+        ['d_dance', .8, 'Nhảy một điệu không có nhạc', danceSeq],
+        ['d_march', 1, 'Đi tại chỗ', marchSeq],
+        ['d_bow', .8, 'Tự cúi chào không khí', bowSeq],
+        ['d_clap', .8, 'Tự vỗ tay', clapSeq],
+        ['d_oneleg', .8, 'Đứng thăng bằng một chân', oneLegSeq],
+        ['d_recall', 1, 'Nhớ ra rồi quên ngay', recallSeq],
+    ];
+    const extraStub = idea => async t => { setA('watch'); bubble(idea); await wait(t, 2500); setA('idle'); };
+
+    const ACTIONS = { juggle: juggleSeq, moonwalk: moonwalkSeq, fishwalk: fishWalkSeq, doze: dozeSeq, sweep: sweepSeq, umbrella: umbrellaSeq, water: waterSeq, gear: gearSeq, bounce: bounceAct, dangle: dangleAct, ride: rideAct, slip: slipSeq, lean: leanSeq, snowword: snowWordSeq, tea: teaSeq, snowman: buildSnowman, scratch: scratchSeq, shake: shakeSeq, sneeze: sneezeSeq, snow: snowChase, belly: bellySlide };
+    EXTRA.forEach(([k, , idea, fn]) => { ACTIONS[k] = fn || extraStub(idea); });
     function act(name) {                                    // TEST: PenguinPet.act('belly') — chạy ngay một hành động; act() không tham số → liệt kê tên
         const f = ACTIONS[name];
         if (!f && name !== 'countdown') return Object.keys(ACTIONS).concat('countdown');
@@ -1684,7 +2412,7 @@
     /* ---------- Micro-movement: cử động nhỏ nối giữa các hành động cho tự nhiên ----------
        pre: liếc nhìn + dồn trọng tâm trước khi đi/nhảy · post: chuẩn đứng dậy/lấy lại thăng bằng sau khi xong · gap: xen vài cử động nhỏ vào quãng nghỉ */
     const MOVERS = ['water', 'gear', 'slip', 'lean', 'snowword', 'wander', 'read', 'build', 'summit', 'snow', 'belly', 'jump'];
-    const SETTLERS = ['water', 'gear', 'slip', 'lean', 'snowword', 'wander', 'read', 'build', 'summit', 'snow', 'belly', 'jump', 'sneeze', 'shake', 'scratch', 'stretch', 'yawn'];
+    const SETTLERS = ['juggle', 'moonwalk', 'fishwalk', 'water', 'gear', 'slip', 'lean', 'snowword', 'wander', 'read', 'build', 'summit', 'snow', 'belly', 'jump', 'sneeze', 'shake', 'scratch', 'stretch', 'yawn'];
     let lastMicro = '';
     const gaze = (x, y) => { el.style.setProperty('--gx', x.toFixed(1) + 'px'); el.style.setProperty('--gy', y.toFixed(1) + 'px'); };
     function lookTarget(k) {                                // hành động sắp làm nằm ở đâu → nhìn/quay mặt về đó trước khi đi
@@ -1738,48 +2466,220 @@
     async function microMove(t) {
         const e = MIND.energy / 100, lt = lateness(), ground = !onRail && !hiding && !perch && pfy >= env.ground - 1;
         const L = [['glance', 3], ['sway', 1.5], ['flutter', 1.2], ['tilt', 1.5], ['breathe', 1.5 + (1 - e) * 2], ['blink', 1.6], ['rock', 1.4], ['ruffle', 1.1], ['flick', 1], ['lookup', 1.5]];
-        if (ground) L.push(['shuffle', 1.6], ['turn', .8], ['peck', 1.3]);
-        if (ground && e > .5 && !CFG.reduced) L.push(['tinyhop', .7 + e]);                  // đang sung → thỉnh thoảng nhún nhảy tại chỗ
+        if (ground) L.push(['shuffle', .3], ['turn', .15], ['peck', 1.3]);
+        if (ground && e > .5 && !CFG.reduced) L.push(['tinyhop', .15]);                  // đang sung → thỉnh thoảng nhún nhảy tại chỗ
         if (lt > .4 || e < .35) L.push(['nod', 1 + 2 * lt]);                   // khuya / mệt: gật gù buồn ngủ
         const ws = L.map(x => x[0] === lastMicro ? 0 : x[1]);
         let r = Math.random() * ws.reduce((a, b) => a + b, 0), pick = L[0][0];
         for (let i = 0; i < L.length; i++) if ((r -= ws[i]) < 0) { pick = L[i][0]; break; }
         lastMicro = pick; await MICRO[pick](t);
     }
-    const ENERGETIC = ['jump', 'summit', 'slip', 'gear', 'water', 'snowword', 'belly', 'snow', 'build', 'wander'], CALMED = ['sit', 'yawn', 'stretch', 'look', 'read', 'lean'];
-    async function afterglow(t, k) {                        // vừa xong một hành động: hạ nhiệt bằng một cử động hợp ngữ cảnh rồi mới nghỉ (thay vì chuyển thẳng sang quãng nghỉ)
-        if (CFG.reduced || Math.random() < .3) return;
-        if (ENERGETIC.includes(k)) await (Math.random() < .65 ? MICRO.breathe(t) : MICRO.ruffle(t));      // hăng hái xong: thở ra / rũ lông
-        else if (CALMED.includes(k)) await (Math.random() < .5 ? MICRO.glance(t) : MICRO.blink(t));       // yên tĩnh xong: đảo mắt / chớp mắt
-        else await MICRO.rock(t);
+    async function afterglow(t, k) {                        // hạ nhiệt theo hồ sơ; đang ngồi thì chỉ chớp mắt, không bật đứng dậy
+        const p = ACTION_PROFILES[k], list = p && ((p.outcomes[outcome] || {}).afterglow || p.afterglow);
+        if (CFG.reduced || !list || !list.length || Math.random() < .25) return;
+        if (el.dataset.a === 'sit') { el.classList.add('pg-blink'); try { await wait(t, 180); } finally { el.classList.remove('pg-blink'); } return; }
+        await MICRO[list[rnd(0, list.length - 1)]](t);
         lastMicro = '';
     }
-    async function gap(t, total) {                          // quãng nghỉ giữa hai hành động: xen vài cử động nhỏ thay vì đứng trơ
+    async function gap(t, total) {                          // nghỉ thật sự: 0–2 cử động nhỏ, cách nhau 3–8s; đang ngồi thì giữ nguyên dáng ngồi
         if (CFG.reduced) return wait(t, total);
-        let left = total;
-        while (left > 900) {
-            const w = Math.min(left, rnd(500, 1300)); await wait(t, w); left -= w;
-            if (left < 700) break;
-            if (Math.random() < .85) { const t0 = Date.now(); await microMove(t); left -= Date.now() - t0; }
-        }
-        if (left > 0) await wait(t, left);
+        const sitting = el.dataset.a === 'sit';
+        let left = total, n = 0;
+        if (sitting) el.classList.add('pg-abs-rest');
+        resting = true;
+        try {
+            while (left > 0 && MIND.mode !== 'focus') {
+                const w = Math.min(left, rnd(1200, 2600)); await wait(t, w); left -= w;
+                if (left < 1300 || n >= 1 || Math.random() > CFG.personality.microChance) continue;
+                n++; const t0 = Date.now();
+                if (!sitting) await MICRO[['glance', 'blink', 'tilt', 'sway', 'breathe'][rnd(0, 4)]](t);
+                else if (Math.random() < .5) { el.classList.add('pg-blink'); await wait(t, 180); el.classList.remove('pg-blink'); }
+                else { gaze(rf(-2, 2), rf(-1, .5)); await wait(t, rnd(900, 1800)); gaze(0, 0); }
+                left -= Date.now() - t0;
+            }
+        } finally { resting = false; el.classList.remove('pg-abs-rest', 'pg-blink'); }
     }
 
     /* ---------- BehaviorEngine ---------- */
-    const recent = [], PENALTY = { water: 1, gear: 1, slip: 1, lean: 1, snowword: 1, look: 1, read: 1, summit: 1, stretch: 1, yawn: 1, sit: 1, jump: 1, scratch: 1, shake: 1, sneeze: 1, snow: 1, belly: 1 };   // 3 hành vi gần nhất; những kiểu hay bị lặp thì giảm tần suất
-    function choose(e) {                                    // giữ nguyên các ngưỡng xác suất cũ, chỉ tách ra để chọn lại được
-        const r = Math.random();
-        if (env.climb && e > .45 && r < .04 + .2 * e) return 'build';
-        const late = lateness();
-        if (late > 0 && Math.random() < .035 + .2 * late * (1.15 - e * .5)) return 'yawn';       // càng khuya càng hay ngáp
-        if (Math.random() < CFG.quirk) { const q = pickQuirk(e); if (q) return q; }              // cử chỉ nhỏ
-        if (r < .45) return 'wander';
-        if (r < .55) return (env.sub && r >= .5) ? 'read' : 'look';     // 1/2 số lần "nhìn" cuối khoảng này → đọc subtitle nếu có
-        if (r < .65) return 'stretch';
-        if (e < .4 && r < .75) return 'yawn';
-        if (r < .65 + .3 * (1 - e)) return 'sit';
-        if (r < .9 && e > .55 && !CFG.reduced) return (r >= .82 && perchPile()) ? 'summit' : 'jump';   // 1 phần nhỏ lần nhảy → nhảy lên đỉnh đống sao
-        return 'idle';
+    const recent = [], PENALTY = { juggle: 1, moonwalk: 1, fishwalk: 1, doze: 1, sweep: 1, umbrella: 1, water: 1, gear: 1, slip: 1, lean: 1, snowword: 1, look: 1, read: 1, summit: 1, stretch: 1, yawn: 1, sit: 1, jump: 1, scratch: 1, shake: 1, sneeze: 1, snow: 1, belly: 1 };   // 3 hành vi gần nhất; những kiểu hay bị lặp thì giảm tần suất
+    EXTRA.forEach(([k, , , fn]) => { if (fn) { PENALTY[k] = 1; SETTLERS.push(k); } });
+    /* Danh mục: [tên, nhóm, trọng số, điều kiện, thẻ]. Nhóm quyết định tỉ lệ; `MOVES` là các việc làm chim đổi chỗ. */
+    const wide = () => env.maxX - env.minX >= 150, full = () => !CFG.reduced;
+    const CATALOG = [
+        ['idle', 'stationary', .3], ['sit', 'stationary', .2, 0, 'sitting'], ['look', 'stationary', 1], ['stretch', 'stationary', 1.2, full],
+        ['yawn', 'stationary', .3], ['scratch', 'stationary', .5], ['sneeze', 'stationary', .3], ['shake', 'stationary', .3, full],
+        ['c_swing', 'stationary', .5, full, 'sitting'], ['c_lie', 'stationary', .2, () => full() && env.ground >= 34, 'sitting'],
+        ['c_hug', 'stationary', .3, full, 'sitting'], ['c_preen', 'stationary', .5, full, 'sitting'], ['c_push', 'stationary', .5, full, 'sitting'],
+        ['a_think', 'absurd', 1], ['a_stare', 'absurd', .25], ['a_wings', 'absurd', .8, full, 'inspect'], ['a_feet', 'absurd', .8, full, 'inspect'],
+        ['a_nothing', 'absurd', 1, full], ['a_shy', 'absurd', .8, full], ['b_trip', 'absurd', .6, full, 'balance'],
+        ['b_fly', 'absurd', .35, () => full() && MIND.energy > 35], ['b_spin', 'absurd', .5, () => full() && MIND.energy > 30, 'balance'],
+        ['b_snowball', 'absurd', .7, full], ['b_poke', 'absurd', .8, full, 'inspect'], ['b_brain', 'absurd', .6, full, 'sitting'],
+        ['d_dance', 'absurd', .6, () => full() && MIND.energy > 30], ['d_march', 'absurd', .8, full], ['d_bow', 'absurd', .8, full],
+        ['d_clap', 'absurd', .7, full], ['d_oneleg', 'absurd', .6, full, 'balance'], ['d_recall', 'absurd', 1, full],
+        ['wander', 'locomotion', 3], ['read', 'locomotion', 1, () => env.sub], ['moonwalk', 'locomotion', .5, () => full() && wide()],
+        ['belly', 'locomotion', .5, () => full() && MIND.energy > 35 && wide(), 'balance'], ['jump', 'locomotion', .5, () => full() && MIND.energy > 55],
+        ['build', 'special', 1.5, () => env.climb && MIND.energy > 45], ['summit', 'special', .5, () => full() && MIND.energy > 55 && perchPile()],
+        ['juggle', 'special', .7, () => full() && env.ground >= 40], ['fishwalk', 'special', .5, () => full() && wide()],
+        ['doze', 'special', .5, full], ['sweep', 'special', .5, () => full() && wide()], ['umbrella', 'special', .4, () => full() && wide() && env.ground >= 40],
+        ['snow', 'special', .6, () => full() && env.W >= 260 && env.ground >= 34], ['water', 'special', .6, () => full() && blockOK()],
+        ['gear', 'special', .6, () => full() && blockOK()], ['slip', 'special', .5, subOK, 'balance'], ['lean', 'special', .4, subOK], ['snowword', 'special', .4, subOK]
+    ].map(([k, group, w, ok, tag]) => ({ k, group, w, ok: ok || null, tag: tag || '' }));
+    const MOVES = ['wander', 'read', 'moonwalk', 'belly', 'jump', 'build', 'summit', 'fishwalk', 'sweep', 'umbrella', 'snow', 'water', 'gear', 'slip', 'lean', 'snowword'];
+    const MOODS = {
+        chill: { c_swing: 2, c_lie: 1.5, c_hug: 1.5, look: 2 },
+        curious: { a_wings: 3, a_feet: 3, a_nothing: 2.5, b_poke: 3, look: 2 },
+        silly: { b_fly: 2.5, d_march: 3, d_dance: 3, d_clap: 3, d_oneleg: 3 },
+        confused: { a_think: 3, a_stare: 2, d_recall: 3 },
+        sleepy: { b_brain: 3, yawn: 4, sit: 1.5, c_lie: 1.5, d_dance: .2, b_fly: .2 },
+        restless: { b_spin: 2.5, d_march: 2, stretch: 3, a_shy: 1.5, wander: 1.5 }
+    };
+    /* ---------- ACTION_PROFILES: [loại nhịp, nên nối tiếp, nên tránh, tư thế cuối, afterglow] ---------- */
+    const PACE = { small: [[250, 600], [1800, 3500]], watch: [[300, 700], [2000, 4500]], sit: [[300, 800], [3500, 6500]],
+        move: [[700, 1300], [2500, 5000]], perf: [[800, 1500], [3500, 6500]], dizzy: [[1200, 2500], [3000, 6000]] };
+    const VIGOR = 'jump d_dance d_march b_spin b_fly belly moonwalk juggle build summit'.split(' ');
+    const SITS = 'sit c_swing c_lie c_hug c_preen c_push';
+    const prof = (pace, follow, avoid, posture, glow, outcomes) => ({ recovery: PACE[pace][0], quiet: PACE[pace][1], pace,
+        followUps: follow ? follow.split(' ') : [], avoid: avoid ? avoid.split(' ') : [], posture: posture || 'stand',
+        afterglow: glow ? glow.split(' ') : [], outcomes: outcomes || {} });
+    const ACTION_PROFILES = {
+        idle: prof('small', 'look wander sit', '', '', 'blink glance'),
+        sit: prof('sit', 'c_swing c_hug c_preen look', 'jump belly', 'sit', 'blink'),
+        look: prof('watch', 'a_think a_stare wander', '', '', 'blink'),
+        stretch: prof('small', 'look wander', '', '', 'breathe'),
+        yawn: prof('small', 'sit yawn doze b_brain', 'jump d_dance', '', 'blink'),
+        scratch: prof('small', 'shake look wander', '', '', 'glance'),
+        sneeze: prof('small', 'shake look sit', 'd_dance', '', 'glance'),
+        shake: prof('small', 'look scratch wander', '', '', 'glance'),
+        c_swing: prof('sit', 'c_swing look c_preen', 'jump belly', 'sit', 'blink'),
+        c_lie: prof('sit', 'sit look', 'jump belly d_dance', 'sit', 'blink'),
+        c_hug: prof('sit', 'c_swing look c_preen', 'jump', 'sit', 'blink'),
+        c_preen: prof('sit', 'shake sit', 'jump', 'sit', 'blink'),
+        c_push: prof('sit', 'look sit', '', 'sit', 'blink'),
+        a_think: prof('watch', 'look a_stare wander', '', '', 'glance blink'),
+        a_stare: prof('watch', 'a_think look', '', '', 'blink tilt'),
+        a_wings: prof('watch', 'a_think b_fly', '', '', 'flutter'),
+        a_feet: prof('dizzy', 'look wander a_think', VIGOR.join(' '), '', 'rock'),
+        a_nothing: prof('watch', 'b_poke a_think look', '', '', 'glance'),
+        a_shy: prof('watch', 'look sit', 'd_clap d_dance', '', 'blink'),
+        b_trip: prof('dizzy', 'look scratch a_stare', VIGOR.join(' '), '', 'glance rock'),
+        b_fly: prof('perf', 'sit look a_wings', 'b_spin jump d_dance', 'sit', 'blink'),
+        b_spin: prof('dizzy', 'sit c_hug wander look', VIGOR.join(' '), '', 'rock blink'),
+        b_snowball: prof('watch', 'look c_push', '', '', 'glance'),
+        b_poke: prof('watch', 'a_think look', '', '', 'glance'),
+        b_brain: prof('sit', 'sit yawn', VIGOR.join(' '), 'sit', 'blink'),
+        d_dance: prof('perf', 'a_wings wander jump d_clap', 'b_spin sit', '', 'breathe'),
+        d_march: prof('perf', 'wander d_dance d_bow', 'b_spin', '', 'breathe'),
+        d_bow: prof('small', 'look a_wings', '', '', 'blink'),
+        d_clap: prof('perf', 'jump d_dance a_wings', 'sit', '', 'breathe'),
+        d_oneleg: prof('dizzy', 'wander look', VIGOR.join(' '), '', 'rock'),
+        d_recall: prof('watch', 'a_think look', '', '', 'blink'),
+        wander: prof('move', 'look sit read', '', '', 'breathe glance'),
+        read: prof('watch', 'a_think wander look', '', '', 'blink'),
+        moonwalk: prof('perf', 'd_bow a_wings jump d_clap', 'sit', '', 'breathe', {
+            hit: { followUps: ['look', 'scratch', 'shake', 'a_think'], avoid: VIGOR },
+            clean: { followUps: ['d_bow', 'a_wings', 'jump', 'd_clap'] } }),
+        belly: prof('dizzy', 'shake look wander', 'belly b_spin d_oneleg', '', 'ruffle'),
+        jump: prof('move', 'look jump a_wings', 'sit', '', 'breathe'),
+        build: prof('perf', 'look summit', '', '', 'breathe'),
+        summit: prof('move', 'look wander', '', '', 'breathe'),
+        juggle: prof('perf', 'd_dance d_clap jump wander', '', '', 'breathe', {
+            success: { followUps: ['d_dance', 'd_clap', 'jump', 'wander'], avoid: ('a_feet b_brain ' + SITS).split(' '), block: true },
+            fail: { followUps: ['look', 'scratch', 'shake', 'a_think'], avoid: VIGOR, afterglow: ['glance'], pace: 'dizzy' } }),
+        fishwalk: prof('perf', 'look wander', '', '', 'breathe', {
+            gulp: { followUps: ['d_dance', 'd_clap', 'wander'] },
+            drop: { followUps: ['look', 'a_think', 'sit'], avoid: VIGOR, afterglow: ['glance'] },
+            slap: { followUps: ['scratch', 'shake', 'look'], avoid: VIGOR, afterglow: ['rock'], pace: 'dizzy' } }),
+        doze: prof('dizzy', 'look yawn', VIGOR.join(' '), '', 'blink'),
+        sweep: prof('move', 'look sneeze shake sit', '', '', 'breathe'),
+        umbrella: prof('perf', 'sneeze shake look', 'd_dance', '', 'ruffle'),
+        snow: prof('move', 'look jump shake wander', '', '', 'breathe'),
+        water: prof('move', 'look wander', '', '', 'glance'),
+        gear: prof('move', 'a_wings wander', '', '', 'breathe'),
+        slip: prof('move', 'look wander', 'belly b_spin', '', 'rock'),
+        lean: prof('sit', 'lean look wander', 'jump', '', 'blink'),
+        snowword: prof('watch', 'look sneeze shake', '', '', 'glance')
+    };
+    let lastAct = null, outcome = '';
+    const transOf = k => Object.assign({}, ACTION_PROFILES[k], ACTION_PROFILES[k].outcomes[lastAct.outcome]);
+    function transition(k) {                                // hệ số chuyển tiếp: hành động + kết cục + năng lượng + tư thế
+        let f = 1; const p = ACTION_PROFILES[k];
+        if (MIND.energy < 55) f *= VIGOR.includes(k) ? .5 : p.pace === 'sit' ? 1.5 : 1;
+        if (!lastAct) return f;
+        const a = transOf(lastAct.k);
+        if (a.followUps.includes(k)) f *= 5;
+        if (a.avoid.includes(k)) f *= a.block ? 0 : .06;
+        if (lastAct.posture === 'sit') f *= p.posture === 'sit' ? 1.8 : MOVES.includes(k) ? .5 : 1;
+        return f;
+    }
+    const finish = k => { if (outcome === 'skip') return false; remember(k); lastAct = { k, outcome, posture: el.dataset.a === 'sit' ? 'sit' : 'stand' }; return true; };
+    async function settleDown(t, k) {                       // recovery → afterglow
+        if (!lastAct) return;
+        const ms = rf(...PACE[transOf(k).pace][0]), t0 = vnow();
+        if (!CFG.reduced && el.dataset.a !== 'sit' && SETTLERS.includes(k) && !EXTRA.some(x => x[0] === k)) {
+            await transitionPose(t, 'm_settle'); await wait(t, 480); await transitionPose(t, 'idle');
+        }
+        await wait(t, Math.max(0, ms - (vnow() - t0)));
+        await afterglow(t, k);
+    }
+    const quietMs = k => rf(...PACE[(lastAct ? transOf(k) : ACTION_PROFILES[k]).pace][1]) * (1 + .15 * lateness());
+    const SEQUENCES = [
+        ['a_feet', 'a_wings', 'a_think', 'a_stare', 'sit'], ['a_wings', 'b_fly', 'a_stare'], ['a_nothing', 'b_poke', 'a_think'],
+        ['a_shy', 'm:nod', 'm:blink', 'd_clap'], ['b_trip', 'a_stare', 'd_bow'], ['d_dance', 'm:breathe', 'b_spin']
+    ];
+    let mood = 'chill', moodLeft = 0, moodAt = Date.now();
+    function updateMood() {                                 // chỉ đổi giữa hai hành vi; thời gian ẩn tab không tính quá 30s
+        const now = Date.now(); moodLeft -= Math.min(now - moodAt, 30000); moodAt = now;
+        if (moodLeft > 0) return;
+        const names = Object.keys(MOODS).filter(m => m !== mood);
+        mood = MIND.energy < 40 || lateness() > .5 ? 'sleepy' : names[rnd(0, names.length - 1)];
+        moodLeft = rf(...CFG.personality.moodMs);
+    }
+    const weighted = (L, f) => { let r = Math.random() * L.reduce((a, x) => a + f(x), 0); return L.find(x => (r -= f(x)) < 0) || L[L.length - 1]; };
+    const usable = x => !x.ok || x.ok();
+    function choose() {
+        const movedLately = recent.slice(-CFG.personality.moveGap).some(k => MOVES.includes(k)), last = recent[recent.length - 1];
+        const lastTags = recent.slice(-2).map(k => (CATALOG.find(x => x.k === k) || {}).tag);
+        const next = lastAct ? transOf(lastAct.k).followUps : [];
+        const L = CATALOG.filter(x => usable(x) && (x.k !== last || next.includes(x.k)) && !(movedLately && MOVES.includes(x.k) && !next.includes(x.k)));
+        if (!L.length) return { k: 'idle', group: 'stationary' };
+        const w = x => x.w * (MOODS[mood][x.k] || 1) * (recent.includes(x.k) ? .12 : 1) * (x.tag && x.tag !== 'sitting' && lastTags.includes(x.tag) ? .1 : 1);
+        const base = {}; L.forEach(x => { base[x.group] = (base[x.group] || 0) + w(x); });   // giữ tỉ lệ nhóm, nhưng followUps khác nhóm vẫn được ưu tiên
+        const F = L.filter(x => next.includes(x.k));
+        if (F.length && Math.random() < .65) return weighted(F, x => Math.sqrt(w(x)) * transition(x.k));   // ưu tiên nối tiếp, vẫn còn 35% tự do
+        return weighted(L, x => CFG.personality.groups[x.group] * w(x) / base[x.group] * transition(x.k));
+    }
+    const remember = k => { recent.push(k); while (recent.length > CFG.personality.recentLimit) recent.shift(); };
+    async function perform(t, k) {
+        const own = EXTRA.some(x => x[0] === k);            // hành vi mới tự có nhịp mở/kết: không chèn pre/post làm hỏng cú chốt
+        outcome = '';
+        const item = CATALOG.find(x => x.k === k), wantsSit = !!item && item.tag === 'sitting';
+        if (el.dataset.a === 'sit' && !wantsSit) await transitionPose(t, 'idle');        // đứng dậy trước khi làm việc khác
+        else if (el.dataset.a !== 'sit' && wantsSit && !onRail) await transitionPose(t, 'sit');
+        if (!own) await pre(t, k);
+        if (k === 'build') await buildAndClimb(t);
+        else if (k === 'wander') await wander(t);
+        else if (k === 'look') { setA('look'); await wait(t, 2500); }
+        else if (k === 'summit') await summit(t);
+        else if (k === 'read') { const s = env.sub; await walkTo(t, rf(s.l, Math.max(s.l, s.e - S))); setA('read'); await wait(t, rnd(3500, 5500)); }   // đứng dưới subtitle dò chữ
+        else if (k === 'stretch') { setA('stretch'); await wait(t, 1700); }
+        else if (k === 'yawn') {
+            const lt = lateness(); setA('yawn'); if (lt > .3) bubble('z'); await wait(t, 1700);
+            if (lt > .5 && Math.random() < .35) { setA('idle'); await wait(t, 550); setA('yawn'); await wait(t, 1700); }   // khuya: ngáp liền hai cái
+        }
+        else if (NEW3.includes(k) || FUN.includes(k) || EXTRA.some(x => x[0] === k)) await ACTIONS[k](t);
+        else if (k === 'scratch') await scratchSeq(t);
+        else if (k === 'shake') await shakeSeq(t);
+        else if (k === 'sneeze') await sneezeSeq(t);
+        else if (k === 'snow') await snowChase(t);
+        else if (k === 'belly') await bellySlide(t);
+        else if (k === 'water') await waterSeq(t);
+        else if (k === 'gear') await gearSeq(t);
+        else if (k === 'slip') await slipSeq(t);
+        else if (k === 'lean') await leanSeq(t);
+        else if (k === 'snowword') await snowWordSeq(t);
+        else if (k === 'sit') { setA('sit'); await wait(t, rnd(3000, 6000)); }
+        else if (k === 'jump') { await crouch(t); setA('jump'); await wait(t, 650); await land(t); }
+        if (!own && k !== 'sit') await transitionPose(t, 'idle');
     }
     async function behave(t) {
         if (perch) await leavePile(t);
@@ -1793,34 +2693,27 @@
         if (MIND.brk && Date.now() >= MIND.teaAt) return teaSeq(t);                 // giờ nghỉ Pomodoro: pha trà ngồi nhâm nhi
         if (MIND.energy < CFG.mind.tired) return restSeq(t, 'tired');               // cạn năng lượng: ngồi nghỉ
         const e = MIND.energy / 100;                                                 // càng nhiều năng lượng càng hăng hái
-        let k = choose(e);
-        for (let i = 0; i < 3 && PENALTY[k] && !(k === 'yawn' && lateness() > .3) && (k === recent[recent.length - 1] || (recent.includes(k) && Math.random() < .4)); i++) k = choose(e);   // tránh lặp lại kiểu vừa làm
-        recent.push(k); if (recent.length > 3) recent.shift();
-        await pre(t, k);                                                             // chuyển tiếp: liếc nhìn + dồn trọng tâm
-        if (k === 'build') await buildAndClimb(t);
-        else if (k === 'wander') await wander(t);
-        else if (k === 'look') { setA('look'); await wait(t, 2500); }
-        else if (k === 'summit') await summit(t);
-        else if (k === 'read') { const s = env.sub; await walkTo(t, rf(s.l, Math.max(s.l, s.e - S))); setA('read'); await wait(t, rnd(3500, 5500)); }   // đứng dưới subtitle dò chữ
-        else if (k === 'stretch') { setA('stretch'); await wait(t, 1700); }
-        else if (k === 'yawn') {
-            const lt = lateness(); setA('yawn'); if (lt > .3) bubble('z'); await wait(t, 1700);
-            if (lt > .5 && Math.random() < .35) { setA('idle'); await wait(t, 550); setA('yawn'); await wait(t, 1700); }   // khuya: ngáp liền hai cái
+        updateMood();
+        if (CFG.personality.enabled && !CFG.reduced && MIND.energy > 40 && Math.random() < CFG.personality.seqChance) {
+            const seq = SEQUENCES[rnd(0, SEQUENCES.length - 1)];
+            if (!recent.includes(seq[1])) {
+                for (const k of seq) {
+                    if (MIND.mode === 'focus') break;
+                    if (k.startsWith('m:')) await MICRO[k.slice(2)](t);
+                    else {
+                        const item = CATALOG.find(x => x.k === k); if (item && !usable(item)) break;
+                        await perform(t, k); if (!finish(k)) break; await settleDown(t, k);
+                        await gap(t, quietMs(k) * (/perf|dizzy/.test(ACTION_PROFILES[k].pace) ? 1 : .5));
+                    }
+                }
+                return;
+            }
         }
-        else if (k === 'scratch') await scratchSeq(t);
-        else if (k === 'shake') await shakeSeq(t);
-        else if (k === 'sneeze') await sneezeSeq(t);
-        else if (k === 'snow') await snowChase(t);
-        else if (k === 'belly') await bellySlide(t);
-        else if (k === 'water') await waterSeq(t);
-        else if (k === 'gear') await gearSeq(t);
-        else if (k === 'slip') await slipSeq(t);
-        else if (k === 'lean') await leanSeq(t);
-        else if (k === 'snowword') await snowWordSeq(t);
-        else if (k === 'sit') { setA('sit'); await wait(t, rnd(3000, 6000)); }
-        else if (k === 'jump') { await crouch(t); setA('jump'); await wait(t, 650); await land(t); }
-        await post(t, k);                                                            // chuyển tiếp: đứng dậy / lấy lại thăng bằng
-        setA('idle'); await afterglow(t, k); await gap(t, rnd(1800, 4200) * (1.7 - e) * (1 + .35 * lateness()));   // mệt thì nghỉ lâu hơn; trong lúc nghỉ xen cử động nhỏ
+        const item = lateness() > 0 && Math.random() < .1 ? { k: 'yawn', group: 'stationary' } : choose();
+        await perform(t, item.k);
+        if (!finish(item.k)) { remember(item.k); return wait(t, 800); }
+        await settleDown(t, item.k);
+        await gap(t, quietMs(item.k));
     }
     const life = async t => { for (;;) await behave(t); };
     const startLife = () => run(life);
@@ -2235,7 +3128,7 @@
         renderPile(); listenWorld();
         fishDay(); fishHold = Date.now() + rf(15e3, 45e3);        // lịch câu cá hôm nay; vừa mở trang → vài chục giây sau mới câu, không câu ngay
         window.PenguinPet = { version: 1, CFG, MIND, demo, status() { return { energy: +MIND.energy.toFixed(1), cap: MIND.cap, todayH: +MIND.todayH.toFixed(2), avgH: +MIND.avg.toFixed(2), mode: MIND.mode, stars: MIND.stars, piles: MIND.piles.map(p => p.n), pileX: pileXs(MIND.piles.length).map(Math.round), pose: el.dataset.a }; }, energy(v) { if (v != null) MIND.energy = clamp(v, 0, 100); return MIND.energy; }, rest() { run(async t => { await restSeq(t, 'tired'); await life(t); }); }, wake() { noSleep = true; if (asleep) run(wakeSeq); else if (!cur) startLife(); }, auto() { demoing = false; noSleep = false; updateSleepSchedule(); }, peek() { run(async t => { env = measure(); if (!env.pillOk) return; await walkTo(t, env.pill.l + env.pill.w / 2 - S / 2); await hideAndPeek(t); await life(t); }); }, destroy() { abort(); clearInterval(tickId); clearInterval(mindId); world.remove(); delete window.PenguinPet; } };
-        Object.assign(window.PenguinPet, { testFish, fishIn, fishInfo, act, phys: Phys, subfx: SubFx, setEnabled, portal });
+        Object.assign(window.PenguinPet, { test, testFish, fishIn, fishInfo, act, phys: Phys, subfx: SubFx, setEnabled, portal });
         Object.defineProperty(window.PenguinPet, 'enabled', { get: () => !disabled });   // đọc trạng thái bật/tắt hiện tại (getter thật, không phải giá trị chép một lần)
         window.addEventListener('pagehide', Phys.reset);
         document.addEventListener('visibilitychange', onVisibility);

@@ -82,7 +82,7 @@
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .luxury-pill:hover {
-            transform: translateY(-2px);
+            transform: translateY(var(--lift));
             box-shadow: var(--elev-2);
         }
         .luxury-pill:active { cursor: grabbing; }
@@ -190,6 +190,7 @@
             --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
             --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
             --ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
+            --lift: -2px; --lift-sm: -1px; --press: .96; --press-icon: .9; --press-block: .985; --radius-float: 22px;
         }
 
         /* Spotlight: dùng transform (GPU) + lerp bằng JS thay vì left/top */
@@ -202,7 +203,7 @@
         }
 
         /* Nút: phản hồi khi nhấn + focus bàn phím */
-        button:not(:disabled):active { transform: scale(0.97); }
+        button:not(:disabled):active { transform: scale(var(--press)); }
         button:focus-visible,
         a:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
 
@@ -238,7 +239,7 @@
                         opacity 0.3s ease, filter 0.3s ease;
         }
         .task-item:hover {
-            transform: translateY(-1px); /* thay scale(1.02) gây mờ chữ/giật */
+            transform: translateY(var(--lift-sm)); /* thay scale(1.02) gây mờ chữ/giật */
             box-shadow: var(--elev-2);
         }
         .task-item:focus-within { z-index: 40 !important; }
@@ -258,7 +259,7 @@
 
         .custom-checkbox::before { transition: transform 0.25s var(--ease-spring); }
         .custom-checkbox:hover { transform: scale(1.12); }
-        .custom-checkbox:active { transform: scale(0.9); }
+        .custom-checkbox:active { transform: scale(var(--press-icon)); }
 
         /* ---------- Kéo thả ---------- */
         .luxury-pill {
@@ -442,7 +443,7 @@
             transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s var(--ease-out);
         }
         .day-note-btn::after { content: ''; position: absolute; inset: -6px -4px; } /* vùng chạm lớn hơn cho cảm ứng */
-        .day-note-btn:hover { transform: translateY(-1px); }
+        .day-note-btn:hover { transform: translateY(var(--lift-sm)); }
         .day-note-btn:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
         .day-note-btn .lbl { overflow: hidden; text-overflow: ellipsis; }
         .day-note-btn--empty { color: #94a3b8; border: 1px dashed #cbd5e1; background: transparent; }
@@ -463,7 +464,7 @@
         .note-drawer { position: fixed; inset: 0; z-index: 45; display: none; }
         .note-drawer.is-mounted { display: block; }
         .note-drawer-backdrop {
-            position: absolute; inset: 0; background: rgba(15,23,42,.28); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+            position: absolute; inset: 0; background: rgba(15,23,42,.24); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
             opacity: 0; transition: opacity .28s ease; touch-action: none;
         }
         .note-drawer.is-open .note-drawer-backdrop { opacity: 1; }
@@ -484,7 +485,7 @@
             }
             .note-grab { display: block; width: 38px; height: 4px; border-radius: 9999px; background: #cbd5e1; margin: 8px auto 0; }
             .note-drawer-panel input, .note-drawer-panel select { font-size: 16px !important; } /* tránh iOS tự zoom */
-            .note-tool { width: 38px !important; height: 38px !important; }
+            .note-tool { width: 30px; height: 30px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: #64748b; font-size: 12px; font-weight: 700; transition: background-color .15s ease, color .15s ease; }
             .note-icon-btn { width: 40px !important; height: 40px !important; }
             .note-check-hit { padding: 10px !important; margin: -8px -4px !important; }
             .note-seg button { min-height: 40px; }
@@ -497,7 +498,7 @@
             transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
         }
         .note-card:hover { border-color: #cbd5e1; }
-        .note-card.is-expanded { border-color: #c7d2fe; box-shadow: 0 0 0 3px rgba(99,102,241,.08), var(--elev-2); }
+        .note-card.is-expanded { border-color: #c7d2fe; box-shadow: var(--elev-2); }
         .note-card.is-done { background: #f8fafc; }
         .note-card.is-done .note-title, .note-card.is-done .note-preview, .note-card.is-done .note-title-input { text-decoration: line-through; color: #94a3b8; }
         .note-card[data-priority="high"] { border-left: 3px solid #f59e0b; }
@@ -534,32 +535,19 @@
         .note-chip.is-amber { background: #fffbeb; color: #b45309; }
         .note-chip.is-emerald { background: #ecfdf5; color: #047857; }
 
-        .note-title-input {
-            border: none; border-bottom: 1px dashed transparent; background: transparent; font: 700 14px/20px 'Plus Jakarta Sans', sans-serif;
-            color: #0f172a; padding: 6px 4px; outline: none; transition: border-color .15s ease;
-        }
-        .note-title-input:focus { border-bottom-color: #6366f1; }
+        .note-title-input { border: none; background: transparent; font: 800 16px/24px 'Plus Jakarta Sans', sans-serif; color: #0f172a; padding: 4px; outline: none; }
+        .note-title-input:focus { outline: none; background: #f8fafc; border-radius: 8px; }
         .note-title-input::placeholder { color: #94a3b8; font-weight: 600; }
-        .note-toolbar {
-            display: flex; align-items: center; gap: 4px; padding: 5px; overflow-x: auto; background: #fff;
-            border: 1px solid #e2e8f0; border-bottom: none; border-radius: 10px 10px 0 0;
-        }
+        .note-toolbar { display: flex; align-items: center; gap: 1px; min-width: 0; overflow-x: auto; }
         .note-tool {
             width: 30px; height: 30px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
             border-radius: 8px; color: #334155; font-size: 12px; font-weight: 700; border: 1px solid transparent; transition: background-color .15s ease;
         }
-        .note-tool:hover { background: #f1f5f9; border-color: #e2e8f0; }
-        .note-editor {
-            min-height: 84px; max-height: 260px; overflow-y: auto; padding: 10px 12px; font-size: 14px; line-height: 1.6; color: #1e293b;
-            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0 0 10px 10px; outline: none; word-break: break-word;
-            transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
-        }
-        .note-editor:focus { background: #fff; border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,.25); }
-        .note-opt-toggle {
-            display: inline-flex; align-items: center; gap: 6px; font: 700 11px/1 'Plus Jakarta Sans', sans-serif; color: #4f46e5;
-            padding: 6px 8px; margin-left: -8px; border-radius: 8px; transition: background-color .15s ease;
-        }
-        .note-opt-toggle:hover { background: #eef2ff; }
+        .note-tool:hover { background: #f1f5f9; color: #0f172a; }
+        .note-editor { min-height: 96px; max-height: 260px; overflow-y: auto; padding: 8px 4px 10px 32px; font-size: 14px; line-height: 1.6; color: #1e293b; outline: none; word-break: break-word; }
+        .note-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding-top: 8px; border-top: 1px solid #eef2f7; }
+        .note-opt-toggle { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font: 700 11px/1 'Plus Jakarta Sans', sans-serif; color: #64748b; padding: 9px 10px; border-radius: 8px; transition: background-color .15s ease, color .15s ease; }
+        .note-opt-toggle:hover { background: #f1f5f9; color: #0f172a; }
         .note-label { display: block; font: 800 10px/1 'Plus Jakarta Sans', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
         .note-input {
             width: 100%; min-height: 36px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 10px;
@@ -678,7 +666,7 @@
             box-shadow: 0 10px 24px -8px rgba(15, 23, 42, .45);
             transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out), background-color .3s ease;
         }
-        .pomo-main-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -10px rgba(15, 23, 42, .5); }
+        .pomo-main-btn:hover { transform: translateY(var(--lift)); box-shadow: 0 16px 30px -10px rgba(15, 23, 42, .5); }
         .pomo-main-btn.is-morph { animation: pomo-morph .65s var(--ease-spring); }
         @keyframes pomo-morph {
             0% { transform: scale(1); } 30% { transform: scale(1.1, .88); }
@@ -694,7 +682,7 @@
             border: 1px solid #e2e8f0; color: #475569; display: inline-flex; align-items: center; justify-content: center;
             transition: all .25s var(--ease-out);
         }
-        .pomo-round-btn:hover { color: #0f172a; border-color: #cbd5e1; transform: translateY(-2px); box-shadow: 0 10px 20px -10px rgba(15,23,42,.3); }
+        .pomo-round-btn:hover { color: #0f172a; border-color: #cbd5e1; transform: translateY(var(--lift)); box-shadow: 0 10px 20px -10px rgba(15,23,42,.3); }
 
         .pomo-panel-box { background: rgba(255,255,255,.7); border: 1px solid #e2e8f0; border-radius: 16px; backdrop-filter: blur(6px); }
 
@@ -819,7 +807,7 @@
                 inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 1px 0 0 rgba(255, 255, 255, .07), inset 0 -3px 7px rgba(0, 0, 0, .38);
         }
         .pomo-main-btn:hover {
-            transform: translateY(-2px);
+            transform: translateY(var(--lift));
             box-shadow: 1px 4px 7px rgba(15, 23, 42, .2), 4px 17px 26px -8px rgba(15, 23, 42, .46),
                 inset 0 1.5px 0 rgba(255, 255, 255, .24), inset 1px 0 0 rgba(255, 255, 255, .08), inset 0 -3px 7px rgba(0, 0, 0, .38);
         }
@@ -842,7 +830,7 @@
                 inset 1px 1.5px 0 rgba(255, 255, 255, .95), inset -1px -2px 4px rgba(15, 23, 42, .06);
         }
         .pomo-round-btn:hover {
-            transform: translateY(-2px); border-color: rgba(253, 186, 116, .85);
+            transform: translateY(var(--lift)); border-color: rgba(253, 186, 116, .85);
             box-shadow: 1px 4px 7px rgba(15, 23, 42, .10), 4px 14px 22px -6px rgba(15, 23, 42, .24),
                 inset 1px 1.5px 0 rgba(255, 255, 255, .95), inset -1px -2px 4px rgba(15, 23, 42, .06);
         }
@@ -894,14 +882,6 @@
             box-shadow: inset 1px 3px 7px rgba(15, 23, 42, .10), inset -1px -1px 2px rgba(255, 255, 255, .9), 1px 3px 6px -2px rgba(15, 23, 42, .08);
         }
         #main-tabs-container { border-radius: 18px; padding: 5px; }
-        /* Kính mờ: giữ đúng màu cũ, chỉ trong suốt để thấy mờ nội dung phía sau */
-        @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-            #main-tabs-container {
-                background: linear-gradient(180deg, rgba(233, 237, 242, .68) 0%, rgba(243, 246, 249, .68) 100%);
-                -webkit-backdrop-filter: blur(9px) saturate(1.5);
-                backdrop-filter: blur(9px) saturate(1.5);
-            }
-        }
         #main-tabs-container button { border-radius: 13px; }
         #daily-chart-tabs-container { border-radius: 14px; padding: 4px; }
         #daily-chart-tabs-container button { border-radius: 10px; }
@@ -926,8 +906,7 @@
         .wr-chip { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 11px; border-radius: 12px;
             border: 1px solid rgba(226, 232, 240, .9); background: linear-gradient(180deg, #ffffff, #f8fafc); color: #475569; font-size: 12px; font-weight: 700; white-space: nowrap;
             box-shadow: var(--elev-1); transition: transform .22s var(--ease-out), box-shadow .22s var(--ease-out), color .2s ease, border-color .2s ease; }
-        .wr-chip:hover { box-shadow: var(--elev-2); color: #0f172a; transform: translateY(-1px); }
-        .wr-chip:active { transform: translateY(0) scale(.98); }
+        .wr-chip:hover { box-shadow: var(--elev-2); color: #0f172a; transform: translateY(var(--lift-sm)); }
         .wr-chip[aria-expanded="true"] { color: #0f172a; border-color: #cbd5e1; }
         .wr-chip .wr-chev { font-size: 9px; color: #94a3b8; transition: transform .45s var(--ease-out); }
         .wr-chip[aria-expanded="true"] .wr-chev { transform: rotate(180deg); }
@@ -954,8 +933,7 @@
         .wr-select { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 150px; padding: 8px 12px 8px 14px; text-align: left; border-radius: 14px;
             background: #fff; border: 1px solid rgba(226, 232, 240, .95); box-shadow: var(--elev-1);
             transition: transform .22s var(--ease-out), box-shadow .25s var(--ease-out), border-color .2s ease; }
-        .wr-select:hover { box-shadow: var(--elev-2); transform: translateY(-1px); border-color: #cbd5e1; }
-        .wr-select:active { transform: scale(.985); }
+        .wr-select:hover { box-shadow: var(--elev-2); transform: translateY(var(--lift-sm)); border-color: #cbd5e1; }
         .wr-select.is-open { border-color: #0f172a; box-shadow: inset 0 0 0 1px #0f172a, 0 0 0 3px rgba(15, 23, 42, .12), var(--elev-2); transform: none; }
         .wr-select-label { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #94a3b8; }
         .wr-select-val { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 14.5px; font-weight: 800; color: #0f172a; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -973,8 +951,8 @@
 
         /* Nhấn đàn hồi: nhấn xuống co lại nhanh, thả ra bật nảy theo lò xo; đổi giá trị thì "boing" một nhịp */
         .wr-chip, .wr-select { transition: transform .6s var(--ease-spring), box-shadow .25s var(--ease-out), color .2s ease, border-color .2s ease; }
-        .wr-chip:active, .wr-select:active { transform: translateY(0) scale(.94); transition-duration: .12s, .12s, .2s, .2s; }
-        .wr-select.is-open:active { transform: scale(.96); }
+        .wr-chip:active, .wr-select:active { transform: translateY(0) scale(var(--press)); transition-duration: .12s, .12s, .2s, .2s; }
+        .wr-select.is-open:active { transform: scale(var(--press)); }
         .wr-boing { animation: wr-boing .6s var(--ease-spring); }
         @keyframes wr-boing { 0% { transform: scale(.94); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
         @media (prefers-reduced-motion: reduce) { .wr-boing { animation: none; } .wr-chip, .wr-select { transition: none !important; } }
@@ -999,7 +977,7 @@
         .wr-nav { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 11px; color: #475569; font-size: 12px;
             transition: background-color .2s ease, transform .2s var(--ease-out), opacity .2s ease; }
         .wr-nav:hover:not(:disabled) { background: #f1f5f9; color: #0f172a; }
-        .wr-nav:active:not(:disabled) { transform: scale(.9); }
+        .wr-nav:active:not(:disabled) { transform: scale(var(--press-icon)); }
         .wr-nav:disabled { opacity: .25; cursor: not-allowed; }
         .wr-pop-hint { margin: 6px 2px 10px; font-size: 12px; font-weight: 600; line-height: 1.45; color: #94a3b8; }
         .wr-dow, .wr-week { display: grid; grid-template-columns: repeat(7, 1fr); }
@@ -1011,7 +989,7 @@
         .wr-week.is-in { background: #f1f5f9; }
         .wr-week.is-edge { background: #e2e8f0; }
         .wr-week:hover:not(.is-dis):not(.is-sel) { background: #e8edf3; }
-        .wr-week:active:not(.is-dis) { transform: scale(.985); }
+        .wr-week:active:not(.is-dis) { transform: scale(var(--press-block)); }
         .wr-week.is-sel { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); box-shadow: var(--elev-2); }
         .wr-week.is-dis { cursor: not-allowed; }
         .wr-day { position: relative; font-size: 14.5px; font-weight: 700; color: #334155; font-variant-numeric: tabular-nums; }
@@ -1023,8 +1001,8 @@
         .wr-pop-foot { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #eef2f6; }
         .wr-pop-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 13px; font-size: 13.5px; font-weight: 800;
             color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; transition: transform .2s var(--ease-out), box-shadow .22s var(--ease-out), background-color .2s ease, opacity .2s ease; }
-        .wr-pop-btn:hover:not(:disabled) { background: #fff; color: #0f172a; box-shadow: var(--elev-1); transform: translateY(-1px); }
-        .wr-pop-btn:active:not(:disabled) { transform: scale(.97); }
+        .wr-pop-btn:hover:not(:disabled) { background: #fff; color: #0f172a; box-shadow: var(--elev-1); transform: translateY(var(--lift-sm)); }
+        .wr-pop-btn:active:not(:disabled) { transform: scale(var(--press)); }
         .wr-pop-btn:disabled { opacity: .4; cursor: not-allowed; }
         .wr-pop-btn.is-dark { color: #fff; border-color: #0f172a; background: linear-gradient(180deg, #1e293b, #0f172a); }
         .wr-pop-btn.is-dark:hover:not(:disabled) { background: linear-gradient(180deg, #273449, #111827); color: #fff; }
@@ -1091,7 +1069,7 @@
         .settings-gear i { font-size: 14px; transition: transform .7s var(--ease-out); }
         .settings-gear:hover { color: #0f172a; background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%); border-color: rgba(255, 255, 255, .95); box-shadow: var(--elev-1); }
         .settings-gear:hover i { transform: rotate(75deg); }
-        .settings-gear:active { transform: scale(.96); box-shadow: inset 1px 2px 4px rgba(15, 23, 42, .12); }
+        .settings-gear:active { transform: scale(var(--press)); box-shadow: inset 1px 2px 4px rgba(15, 23, 42, .12); }
 
         /* ===== Ô nhập tên ===== */
         .name-input {
@@ -1169,8 +1147,8 @@
         .pe-preview-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; transition: background-color .25s ease; }
         .pe-preview > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .pe-add-btn { padding: 7px 14px; border-radius: 10px; background: #0f172a; color: #fff; font-size: 11px; font-weight: 700; box-shadow: var(--elev-1); transition: background-color .2s ease, transform .3s var(--ease-out), box-shadow .3s ease; flex-shrink: 0; }
-        .pe-add-btn:hover { background: #1e293b; transform: translateY(-1px); box-shadow: var(--elev-2); }
-        .pe-add-btn:active { transform: none; box-shadow: var(--elev-1); }
+        .pe-add-btn:hover { background: #1e293b; transform: translateY(var(--lift)); box-shadow: var(--elev-2); }
+        .pe-add-btn:active { transform: scale(var(--press)); box-shadow: var(--elev-1); }
         .pe-scroll { position: relative; max-height: min(46vh, 420px); overflow-y: auto; overscroll-behavior: contain; padding: 6px 6px 6px 2px; margin-right: -6px; scrollbar-width: thin; }
         .pe-row { position: relative; display: flex; align-items: center; gap: 8px; padding: 7px 7px 7px 4px; border-radius: 12px; border: 1px solid; user-select: none; transition: opacity .25s ease, box-shadow .25s ease, transform .3s var(--ease-out); will-change: transform; }
         .pe-row:hover { box-shadow: var(--elev-1); }
@@ -1207,6 +1185,19 @@
     
     </style>
     <link rel="stylesheet" href="penguin.css">
+<script src="liquid-glass.js"></script>
+<style>
+/* ===== Hover đồng nhất: nút độc lập có nền / viền thì nổi lên ===== */
+button.btn-lift { transition: transform .35s var(--ease-spring), box-shadow .25s ease, background-color .2s ease, color .2s ease, border-color .2s ease; }
+@media (hover: hover) {
+    button.btn-lift:hover:not(:disabled), .pe-edit-btn:hover { transform: translateY(var(--lift)); box-shadow: 0 10px 18px -8px rgba(15,23,42,.35); }
+}
+button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(var(--press)); transition-duration: .1s; }
+@media (prefers-reduced-motion: reduce) { button.btn-lift:hover, button.btn-lift:active, .pe-edit-btn:hover, .pe-edit-btn:active, .pe-add-btn:hover, .pe-add-btn:active { transform: none !important; } }
+        /* Bảng nổi: cùng một độ bo góc */
+        .modal-backdrop .modal-panel { border-radius: var(--radius-float); }
+        .wr-pop, .pomo-menu { border-radius: var(--radius-float); }
+</style>
 </head>
 
 <body class="antialiased min-h-screen flex flex-col bg-grid-pattern relative">
@@ -1301,10 +1292,10 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5 sm:gap-3 lg:flex lg:items-center">
-                    <button onclick="openCopyModal()" class="px-3 sm:px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-semibold text-xs tracking-wide transition flex items-center justify-center gap-2 border border-slate-200/80 whitespace-nowrap">
+                    <button onclick="openCopyModal()" class="btn-lift px-3 sm:px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-semibold text-xs tracking-wide transition flex items-center justify-center gap-2 border border-slate-200/80 whitespace-nowrap">
                         <i class="fa-solid fa-copy text-slate-500"></i> Áp Dụng Lịch
                     </button>
-                    <button onclick="confirmClearCurrentWeek()" class="px-3 sm:px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-semibold text-xs tracking-wide transition flex items-center justify-center gap-2 border border-rose-200/60 whitespace-nowrap">
+                    <button onclick="confirmClearCurrentWeek()" class="btn-lift px-3 sm:px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-semibold text-xs tracking-wide transition flex items-center justify-center gap-2 border border-rose-200/60 whitespace-nowrap">
                         <i class="fa-solid fa-trash-can text-rose-500"></i> Xóa Tuần Này
                     </button>
                 </div>
@@ -1322,7 +1313,7 @@
                         </h3>
                         <div class="flex items-center gap-2">
                             <span id="drag-drop-badge" class="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full transition-opacity">Kéo thả</span>
-                            <button id="palette-toggle-btn" onclick="toggleSubjectPalette()" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-600 transition bg-slate-100 border border-slate-200/80 elev-1" title="Thu gọn/Mở rộng Panel">
+                            <button id="palette-toggle-btn" onclick="toggleSubjectPalette()" class="btn-lift w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-600 transition bg-slate-100 border border-slate-200/80 elev-1" title="Thu gọn/Mở rộng Panel">
                                 <i class="fa-solid fa-bars text-sm"></i>
                             </button>
                         </div>
@@ -1623,36 +1614,22 @@
             <!-- STANDARD FIELDS -->
             <div id="standard-task-fields" class="space-y-4 mb-6">
                 <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider" id="label-start-time">
+                    <label class="block mb-1 text-xs font-bold text-slate-800 uppercase tracking-wider" id="label-start-time">
                             Giờ Bắt Đầu
                         </label>
-                        <button type="button" id="btn-auto-chain" onclick="autoSetNextAvailableTime()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800">
-                            <i class="fa-solid fa-wand-magic-sparkles mr-0.5"></i> Nối tiếp môn trước
-                        </button>
-                    </div>
                     <input type="time" id="input-start-time" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-slate-900 transition">
-                    <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed" id="hint-start-time"></p>
-                    <div class="flex flex-wrap gap-1.5 mt-2">
-                        <span class="text-[10px] text-slate-400 font-semibold flex items-center mr-1">Nhanh:</span>
-                        <button type="button" onclick="setQuickStartTime('06:00')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-lg transition">06:00</button>
-                        <button type="button" onclick="setQuickStartTime('07:00')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-lg transition">07:00</button>
-                        <button type="button" onclick="setQuickStartTime('13:30')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-lg transition">13:30</button>
-                        <button type="button" onclick="setQuickStartTime('17:30')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-lg transition">17:30</button>
-                        <button type="button" onclick="setQuickStartTime('18:30')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-lg transition">18:30</button>
-                    </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1">Thời Lượng (Phút)</label>
                     <input type="number" id="input-duration" value="60" min="5" step="5" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-slate-900 transition">
                     <div class="flex flex-wrap gap-1.5 mt-2">
-                        <button type="button" class="quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="30">+30p</button>
-                        <button type="button" class="quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="45">+45p</button>
-                        <button type="button" class="quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="60">+60p</button>
-                        <button type="button" class="quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="90">+90p</button>
-                        <button type="button" class="quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="120">+120p</button>
-                        <button type="button" class="quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="180">+180p</button>
+                        <button type="button" class="btn-lift quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="30">+30p</button>
+                        <button type="button" class="btn-lift quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="45">+45p</button>
+                        <button type="button" class="btn-lift quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="60">+60p</button>
+                        <button type="button" class="btn-lift quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="90">+90p</button>
+                        <button type="button" class="btn-lift quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="120">+120p</button>
+                        <button type="button" class="btn-lift quick-time px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition" data-time="180">+180p</button>
                     </div>
                 </div>
             </div>
@@ -1693,7 +1670,7 @@
             <div id="hw-subject-field" class="hidden mb-6 space-y-2">
                 <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">Môn học</label>
                 <input type="hidden" id="input-hw-subject" value="">
-                <button type="button" id="btn-hw-subject" onclick="toggleHwSubjectList()" class="w-full flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-slate-900 transition">
+                <button type="button" id="btn-hw-subject" onclick="toggleHwSubjectList()" class="btn-lift w-full flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-slate-900 transition">
                     <span id="hw-subject-label" class="text-slate-400 font-semibold">Chọn môn...</span>
                     <i id="hw-subject-caret" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
                 </button>
@@ -1707,8 +1684,8 @@
             </div>
 
             <div class="flex justify-end gap-3 pt-2 border-t border-slate-100">
-                <button onclick="closeTaskModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Hủy</button>
-                <button onclick="submitTask()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition elev-2">Xác Nhận</button>
+                <button onclick="closeTaskModal()" class="btn-lift px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Hủy</button>
+                <button onclick="submitTask()" class="btn-lift px-5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition elev-2">Xác Nhận</button>
             </div>
         </div>
     </div>
@@ -1743,7 +1720,7 @@
 
             <!-- Footer -->
             <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0 bg-white">
-                <button type="button" id="note-add-btn" onclick="NoteUI.addNote()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-2 elev-2">
+                <button type="button" id="note-add-btn" onclick="NoteUI.addNote()" class="btn-lift px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-2 elev-2">
                     <i class="fa-solid fa-plus"></i> Thêm ghi chú
                 </button>
                 <button type="button" onclick="openNotifySettings()" class="px-3 py-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 font-semibold text-xs rounded-xl transition flex items-center gap-2" title="Cài đặt thông báo nhắc nhở">
@@ -1776,7 +1753,7 @@
                     <label for="settings-name-input" class="set-title">Tên bạn muốn được gọi</label>
                     <div class="flex items-center gap-2 mt-2.5">
                         <input id="settings-name-input" type="text" maxlength="24" autocomplete="nickname" spellcheck="false" placeholder="Nhập tên của bạn" class="name-input flex-1 min-w-0">
-                        <button type="button" id="settings-name-save" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition elev-2 shrink-0">Lưu</button>
+                        <button type="button" id="settings-name-save" class="btn-lift px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition elev-2 shrink-0">Lưu</button>
                     </div>
                     <p id="settings-name-msg" class="name-msg" aria-live="polite"></p>
 
@@ -1785,7 +1762,7 @@
                         <label for="settings-bday-input" class="set-title">Sinh nhật của bạn</label>
                         <div class="flex items-center gap-2 mt-2.5">
                             <input id="settings-bday-input" type="date" min="1900-01-01" autocomplete="bday" class="name-input flex-1 min-w-0">
-                            <button type="button" id="settings-bday-save" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition elev-2 shrink-0">Lưu</button>
+                            <button type="button" id="settings-bday-save" class="btn-lift px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition elev-2 shrink-0">Lưu</button>
                         </div>
                         <div class="flex items-center justify-between gap-2">
                             <p id="settings-bday-msg" class="name-msg" aria-live="polite"></p>
@@ -1838,7 +1815,7 @@
                         <p id="notify-system-status" class="text-[11px] font-semibold text-slate-500 mt-2.5 leading-relaxed"></p>
                     </div>
                     <div class="set-row">
-                    <button type="button" onclick="testNotification()" class="w-full py-2.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-200 rounded-xl text-xs font-bold transition elev-1 flex items-center justify-center gap-2">
+                    <button type="button" onclick="testNotification()" class="btn-lift w-full py-2.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-200 rounded-xl text-xs font-bold transition elev-1 flex items-center justify-center gap-2">
                         <i class="fa-regular fa-paper-plane text-slate-500"></i> Gửi thông báo thử
                     </button>
                     </div>
@@ -1858,7 +1835,7 @@
             <p id="welcome-desc" class="text-sm text-slate-500 mt-1.5 leading-relaxed">Rất vui được gặp bạn. Bạn muốn mình gọi bạn là gì nhỉ?</p>
             <input id="welcome-name-input" type="text" maxlength="24" autocomplete="nickname" spellcheck="false" placeholder="Nhập tên của bạn" aria-label="Tên bạn muốn được gọi" class="name-input text-center mt-5 w-full">
             <p id="welcome-msg" class="text-[11px] font-semibold text-rose-600 h-4 leading-4 mt-1.5" aria-live="polite"></p>
-            <button type="button" id="welcome-submit" class="mt-2 w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold transition elev-2">Bắt đầu</button>
+            <button type="button" id="welcome-submit" class="btn-lift mt-2 w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold transition elev-2">Bắt đầu</button>
         </div>
     </div>
 
@@ -1878,7 +1855,7 @@
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
                     <p class="font-bold text-sm text-slate-900 mb-1">1. Sao chép lịch từ tuần trước</p>
                     <p class="text-xs text-slate-500 mb-3 leading-relaxed">Giữ nguyên toàn bộ khung lịch tuần trước áp dụng cho các ngày chưa khóa tuần này.</p>
-                    <button onclick="copyFromLastWeek()" class="w-full py-2.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-200 rounded-xl text-xs font-bold transition elev-1">
+                    <button onclick="copyFromLastWeek()" class="btn-lift w-full py-2.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-200 rounded-xl text-xs font-bold transition elev-1">
                         Áp Dụng Lịch Tuần Trước
                     </button>
                 </div>
@@ -1892,7 +1869,7 @@
                         <label class="block text-xs font-medium text-slate-500 mb-2">Chép sang các ngày:</label>
                         <div class="grid grid-cols-3 gap-2" id="copy-target-days"></div>
                     </div>
-                    <button onclick="copyToSelectedDays()" class="w-full mt-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition elev-2">
+                    <button onclick="copyToSelectedDays()" class="btn-lift w-full mt-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition elev-2">
                         Nhân Bản Lịch
                     </button>
                 </div>
@@ -1908,7 +1885,7 @@
             </div>
             <h4 class="font-extrabold text-slate-900 text-base mb-1" id="custom-alert-title">Thông Báo</h4>
             <p class="text-xs text-slate-500 leading-relaxed mb-6" id="custom-alert-message"></p>
-            <button onclick="closeAlertModal()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">
+            <button onclick="closeAlertModal()" class="btn-lift w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">
                 Đóng
             </button>
         </div>
@@ -1923,10 +1900,10 @@
             <h4 class="font-extrabold text-slate-900 text-base mb-1" id="custom-confirm-title">Xác Nhận Hành Động</h4>
             <p class="text-xs text-slate-500 leading-relaxed mb-6" id="custom-confirm-message"></p>
             <div class="flex gap-3">
-                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                <button onclick="closeConfirmModal()" class="btn-lift flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
                     Hủy
                 </button>
-                <button onclick="handleConfirmYes()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition elev-2">
+                <button onclick="handleConfirmYes()" class="btn-lift flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition elev-2">
                     Đồng Ý
                 </button>
             </div>
@@ -2743,9 +2720,14 @@
             if (state.liveTimer) clearInterval(state.liveTimer);
             state.liveTimer = setInterval(renderLiveTimeIndicator, 10000);
 
+            document.getElementById('input-duration').addEventListener('input', anchorEndOnShorten);
+            // Người dùng tự nhập giờ bắt đầu thì tôn trọng giờ đó, không tự dời nữa
+            document.getElementById('input-start-time').addEventListener('input', () => { editAnchor = null; });
+
             document.querySelectorAll('.quick-time').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     document.getElementById('input-duration').value = e.target.dataset.time;
+                    anchorEndOnShorten();
                     hideModalError();
                 });
             });
@@ -3678,6 +3660,18 @@
             }
         }, { passive: false });
 
+        // Khi sửa: rút ngắn thời lượng thì giữ nguyên giờ kết thúc (mép dưới), giờ bắt đầu (mép trên) lùi xuống.
+        let editAnchor = null; // giờ/thời lượng gốc của node đang sửa
+
+        function anchorEndOnShorten() {
+            if (!editAnchor) return;
+            const duration = parseInt(document.getElementById('input-duration').value);
+            const shorter = duration > 0 && duration < editAnchor.duration;
+            document.getElementById('input-start-time').value = shorter
+                ? minsToTime(editAnchor.startMins + editAnchor.duration - duration)
+                : editAnchor.startTime;
+        }
+
         function openTaskModal(dateStr, subjectId, taskId = null, overrideStartTime = null) {
             state.targetDropDate = dateStr;
             state.draggedSubjectId = subjectId;
@@ -3686,6 +3680,12 @@
             const isEditing = taskId !== null;
             const existingTask = isEditing ? (state.schedule[dateStr] || []).find(t => t.id === taskId) : null;
             const subject = SUBJECTS[subjectId];
+
+            editAnchor = (existingTask && subjectId !== 'school') ? {
+                startTime: existingTask.startTime || '07:30',
+                startMins: timeToMins(existingTask.startTime || '07:30'),
+                duration: parseInt(existingTask.duration) || 60
+            } : null;
             
             document.getElementById('modal-task-title').innerHTML = `<i class="fa-regular fa-clock text-slate-500"></i> ${isEditing ? 'Chỉnh Sửa Môn Học' : 'Thêm Môn Học'}`;
             document.getElementById('modal-task-subject-info').innerHTML = `
@@ -3733,7 +3733,6 @@
 
                 const suggestedStartTime = overrideStartTime || getNextSuggestedStartTime(dateStr, isEditing ? taskId : null);
                 document.getElementById('label-start-time').innerHTML = `Giờ Bắt Đầu <span class="text-rose-600 font-bold">*</span>`;
-                document.getElementById('hint-start-time').innerHTML = `<i class="fa-solid fa-link text-indigo-500 mr-1"></i> Bấm nút <strong>"Nối tiếp môn trước"</strong> để tự lấy giờ trống tiếp theo (${suggestedStartTime}).`;
 
                 document.getElementById('input-start-time').value = isEditing ? existingTask.startTime : suggestedStartTime;
                 document.getElementById('input-duration').value = isEditing ? existingTask.duration : (SUBJECT_DEFAULT_DURATION[subjectId] || DEFAULT_TASK_DURATION);
@@ -3760,16 +3759,6 @@
             hideModalError();
             
             openModal('modal-task');
-        }
-
-        function autoSetNextAvailableTime() {
-            document.getElementById('input-start-time').value = getNextSuggestedStartTime(state.targetDropDate, state.editingTaskId);
-            hideModalError();
-        }
-
-        function setQuickStartTime(timeStr) {
-            document.getElementById('input-start-time').value = timeStr;
-            hideModalError();
         }
 
         function showModalError(msg) {
@@ -4753,17 +4742,18 @@ const NotifySound = (() => {
                 const open = optionsOpen.has(n.id);
                 return `<div class="flex items-center gap-2">
                     <label class="note-check-hit"><input type="checkbox" class="note-check" data-act="toggle" aria-label="Đánh dấu hoàn thành"${n.completed ? ' checked' : ''}></label>
-                    <input type="text" data-field="title" class="note-title-input flex-1 min-w-0" placeholder="Tiêu đề (tùy chọn)" maxlength="200" autocomplete="off" aria-label="Tiêu đề" value="${noteEsc(n.title)}">
+                    <input type="text" data-field="title" class="note-title-input flex-1 min-w-0" placeholder="Tiêu đề" maxlength="200" autocomplete="off" aria-label="Tiêu đề" value="${noteEsc(n.title)}">
                     <button type="button" class="note-icon-btn" data-act="collapse" title="Thu gọn" aria-label="Thu gọn"><i class="fa-solid fa-chevron-up"></i></button>
                     <button type="button" class="note-icon-btn hover:!text-rose-600" data-act="delete" title="Xóa ghi chú" aria-label="Xóa ghi chú"><i class="fa-regular fa-trash-can"></i></button>
                 </div>
-                <div class="mt-2">${toolbarHTML()}<div class="note-content-input note-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Nội dung ghi chú" data-field="content" placeholder="Nhập nội dung ghi chú..."></div></div>
-                <div class="mt-3">
-                    <button type="button" class="note-opt-toggle" data-act="toggle-options" aria-expanded="${open}">
-                        <i class="fa-solid fa-sliders"></i> Tùy chọn: giờ, ưu tiên, nhắc nhở <i class="fa-solid fa-chevron-${open ? 'up' : 'down'} text-[9px]"></i>
+                <div class="note-content-input note-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Nội dung ghi chú" data-field="content" placeholder="Nhập nội dung ghi chú..."></div>
+                <div class="note-foot">
+                    ${toolbarHTML()}
+                    <button type="button" class="note-opt-toggle" data-act="toggle-options" title="Giờ, ưu tiên, nhắc nhở" aria-expanded="${open}">
+                        <i class="fa-solid fa-sliders"></i> Tùy chọn <i class="fa-solid fa-chevron-${open ? 'up' : 'down'} text-[9px]"></i>
                     </button>
-                    <div data-role="options">${open ? optionsHTML(n) : ''}</div>
-                </div>`;
+                </div>
+                    <div data-role="options">${open ? optionsHTML(n) : ''}</div>`;
             }
 
             function buildCard(n) {
@@ -4784,6 +4774,22 @@ const NotifySound = (() => {
                 const fresh = buildCard(n);
                 old.replaceWith(fresh);
                 if (focusSel) { const t = fresh.querySelector(focusSel); if (t) t.focus({ preventScroll: true }); }
+                return fresh;
+            }
+
+            // Chuyển chiều cao mượt khi mở / thu gọn (ngắt giữa chừng vẫn chạy tiếp từ chiều cao đang hiển thị)
+            function animateHeight(el, from, to) {
+                const anim = el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+                el.style.overflow = 'hidden';
+                anim.onfinish = () => { el.style.overflow = ''; };
+                return anim;
+            }
+            function morphCard(id) {
+                const old = cardEl(id), from = old ? old.offsetHeight : 0;
+                const fresh = replaceCard(id);
+                if (!fresh || !from || reducedMotion()) return fresh;
+                fresh._anim = animateHeight(fresh, from, fresh.offsetHeight);
+                Array.from(fresh.children).forEach(c => c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 40, easing: 'ease-out', fill: 'backwards' }));
                 return fresh;
             }
 
@@ -4898,17 +4904,18 @@ const NotifySound = (() => {
             function setExpanded(id, focus) {
                 const prev = expandedId;
                 expandedId = id;
-                if (prev && prev !== id) replaceCard(prev);
-                const c = replaceCard(id);
+                if (prev && prev !== id) morphCard(prev);
+                const c = morphCard(id);
                 if (!c) return;
-                c.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+                const reveal = () => c.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+                if (c._anim) c._anim.finished.then(reveal, () => {}); else reveal();   // cuộn sau khi thẻ đã đạt kích thước cuối
                 if (focus) { const t = c.querySelector('[data-field="title"]'); if (t) t.focus({ preventScroll: true }); }
                 else if (window.matchMedia && matchMedia('(pointer: fine)').matches) {
                     const ed = c.querySelector('[data-field="content"]');
                     if (ed) { ed.focus({ preventScroll: true }); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
                 }
             }
-            function collapse(id) { if (expandedId === id) expandedId = null; replaceCard(id); }
+            function collapse(id) { if (expandedId === id) expandedId = null; morphCard(id); }
 
             function deleteNote(id) {
                 const res = NoteStore.remove(dateStr, id, { source: 'ui' });
@@ -5057,7 +5064,16 @@ const NotifySound = (() => {
                         if (optionsOpen.has(id)) optionsOpen.delete(id); else optionsOpen.add(id);
                         const n = NoteStore.get(dateStr, id), box = card.querySelector('[data-role="options"]');
                         const open = optionsOpen.has(id);
-                        if (box && n) box.innerHTML = open ? optionsHTML(n) : '';
+                        if (box && n) {
+                            const from = box.offsetHeight;
+                            if (box._anim) box._anim.cancel();
+                            if (open) box.innerHTML = optionsHTML(n);
+                            if (reducedMotion()) { if (!open) box.innerHTML = ''; }
+                            else {
+                                box._anim = animateHeight(box, from, open ? box.offsetHeight : 0);
+                                if (!open) box._anim.onfinish = () => { box.innerHTML = ''; box.style.overflow = ''; };
+                            }
+                        }
                         btn.setAttribute('aria-expanded', String(!!open));
                         btn.lastElementChild.className = `fa-solid fa-chevron-${open ? 'up' : 'down'} text-[9px]`;
                     }

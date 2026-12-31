@@ -422,3 +422,66 @@ html[data-pg-costume="halloween"] #penguin-character .p-hat,
 html[data-pg-costume="birthday"] #penguin-character .p-hat,
 html[data-pg-costume="xmas"] #penguin-character .p-hat{display:none}
 #penguin-character[data-a=belly] .c-hat{transform-box:view-box;transform-origin:20px 24px;transform:scale(.87,1.25)}
+/* ---- Ngủ gật đứng · Quét tuyết · Che ô ---- */
+#penguin-character[data-a=doze] .e-hp,#penguin-character[data-a=faceplant] .e-hp{display:none}
+#penguin-character[data-a=doze] .e-sl,#penguin-character[data-a=faceplant] .e-sl{display:inline}
+#penguin-character[data-a=doze] .pf{animation:pg-doze 3.6s ease-in forwards}
+#penguin-character[data-a=faceplant] .pf{animation:pg-fall .9s cubic-bezier(.45,0,.8,.6) forwards}
+#penguin-character[data-a=rise] .pf{animation:pg-rise .7s ease-in-out forwards}
+#penguin-character[data-a=rise] .e-hp{display:none}
+#penguin-character[data-a=rise] .e-op{display:inline}
+@keyframes pg-fall{0%{transform:translate(0,0) rotate(27deg)}30%{transform:translate(-2px,-1px) rotate(40deg)}55%{transform:translate(-5px,-3px) rotate(60deg)}80%{transform:translate(-9px,-7px) rotate(90deg)}90%{transform:translate(-9px,-9px) rotate(85deg)}100%{transform:translate(-9px,-7px) rotate(90deg)}}
+@keyframes pg-rise{0%{transform:translate(-9px,-7px) rotate(90deg)}35%{transform:translate(-7px,-6px) rotate(68deg)}80%{transform:translate(0,0) rotate(-7deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes pg-doze{0%{transform:rotate(0)}25%{transform:rotate(9deg)}32%{transform:rotate(-2deg)}60%{transform:rotate(15deg)}68%{transform:rotate(1deg)}100%{transform:rotate(27deg)}}
+#penguin-character[data-a=sweep] .pf{animation:pg-bob .45s ease-in-out infinite}
+#penguin-character[data-a=sweep] .fl{animation:pg-step .45s infinite}
+#penguin-character[data-a=sweep] .fr{animation:pg-step .45s -.22s infinite}
+.pg-heap{position:absolute;width:16px;height:8px;border-radius:9px 9px 2px 2px;background:linear-gradient(#fff,#cfe6f6);border:1px solid #93c5fd;box-sizing:border-box;transform-origin:50% 100%}
+#penguin-character .p-broom,#penguin-character .p-brolly,#penguin-character .p-brolly .flip{display:none}
+#penguin-character[data-a=sweep] .p-broom{display:inline;transform-box:view-box;transform-origin:30px 21px;animation:pg-broom .45s ease-in-out infinite alternate}
+#penguin-character[data-um] .p-brolly{display:inline}
+#penguin-character[data-a=sweep] .p-fr,#penguin-character[data-um] .p-fr{display:none}
+#penguin-character[data-um=flip] .p-brolly .up{display:none}
+#penguin-character[data-um=flip] .p-brolly .flip{display:inline}
+@keyframes pg-broom{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
+.pg-brolly{position:absolute;left:0;top:0;pointer-events:none}
+.pg-brolly .up{display:none}
+
+/* ---- Dấu câu / ký hiệu: hiện trần, không hộp thoại ---- */
+.pg-say.pg-mark{background:none;box-shadow:none;padding:0 2px;font-size:15px;font-weight:800;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
+.pg-say.pg-mark::after{display:none}
+.pg-mark[data-m=bang]{color:#ef4444}
+.pg-mark[data-m=ask]{color:#7c3aed}
+.pg-mark[data-m=wow]{color:#e11d48}
+.pg-mark[data-m=joy]{color:#f59e0b}
+.pg-mark[data-m=calm]{color:#2563eb}
+/* ===== Tung hứng tuyết · Moonwalk · Đội cá ===== */
+.pg-juggle{position:absolute;left:0;top:0;width:7px;height:7px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 35%,#cfe6f6);border:1px solid #93c5fd}
+.pg-cap{position:absolute;left:7px;top:-1px;width:14px;height:6px;box-sizing:border-box;border-radius:9px 9px 3px 3px;background:#fff;border:1px solid #93c5fd}
+#penguin-character .pf{position:relative}
+.pg-headfish{position:absolute;left:0;top:0;width:18px;height:9px}
+.pg-headfish svg{display:block;overflow:visible}
+#penguin-character[data-a=juggle] .e-hp,#penguin-character[data-a=balance] .e-hp,#penguin-character[data-a=moon] .e-hp{display:none}
+#penguin-character[data-a=juggle] .e-op,#penguin-character[data-a=balance] .e-op,#penguin-character[data-a=moon] .e-op{display:inline}
+#penguin-character[data-a=juggle] .p-fl{animation:pg-jugl .26s ease-in-out infinite alternate}
+#penguin-character[data-a=juggle] .p-fr{animation:pg-jugr .26s ease-in-out -.26s infinite alternate}
+@keyframes pg-jugl{from{transform:rotate(35deg)}to{transform:rotate(85deg)}}
+@keyframes pg-jugr{from{transform:rotate(-35deg)}to{transform:rotate(-85deg)}}
+#penguin-character[data-a=moon] .pf{animation:pg-moon .44s ease-in-out infinite}
+#penguin-character[data-a=moon] .fl{animation:pg-moonfoot .88s ease-in-out infinite}
+#penguin-character[data-a=moon] .fr{animation:pg-moonfoot .88s ease-in-out -.44s infinite}
+#penguin-character[data-a=moon] .p-fl{transform:rotate(55deg)}
+#penguin-character[data-a=moon] .p-fr{transform:rotate(-20deg)}
+#penguin-character[data-a=moon] .p-face{transform:translateX(1.5px)}
+@keyframes pg-moon{0%,100%{transform:rotate(9deg)}50%{transform:rotate(14deg) translateY(1px)}}
+@keyframes pg-moonfoot{0%,100%{transform:translateX(3px)}40%{transform:translate(0,-3px) rotate(28deg)}60%{transform:translateX(-3px)}}
+#penguin-character[data-a=balance] .p-fl{transform:rotate(82deg)}
+#penguin-character[data-a=balance] .p-fr{transform:rotate(-82deg)}
+#penguin-character.pg-moving[data-a=balance] .fl{animation:pg-step .52s infinite}
+#penguin-character.pg-moving[data-a=balance] .fr{animation:pg-step .52s -.26s infinite}
+/* =========================================================
+   Stationary Personality — Absurd Idle Actions
+   ========================================================= */
+#penguin-character.pg-abs-rest[data-a=sit] .pf{animation:pg-abs-breathe 4.2s ease-in-out infinite}
+@keyframes pg-abs-breathe{0%,100%{transform:translateY(2px) scale(1.04,.88)}50%{transform:translateY(1.6px) scale(1.03,.9)}}
+@media (prefers-reduced-motion:reduce){#penguin-character.pg-abs-rest[data-a=sit] .pf{animation:none}}

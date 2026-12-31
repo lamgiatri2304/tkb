@@ -192,8 +192,8 @@ window.BirthdayFx = (() => {
                 document.getElementById('bday-title').insertAdjacentHTML('beforebegin', '<div class="bd-ribbon bday-stagger" aria-hidden="true">HAPPY BIRTHDAY</div>');
                 const style = document.createElement('style');
                 style.textContent = `
-${m} .modal-panel{position:relative;overflow:hidden;border:2px solid #a7f3d0;border-radius:28px;background-color:#fff;background-image:radial-gradient(#10b98122 2px,transparent 2.5px),radial-gradient(#fbbf2433 2px,transparent 2.5px);background-size:34px 34px,46px 46px;background-position:0 0,17px 23px}
-${m} .bd-top{position:absolute;left:0;right:0;top:0;height:150px;background:linear-gradient(#d1fae5,#ecfdf500);pointer-events:none}
+${m} .modal-panel{position:relative;overflow:hidden;border-width:2px;border-radius:28px;background-image:radial-gradient(#10b98122 2px,transparent 2.5px),radial-gradient(#fbbf2433 2px,transparent 2.5px);background-size:34px 34px,46px 46px;background-position:0 0,17px 23px}
+${m} .bd-top{position:absolute;left:0;right:0;top:0;height:150px;background:linear-gradient(#d1fae5b3,#ecfdf500);pointer-events:none}
 ${m} .bd-top svg{display:block;width:100%;height:46px}
 ${m} .bd-balloon{position:absolute;width:26px;height:32px;border-radius:50%;box-shadow:inset -5px -6px 0 #0000001f,inset 6px 6px 0 #ffffff55;animation:bd-bob 3s ease-in-out infinite}
 ${m} .bd-balloon::after{content:'';position:absolute;left:12px;top:32px;width:1.5px;height:26px;background:currentColor;opacity:.6}
