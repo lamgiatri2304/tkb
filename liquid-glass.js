@@ -163,15 +163,11 @@
 /* ===== Ngăn Ghi chú: các ô cùng một kiểu nổi trên kính ===== */
 #note-drawer-panel .note-card, #note-drawer-panel #note-save-status:not(:empty), #note-drawer-panel button[onclick="closeDailyNotesPanel()"], #note-drawer-panel button[onclick="openNotifySettings()"] {
     background-color: rgba(255,255,255,.96); border: 1px solid rgba(100,116,139,.34); box-shadow: var(--lg-lift); }
-#note-drawer-panel .note-card[data-priority="high"] { border-left: 3px solid #f59e0b; }
-#note-drawer-panel .note-card[data-priority="medium"] { border-left: 3px solid #a5b4fc; }
-#note-drawer-panel .note-card.is-expanded { border-color: #c7d2fe; box-shadow: var(--lg-lift); }
 #note-drawer-panel .note-card.is-done { background-color: rgba(248,250,252,.92); }
 #note-drawer-panel #note-save-status:not(:empty) { padding: 6px 10px; border-radius: 99px; color: #475569; }
 #note-drawer-panel button[onclick="closeDailyNotesPanel()"] { border-radius: 99px; color: #475569; }
 #note-drawer-panel button[onclick="openNotifySettings()"] { color: #334155; }
 #note-drawer-panel button:is([onclick="closeDailyNotesPanel()"], [onclick="openNotifySettings()"]):hover { background-color: #e2e8f0; }
-#note-drawer-panel #note-add-btn { box-shadow: 0 8px 16px -8px rgba(67,56,202,.65), inset 0 1px 0 rgba(255,255,255,.35); }
 `;
     document.currentScript.before(style);
 })();
@@ -204,8 +200,40 @@ document.addEventListener('DOMContentLoaded', () => {
         #else
         precision mediump float;
         #endif
-        uniform sampler2D tex; uniform vec2 size, origin, nav; uniform float rad, lift, mag, dpr, alloc; uniform vec3 bg; uniform vec2 light; uniform float ior;
+        uniform sampler2D tex; uniform vec2 size, origin, nav; uniform float rad, lift, mag, dpr, alloc, navRad, hasScene; uniform sampler2D bgTex; uniform vec2 bgSize; uniform vec4 tint; uniform vec3 bg, outer; uniform vec2 light; uniform float ior;
         float band(float d, float at, float wd) { float v = (d - at) / wd; return exp(-v * v); }
+        float navSd(vec2 at) { // dương = nằm trong khung thanh
+            vec2 k = abs(at - nav * .5) - (nav * .5 - navRad);
+            return navRad - length(max(k, 0.)) - min(max(k.x, k.y), 0.);
+        }
+        vec3 under(vec2 at) { // khung thanh, viền, bóng đổ và nền bên ngoài
+            float nd = navSd(at);
+            if (hasScene > .5) { // header có hình nền: ngoài thanh thì nét, trong thanh thì mờ qua kính như ngoài thực tế
+                vec2 uv = (at + 32.) / bgSize;
+                vec3 sharp = texture2D(bgTex, uv).rgb, soft = sharp;
+                for (int i = 0; i < 12; i++) {
+                    float fi = float(i), an = fi * 2.39996, rr = 5.5 * sqrt((fi + .5) / 12.);
+                    soft += texture2D(bgTex, uv + vec2(cos(an), sin(an)) * rr / bgSize).rgb;
+                }
+                vec3 glass = mix(soft / 13., tint.rgb, tint.a);
+                vec3 res = mix(sharp * (1. - .1 * exp(min(nd, 0.) / 5.)), glass, clamp(nd + .5, 0., 1.));
+                return mix(res, vec3(1.), exp(-pow((nd - .6) / .9, 2.)) * .55);
+            }
+            vec3 o = outer * (1. - .13 * exp(min(nd, 0.) / 5.));
+            vec3 col = mix(o, bg, clamp(nd + .5, 0., 1.));
+            float line = exp(-pow((nd - .6) / 1., 2.));
+            return col - line * vec3(.15, .135, .11);
+        }
+        vec3 pearl(float a) { // bốn sắc ngọc trai hoà vào nhau
+            float t = fract(a / 6.28318) * 4.;
+            vec3 c0 = vec3(.50, .74, 1.), c1 = vec3(.93, .70, .86), c2 = vec3(1., .82, .58), c3 = vec3(.56, .88, .93);
+            float f = smoothstep(0., 1., fract(t));
+            return t < 1. ? mix(c0, c1, f) : t < 2. ? mix(c1, c2, f) : t < 3. ? mix(c2, c3, f) : mix(c3, c0, f);
+        }
+        vec3 seen(vec2 at) { // màu nhìn thấy tại một điểm phía sau kính
+            vec4 t = texture2D(tex, at / nav);
+            return t.rgb + (1. - t.a) * under(at);
+        }
         void main() {
             vec2 p = vec2(gl_FragCoord.x, alloc - gl_FragCoord.y) / dpr, c = size * .5, q = p - c;
             vec2 a = abs(q) - (c - rad), m = max(a, 0.), sg = sign(q);
@@ -217,32 +245,40 @@ document.addEventListener('DOMContentLoaded', () => {
             vec2 nv = sn * sg, n = nv / max(length(nv), .0001); // không normalize vector 0 (gây vạch ngang giữa kính)
             float bevel = min(size.y * .42, 16.), t = clamp(d / bevel, 0., 1.), e = (1. - t) * (1. - t);
             // Snell: mặt cong dốc dần về mép; chiết suất riêng cho R, G, B (chênh lệch được cường điệu)
-            float th = 1.2 * e * lift, mz = mix(1., mag, smoothstep(0., bevel, d));
-            vec3 dev = tan(vec3(th) - asin(sin(th) / (vec3(ior) + vec3(-.07, 0., .07))));
-            vec2 base = origin + c + q / mz, off = n * min(size.y * .35, 13.);
-            vec4 r = texture2D(tex, (base + off * dev.r) / nav), g = texture2D(tex, (base + off * dev.g) / nav), b = texture2D(tex, (base + off * dev.b) / nav);
+            float th = 1.2 * e * lift, mx = 1. - (1. - mag) * min(1., 72. / size.x);
+            vec3 dev = tan(vec3(th) - asin(sin(th) / (vec3(ior) + vec3(-.022, 0., .022))));
+            vec2 base = origin + c + q, shrunk = origin + c + q / vec2(mx, mag), off = n * min(size.y * .18, 7.);
+            vec4 r = texture2D(tex, (base + off * dev.r * .25) / nav), g = texture2D(tex, (base + off * dev.g * .25) / nav), b = texture2D(tex, (base + off * dev.b * .25) / nav);
             float ta = max(r.a, max(g.a, b.a));
             vec3 ink = max(vec3(r.r + (1. - r.a) * bg.r, g.g + (1. - g.a) * bg.g, b.b + (1. - b.a) * bg.b) - (1. - ta) * bg, 0.);
-            // viền tán sắc: ba kênh lệch nhau theo phương vuông góc mép
             float face = dot(n, light), lit = max(face, 0.), back = max(-face, 0.);
-            vec3 split = vec3(band(d, .5, .45), band(d, 1.05, .5), band(d, 1.65, .6));
-            float ang = n.x * 2.3 + n.y * 1.1;
-            vec3 tone = vec3(.25, .8, 1.) * (.25 + lit)
-                + vec3(.6, .35, 1.) * pow(max(0., sin(ang + 2.2)), 3.)
-                + vec3(.2, .95, .55) * pow(max(0., sin(ang - .4)), 4.) * .8
-                + vec3(1., .66, .2) * pow(max(0., dot(n, vec2(.55, .83))), 3.);
-            vec3 fringe = clamp(split * tone + (split - split.gbr) * .12, 0., 1.);
-            // màu chỉ đậm ở cung hướng sáng và cung đối diện, hai hông gần như trong
-            float arc = .04 + .7 * pow(abs(face), 4.) + .25 * pow(max(0., dot(n, vec2(.55, .83))), 6.);
-            float fa = clamp(max(fringe.r, max(fringe.g, fringe.b)) * arc * lift, 0., .6);
+            // viền: lấy đúng màu của những gì nằm phía sau quanh mép (chữ, icon, nền), không dùng màu cố định
+            vec3 rim = vec3(0.);
+            for (int i = 0; i < 16; i++) { // lấy trung bình một đĩa điểm để màu viền chuyển mềm, không thành mảng
+                float fi = float(i), an = fi * 2.39996, rr = 11. * sqrt((fi + .5) / 16.);
+                rim += seen(origin + c + q - n * 4. + vec2(cos(an), sin(an)) * rr);
+            }
+            rim /= 16.;
+            float grey = dot(rim, vec3(.299, .587, .114));
+            rim = clamp(mix(vec3(grey), rim, 1.5) * .93, 0., 1.); // tăng bão hoà để màu phía sau hiện rõ
+            // màu bong bóng xà phòng trên nền trung tính; gặp phần tử có màu thì ăn theo màu đó
+            float turn = atan(n.y, n.x);
+            vec3 soap = pearl(turn + q.x / max(size.x, 1.) * 1.4 + d * .16);
+            float chroma = max(rim.r, max(rim.g, rim.b)) - min(rim.r, min(rim.g, rim.b));
+            rim = mix(soap, rim, clamp(chroma * 2. - .15, 0., .8));
+            float sweep = pow(abs(dot(n, vec2(-.5, -.866))), 2.); // màu đậm ở hai cung chéo, hai bên gần như trong
+            float fa = ((1. - smoothstep(.4, 3.4, d)) * (.3 + .5 * sweep)
+                + (1. - smoothstep(2., 10., d)) * .12 * sweep) * min(lift, 1.);
             // Fresnel + đường phản xạ mảnh + ánh hội tụ ở mép dưới
             float spec = band(d, .8, .5) * (pow(lit, 6.) * .95 + pow(back, 9.) * .6);
             float f0 = pow((ior - 1.) / (ior + 1.), 2.), fres = (1. - f0) * pow(1. - cos(th), 5.) * 1.6 + band(d, 4., 2.5) * pow(max(n.y, 0.), 3.) * .25;
             float wa = clamp((spec + fres) * lift, 0., 1.);
-            vec4 col = vec4(ink, ta);
+            vec2 at = shrunk + off * dev.g;
+            float m0 = max(hasScene, max(clamp(navSd(origin + c + q) + 1., 0., 1.), clamp(navSd(at) + 1., 0., 1.)));
+            vec4 col = vec4(ink + under(at) * (1. - ta), 1.) * m0;
             float sh = e * back * .12 * lift;
             col = vec4(0., 0., 0., sh) + col * (1. - sh);
-            col = vec4(fringe / max(max(fringe.r, max(fringe.g, fringe.b)), .001) * fa, fa) + col * (1. - fa);
+            col = vec4(rim * fa, fa) + col * (1. - fa);
             col = vec4(wa) + col * (1. - wa);
             gl_FragColor = col * cover;
         }`;
@@ -268,11 +304,14 @@ document.addEventListener('DOMContentLoaded', () => {
             gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
             gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
             gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+            for (const unit of [1, 0]) { // 1: hình nền header, 0: chữ và icon
+            gl.activeTexture(gl.TEXTURE0 + unit);
             gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
             for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+            }
             gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); // hàng đầu của canvas = v 0, shader tính v từ trên xuống
             gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-            for (const n of ['size', 'origin', 'nav', 'rad', 'lift', 'mag', 'dpr', 'alloc', 'bg', 'light', 'ior']) U[n] = gl.getUniformLocation(prog, n);
+            for (const n of ['tex', 'size', 'origin', 'nav', 'rad', 'lift', 'mag', 'dpr', 'alloc', 'navRad', 'hasScene', 'bgTex', 'bgSize', 'tint', 'bg', 'outer', 'light', 'ior']) U[n] = gl.getUniformLocation(prog, n);
             return true;
         }
         if (!initGL()) return null;
@@ -302,12 +341,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const ro = window.ResizeObserver && new ResizeObserver(dirty); ro?.observe(nav);
         document.fonts?.addEventListener('loadingdone', dirty); document.fonts?.ready.then(dirty);
         // màu nền thật: chồng màu nền (hoặc trung bình gradient) từ gốc trang tới pill
-        function backdrop() {
-            const chain = []; for (let el = nav; el; el = el.parentElement) chain.unshift(el);
+        function backdrop(from = nav, extra = [pill]) {
+            const chain = []; for (let el = from; el; el = el.parentElement) chain.unshift(el);
             let out = [1, 1, 1];
             const over = m => { const a = m[3] === undefined ? 1 : +m[3]; out = out.map((v, i) => v * (1 - a) + m[i] / 255 * a); };
             const colors = str => [...str.matchAll(/rgba?\(([^)]+)\)/g)].map(m => m[1].split(/[\s,\/]+/).filter(Boolean).map(Number));
-            for (const el of [...chain, pill]) {
+            for (const el of [...chain, ...extra]) {
                 const cs = getComputedStyle(el);
                 colors(cs.backgroundColor).forEach(over);
                 const stops = colors(cs.backgroundImage);
@@ -381,6 +420,47 @@ document.addEventListener('DOMContentLoaded', () => {
             els.forEach(el => visit(el));
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scene);
         }
+        // Ghép các lớp hình nền của header (canvas theo mùa, nền đỏ + sao) đúng vị trí so với thanh
+        const under2d = document.createElement('canvas'), ug = under2d.getContext('2d');
+        function paintBackdrop(dpr) {
+            const head = nav.closest('header'); if (!head) return false;
+            const layers = [...head.querySelectorAll('canvas, [style*="z-index:-2147483647"], [style*="z-index: -2147483647"]')]
+                .filter(el => !el.matches('.lg-lens, .lg-mat, .lg-drop') && el.offsetWidth)
+                .map((el, i) => ({ el, i, cs: getComputedStyle(el) }))
+                .filter(o => o.cs.display !== 'none' && o.cs.visibility !== 'hidden' && +o.cs.opacity > 0)
+                .sort((a, b) => (parseInt(a.cs.zIndex) || 0) - (parseInt(b.cs.zIndex) || 0) || a.i - b.i);
+            if (!layers.some(o => +o.cs.zIndex === -2147483647)) return false; // chỉ khi header thật sự có hình nền theo mùa
+            const nr = nav.getBoundingClientRect(), k = nr.width / nav.offsetWidth || 1, ky = nr.height / nav.offsetHeight || 1, M = 32;
+            const W = nav.clientWidth + M * 2, H = nav.clientHeight + M * 2;
+            under2d.width = Math.round(W * dpr); under2d.height = Math.round(H * dpr);
+            ug.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ug.fillStyle = `rgb(${backdrop(head, []).map(v => Math.round(v * 255))})`; ug.fillRect(0, 0, W, H);
+            const box = el => { const b = el.getBoundingClientRect(); return [(b.left - nr.left) / k - nav.clientLeft + M, (b.top - nr.top) / ky - nav.clientTop + M, b.width / k, b.height / ky]; };
+            for (const { el, cs } of layers) {
+                ug.globalAlpha = +cs.opacity;
+                const [x, y, w, h] = box(el);
+                try {
+                    if (el.tagName === 'CANVAS') { ug.drawImage(el, x, y, w, h); continue; }
+                    const stops = [...cs.backgroundImage.matchAll(/rgba?\([^)]+\)/g)].map(m => m[0]);
+                    if (stops.length) {
+                        const grad = ug.createRadialGradient(x + w / 2, y + h / 2, 0, x + w / 2, y + h / 2, w * .55);
+                        stops.forEach((c, i) => grad.addColorStop(i / Math.max(1, stops.length - 1), c));
+                        ug.fillStyle = grad; ug.fillRect(x, y, w, h);
+                    }
+                    for (const art of el.querySelectorAll('svg')) {
+                        const b = box(art), { img } = iconOf(art, b[2], b[3]);
+                        if (img.complete && img.naturalWidth) ug.drawImage(img, ...b);
+                    }
+                } catch {}
+            }
+            ug.globalAlpha = 1;
+            gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, under2d); gl.activeTexture(gl.TEXTURE0);
+            gl.uniform2f(U.bgSize, W, H);
+            const c = (getComputedStyle(nav).backgroundColor.match(/[\d.]+/g) || [255, 255, 255, .26]).map(Number);
+            gl.uniform4f(U.tint, c[0] / 255, c[1] / 255, c[2] / 255, c[3] ?? 1);
+            return true;
+        }
+        let bgSig = null, bgIn, bgOut;
         function render(w, h, r, lift) {
             args = [w, h, r, lift];
             const a = Math.min(1, lift * 1.5);
@@ -398,16 +478,21 @@ document.addEventListener('DOMContentLoaded', () => {
             gl.viewport(0, 0, pw, ph);
             gl.uniform2f(U.size, w, h); gl.uniform2f(U.origin, x, y); gl.uniform2f(U.nav, scene.width / ts, scene.height / ts);
             gl.uniform1f(U.rad, r); gl.uniform1f(U.lift, Math.min(lift, 1.1)); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.alloc, ph);
-            gl.uniform1f(U.mag, 1 + lift * Math.max(.06, Math.min(.14, 4.2 / h)));
+            gl.uniform1f(U.mag, 1 - Math.min(lift, 1) * .2); // < 1: hậu cảnh thu nhỏ lại
             // nguồn sáng trôi nhẹ theo ngón tay, làm mượt để không giật
             const now = performance.now(), goal = -.57 + px * .35;
             lx += (goal - lx) * (1 - Math.exp(-Math.min(now - stamp, 50) / 140)); stamp = now;
             gl.uniform2f(U.light, lx / Math.hypot(lx, .82), -.82 / Math.hypot(lx, .82));
-            gl.uniform1f(U.ior, CFG.ior); gl.uniform3f(U.bg, ...backdrop());
+            gl.uniform1f(U.ior, CFG.ior); gl.uniform1f(U.navRad, Math.min(parseFloat(getComputedStyle(nav).borderTopLeftRadius) || 0, nav.clientHeight / 2));
+            if (bgSig !== sig) { bgSig = sig; bgIn = backdrop(nav, []); bgOut = backdrop(nav.parentElement, []); }
+            gl.uniform3f(U.bg, ...bgIn); gl.uniform3f(U.outer, ...bgOut);
             if (Math.abs(goal - lx) > .01) schedule();
+            const scenic = paintBackdrop(Math.min(dpr, 1.5));
+            gl.uniform1i(U.tex, 0); gl.uniform1i(U.bgTex, 1); gl.uniform1f(U.hasScene, scenic ? 1 : 0);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
             cv.style.display = ''; cv.style.opacity = a; cv.style.transform = `translate(${x}px, ${y}px)`;
             on = true;
+            if (scenic) schedule(); // hình nền đang chuyển động: giọt kính cập nhật theo
             // Khoét chữ/icon gốc đúng phần giao với pill; mask không đổi vùng bấm
             for (const el of els) {
                 const er = el.getBoundingClientRect(), sx = er.width / el.offsetWidth || 1;
@@ -438,6 +523,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (lift > .005 && lens === undefined) lens = createLens(pill);
                 const lensAlpha = lens?.render(w, h, r, lift) || 0;
                 cv.style.opacity = lensAlpha ? 1 - lensAlpha : '';
+                if (lensAlpha > .99) { key = ''; return; }
                 const start = performance.now();
                 if (!force && start - last < 32) return;
                 const dpr = Math.min(devicePixelRatio || 1, slow > 2 ? 1 : innerWidth < 700 ? 1.25 : 1.5), cw = Math.round(w * dpr), ch = Math.round(h * dpr);
@@ -544,13 +630,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const controller = pills.get(pillId);
         return controller ? controller.animate(btnId, instant) : originalAnimate.apply(this, arguments);
     };
-    [
-    // thanh, viên chọn, nút trong thanh, class chữ của nút đang chọn, bo góc
-    ['main-tabs-container', 'main-tabs-pill', 'button[id^="tab-"]', 'text-white', 13],
-    ['daily-chart-tabs-container', 'daily-chart-pill', 'button[id^="btn-chart-"]', 'text-slate-800', 10],
-    ['pomo-mode-nav', 'pomo-mode-pill', 'button[id^="pomo-mode-"]', 'text-white', 999]
-].forEach(([navId, pillId, buttons, activeClass, radius]) => {
-    const nav = document.getElementById(navId), pill = document.getElementById(pillId);
+    // thanh, viên chọn, nút trong thanh, class chữ của nút đang chọn, bo góc (dùng lại được cho thanh tạo sau)
+    function attach(nav, pill, buttons, activeClass, radius) {
     if (!nav || !pill) return;
     const material = window.createIndicatorMaterial?.(pill), abort = new AbortController(), signal = abort.signal;
     let currentId = '', prevV = 0, accel = 0;
@@ -563,24 +644,26 @@ document.addEventListener('DOMContentLoaded', () => {
     css.textContent = `
         :is(#main-tabs-container, #daily-chart-tabs-container, #pomo-mode-nav) { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         :is(#main-tabs-pill, #daily-chart-pill, #pomo-mode-pill) { transition: background-color .2s ease, border-color .2s ease; }
-        :is(#main-tabs-pill, #pomo-mode-pill) { background: rgba(28,25,23,.84); border-color: rgba(255,255,255,.10);
+        #main-tabs-pill { background: rgba(28,25,23,.84); border-color: rgba(255,255,255,.10);
             box-shadow: 0 6px 14px -6px rgba(15,23,42,.45), inset 0 -6px 10px -8px rgba(0,0,0,.6); }
+        /* không chuyển màu dần: thấu kính chỉ phải chụp chữ một lần thay vì mỗi khung hình */
+        :is(#daily-chart-tabs-container, #pomo-mode-nav) button[id] { transition-property: transform; }
         .lg-mat { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
         @media (prefers-reduced-transparency: reduce) { .lg-mat { display: none; } }
         /* Khi nhấc lên: kính trong, mọi chữ chuyển tối để vẫn đọc được */
-        :is(#main-tabs-container, #daily-chart-tabs-container, #pomo-mode-nav).lg-lifted :is(#main-tabs-pill, #daily-chart-pill, #pomo-mode-pill) { background: rgba(255,255,255,.42); border-color: rgba(148,163,184,.4);
+        :is(#main-tabs-container, #daily-chart-tabs-container, #pomo-mode-nav).lg-lifted :is(#main-tabs-pill, #daily-chart-pill, #pomo-mode-pill) { background: rgba(255,255,255,.42); border-color: transparent;
             box-shadow: 0 12px 22px -8px rgba(15,23,42,.35), 0 1px 3px rgba(15,23,42,.12); }
         :is(#main-tabs-container, #daily-chart-tabs-container, #pomo-mode-nav).lg-lifted :is(button[id^="tab-"], button[id^="btn-chart-"], button[id^="pomo-mode-"]:not(#pomo-mode-pill)) { color: #1c1917 !important; }
         #main-tabs-container.lg-refract::before { background: linear-gradient(155deg, rgba(255,255,255,.35), transparent 35%, rgba(100,116,139,.2) 70%, rgba(255,255,255,.2)); }
         #main-tabs-container.lg-refract { box-shadow: 0 6px 18px -8px rgba(15,23,42,.20), 0 1px 3px rgba(15,23,42,.07), inset 0 0 0 .5px rgba(15,23,42,.09); }
         header:is(.xmas-night, .hal-night, .mid-night, .ny-night, .tet-bg, .hol-red) #main-tabs-container.lg-lifted :is(#main-tabs-pill, #daily-chart-pill, #pomo-mode-pill) { background: rgba(255,255,255,.16); }
         header:is(.xmas-night, .hal-night, .mid-night, .ny-night, .tet-bg, .hol-red) #main-tabs-container.lg-lifted :is(button[id^="tab-"], button[id^="btn-chart-"], button[id^="pomo-mode-"]:not(#pomo-mode-pill)) { color: #fff !important; }
-        @media (prefers-reduced-transparency: reduce) { :is(#main-tabs-pill, #pomo-mode-pill) { background: #1c1917; }
+        @media (prefers-reduced-transparency: reduce) { #main-tabs-pill { background: #1c1917; }
             :is(#main-tabs-container, #daily-chart-tabs-container, #pomo-mode-nav).lg-lifted :is(#main-tabs-pill, #daily-chart-pill, #pomo-mode-pill) { background: #fff; }
             header:is(.xmas-night, .hal-night, .mid-night, .ny-night, .tet-bg, .hol-red) #main-tabs-container.lg-lifted :is(#main-tabs-pill, #daily-chart-pill, #pomo-mode-pill) { background: #334155; } }
         /* [LG3] viên tối trong dần theo độ nhấc; trình duyệt cũ vẫn đổi theo class .lg-lifted */
         @supports (color: color-mix(in srgb, red 50%, blue)) {
-            :is(#main-tabs-container, #daily-chart-tabs-container, #pomo-mode-nav)[style*="--lg-l"] :is(#main-tabs-pill, #pomo-mode-pill) { transition: none;
+            :is(#main-tabs-container, #daily-chart-tabs-container, #pomo-mode-nav)[style*="--lg-l"] #main-tabs-pill { transition: none;
                 background: color-mix(in srgb, rgba(255,255,255,.42) calc(var(--lg-l) * 100%), rgba(28,25,23,.84));
                 box-shadow: 0 calc(6px + var(--lg-l) * 6px) calc(14px + var(--lg-l) * 8px) -7px rgba(15,23,42,calc(.45 - var(--lg-l) * .1)); }
             :is(#main-tabs-container, #daily-chart-tabs-container, #pomo-mode-nav)[style*="--lg-l"] button.text-white:not(#_) { transition-property: transform;
@@ -588,8 +671,8 @@ document.addEventListener('DOMContentLoaded', () => {
             header:is(.xmas-night, .hal-night, .mid-night, .ny-night, .tet-bg, .hol-red) #main-tabs-container[style*="--lg-l"] #main-tabs-pill { background: color-mix(in srgb, rgba(255,255,255,.16) calc(var(--lg-l) * 100%), rgba(28,25,23,.84)); }
             header:is(.xmas-night, .hal-night, .mid-night, .ny-night, .tet-bg, .hol-red) #main-tabs-container[style*="--lg-l"] button.text-white:not(#_) { color: #fff !important; }
             @media (prefers-reduced-transparency: reduce) {
-                :is(#main-tabs-container, #daily-chart-tabs-container, #pomo-mode-nav)[style*="--lg-l"] :is(#main-tabs-pill, #pomo-mode-pill) { background: #1c1917; }
-                :is(#main-tabs-container, #daily-chart-tabs-container, #pomo-mode-nav)[style*="--lg-l"].lg-lifted :is(#main-tabs-pill, #pomo-mode-pill) { background: #fff; }
+                :is(#main-tabs-container, #daily-chart-tabs-container, #pomo-mode-nav)[style*="--lg-l"] #main-tabs-pill { background: #1c1917; }
+                :is(#main-tabs-container, #daily-chart-tabs-container, #pomo-mode-nav)[style*="--lg-l"].lg-lifted #main-tabs-pill { background: #fff; }
                 header:is(.xmas-night, .hal-night, .mid-night, .ny-night, .tet-bg, .hol-red) #main-tabs-container[style*="--lg-l"].lg-lifted #main-tabs-pill { background: #334155; }
             }
         }`;
@@ -621,8 +704,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const edgeP = Math.max(0, p.x), cap = v => Math.min(1.025, v);
         nav.style.scale = z.x || edgeP ? `${cap(1 + PHY.growX * z.x + PHY.edgeGrow * edgeP)} ${cap(1 + PHY.growY * z.x)}` : '';
         // Nước gần như không nén được: diện tích viên bo góc (W·H − (4−π)r²) giữ nguyên, rộng giảm thì cao phải tăng
-        const restW = w.x + lift.x * 8 + z.x * 4, restH = base.h + lift.x * 6 + z.x * 3; // viên chọn phồng thêm một chút theo thanh
-        const want = Math.max(0, radius + lift.x * 8), k4 = 4 - Math.PI;
+        const restW = w.x + lift.x * 10 + z.x * 4, restH = base.h + lift.x * 15 + z.x * 2; // viên chọn phồng thêm một chút theo thanh
+        const want = Math.max(0, radius + Math.max(0, lift.x) * 30), k4 = 4 - Math.PI;
         const c0 = Math.min(want, restH / 2, restW / 2), area = restW * restH - k4 * c0 * c0;
         const full = restW * Math.max(.7, Math.min(1.35, 1 + q.x + b.x));
         const width = Math.max(8, full * (1 - PHY.squeeze * Math.max(-1, Math.min(p.x, 1)))), lost = full - width;
@@ -635,7 +718,8 @@ document.addEventListener('DOMContentLoaded', () => {
         pill.style.width = width + 'px';
         pill.style.height = height + 'px';
         // Chốt chặn cuối: quán tính hay độ dãn cũng không đưa viên chọn ra khỏi khung thanh
-        const left = Math.max(0, Math.min(x.x - full / 2, nav.clientWidth - full));
+        const over = Math.max(0, lift.x) * 5; // cho giọt kính lấn nhẹ ra ngoài hai đầu thanh
+        const left = Math.max(-over, Math.min(x.x - full / 2, nav.clientWidth - full + over));
         const shifted = left + (side > 0 ? lost : 0); // mép đang tì đứng yên, mép còn lại bị ép vào
         pill.style.transform = `translate(${shifted}px, ${base.y - (height - base.h) / 2}px)`;
         const r = Math.min(corner, height / 2, width / 2);
@@ -662,15 +746,25 @@ document.addEventListener('DOMContentLoaded', () => {
             step(z, PHY.pop, dt); // bấm: nảy lên; thả: nảy về kích thước ban đầu
         }
         draw();
+        flush();
         const moving = [x, w, q, b, lift, p, s, z].some(m => { const px = m === x || m === w || m === s; return Math.abs(m.v) > (px ? 1 : .01) || Math.abs(m.to - m.x) > (px ? .1 : .002); }) || Math.abs(fv) > 5;
         if (moving) frame = requestAnimationFrame(tick);
         else { // [LG2] đứng yên hẳn, giữ nguyên mục tiêu đang ép / đang giữ
             frame = 0; haltVelocity();
             for (const m of [x, w, q, b, lift, p, s, z]) m.x = m.to;
             draw();
+            flush(true);
         }
     }
     function run() { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } }
+
+    // Báo cho bên ngoài biết viên kính đã lướt tới nơi và đã trở lại viên thường (chỉ giữ lời hẹn mới nhất)
+    let waiting = null;
+    function flush(force) {
+        const arrived = Math.abs(x.to - x.x) < 1 && Math.abs(x.v) < 20 && !lift.to && lift.x < .08;
+        if (waiting && (force || arrived)) { const done = waiting; waiting = null; done(); }
+    }
+    function whenSettled(done) { waiting = done; if (!frame) flush(true); }
 
     function animate(btnId, instant) {
         currentId = btnId;
@@ -684,10 +778,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (drag) { drag = null; clearTimeout(holdTimer); nav.classList.remove('lg-lifted'); }
             snapToRest(); if (still.matches) z.x = z.v = z.to = 0; draw();
             if (z.x !== z.to || z.v) run(); // đang nảy dở thì chạy tiếp
-        } else run();
+        } else {
+            // 25·5 / 50·10 và Theo ngày / Theo tuần: bấm đổi tab thì viên chọn hoá giọt kính, lướt sang rồi trở lại trắng
+            if (pill.id !== 'main-tabs-pill' && !drag && Math.abs(x.to - x.x) > 4) {
+                raise(true); clearTimeout(glideTimer);
+                glideTimer = setTimeout(() => { if (!drag?.held && !drag?.moved) raise(false); }, 280);
+            }
+            run();
+        }
     }
-    pills.set(pill.id, { animate, destroy() {
-        abort.abort(); cancelAnimationFrame(frame); clearTimeout(holdTimer); clearTimeout(popTimer); ro?.disconnect(); frame = 0; drag = null;
+    pills.set(pill.id, { animate, whenSettled, destroy() {
+        abort.abort(); cancelAnimationFrame(frame); clearTimeout(holdTimer); clearTimeout(popTimer); clearTimeout(glideTimer); ro?.disconnect(); frame = 0; drag = null;
         nav.style.scale = nav.style.translate = nav.style.transformOrigin = ''; nav.style.removeProperty('--lg-l'); nav.classList.remove('lg-lifted'); material?.destroy(); pills.delete(pill.id);
     } });
 
@@ -696,7 +797,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const raise = on => { nav.classList.toggle('lg-lifted', on); lift.to = on ? 1 : 0; run(); };
 
     // Bấm vào tab nào cũng làm cả thanh nảy lên, và giữ nguyên cho tới khi thả tay
-    let press = null, popTimer = 0;
+    let press = null, popTimer = 0, glideTimer = 0;
     nav.addEventListener('pointerdown', e => {
         if (press || still.matches || e.button || !e.target.closest(buttons)) return;
         const btn = activeTab();
@@ -785,5 +886,317 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         [nav, ...tabs()].forEach(el => ro.observe(el));
     }
+}
+    window.lgAttachPill = attach;
+    [
+        ['main-tabs-container', 'main-tabs-pill', 'button[id^="tab-"]', 'text-white', 13],
+        ['daily-chart-tabs-container', 'daily-chart-pill', 'button[id^="btn-chart-"]', 'text-slate-800', 10],
+        ['pomo-mode-nav', 'pomo-mode-pill', 'button[id^="pomo-mode-"]', 'text-slate-800', 999]
+    ].forEach(([navId, pillId, ...rest]) => attach(document.getElementById(navId), document.getElementById(pillId), ...rest));
 });
+
+/* ===== [LG5] Công tắc và thanh âm lượng: giọt kính nổi lên, thu nhỏ hậu cảnh, viền lấy màu phía sau ===== */
+document.addEventListener('DOMContentLoaded', () => {
+    const SW = '.note-switch, .pomo-switch';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce)');
+    const css = document.createElement('style'); css.id = 'lg-switch-css';
+    css.textContent = `
+        /* Hình dạng theo mẫu: rãnh dài, núm dạng viên thuốc */
+        .note-switch, .pomo-switch, .pomo-card .pomo-switch { width: 48px; height: 22px; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+        .pomo-switch, .pomo-card .pomo-switch { position: relative; }
+        .note-switch-track::after, .pomo-switch::after { left: 2px; top: 2px; width: 28px; height: 18px; border-radius: 99px; }
+        .note-switch input:checked + .note-switch-track::after, .pomo-switch[aria-checked="true"]::after { transform: translateX(16px); }
+        .lg-drop { position: absolute; pointer-events: none; z-index: 30; max-width: none; }
+        .note-switch.lg-anim .note-switch-track::after, .pomo-switch.lg-anim::after { opacity: 0; }
+        .note-switch.lg-anim .note-switch-track, .pomo-switch.lg-anim { background: var(--lg-track) !important; transition: none; }
+        .pv-knob, .pomo-card .pv-knob { left: -14px; top: -9px; width: 28px; height: 18px; border-radius: 99px; position: absolute; z-index: 31; }
+        .pv.lg-anim .pv-tip { bottom: 28px; }
+        .pv-rail, .pomo-card .pv-rail { height: 7px; margin-top: -3.5px; border-radius: 99px; }
+        .pv.lg-anim .pv-knob { background: transparent !important; border-color: transparent !important; box-shadow: none !important; transform: none !important; }
+    `;
+    document.head.appendChild(css);
+
+    const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const colors = str => [...String(str).matchAll(/rgba?\(([^)]+)\)/g)].map(m => m[1].split(/[\s,\/]+/).filter(Boolean).map(Number));
+    const average = list => [0, 1, 2].map(i => list.reduce((t, c) => t + c[i], 0) / list.length);
+    // Màu nền thật phía sau phần tử: chồng các lớp nền từ gốc trang xuống
+    function behind(el) {
+        const chain = []; for (let n = el; n; n = n.parentElement) chain.unshift(n);
+        let out = [255, 255, 255];
+        for (const n of chain) {
+            const cs = getComputedStyle(n);
+            for (const c of colors(cs.backgroundColor)) out = mix(out, c, c[3] ?? 1);
+        }
+        return out;
+    }
+    // Màu rãnh đọc từ chính CSS đang áp dụng, nên theo đúng bảng màu (kể cả giờ nghỉ màu lục)
+    function trackColor(el) {
+        const node = el.matches('.note-switch') ? el.querySelector('.note-switch-track') : el;
+        const cs = getComputedStyle(node), stops = colors(cs.backgroundImage);
+        return stops.length ? average(stops) : (colors(cs.backgroundColor)[0] || [203, 213, 225]).slice(0, 3);
+    }
+    // Khoảng cách có dấu tới hình viên thuốc (dương = bên trong)
+    const capsule = (x, y, cx, cy, w, h) => {
+        const r = Math.min(w, h) / 2, qx = Math.max(Math.abs(x - cx) - (w / 2 - r), 0), qy = Math.max(Math.abs(y - cy) - (h / 2 - r), 0);
+        return r - Math.hypot(qx, qy);
+    };
+    function spring(o, k, c, dt) { o.v += (k * (o.to - o.x) - c * o.v) * dt; o.x += o.v * dt; }
+
+    // giao thoa màng xà phòng: độ dày (nm) -> màu
+    const PEARL = [[128, 189, 255], [237, 179, 219], [255, 209, 148], [143, 224, 237]];
+    const soap = a => { const t = ((a / (Math.PI * 2)) % 1 + 1) % 1 * 4, i = Math.floor(t); return mix(PEARL[i % 4], PEARL[(i + 1) % 4], smooth(0, 1, t - i)); };
+
+    /* Vẽ giọt kính. scene(x, y) trả màu của những gì nằm SAU kính (toạ độ tính theo phần tử chủ) */
+    function paintDrop(cv, scene, cx, cy, w, h, lift) {
+        const dpr = Math.min(devicePixelRatio || 1, 2.5), pad = 10;
+        const W = Math.ceil((w + pad * 2) * dpr), H = Math.ceil((h + pad * 2) * dpr);
+        if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+        const left = cx - W / dpr / 2, top = cy - H / dpr / 2;
+        cv.style.left = left + 'px'; cv.style.top = top + 'px'; cv.style.width = W / dpr + 'px'; cv.style.height = H / dpr + 'px';
+        const g = cv.getContext('2d'), img = g.createImageData(W, H), p = img.data;
+        const L = clamp(lift, 0, 1), mag = 1 - .32 * L, bevel = h * .3, milk = Math.pow(1 - L, 1.4);
+        for (let j = 0, i = 0; j < H; j++) for (let n = 0; n < W; n++, i += 4) {
+            const x = left + (n + .5) / dpr, y = top + (j + .5) / dpr, d = capsule(x, y, cx, cy, w, h);
+            const cover = clamp(d * dpr + .5, 0, 1), dx = x - cx, dy = y - cy;
+            const sh = (1 - cover) * .14 * clamp(1 + capsule(x, y - 3, cx, cy, w, h) / 7, 0, 1); // bóng đổ
+            let col = [15, 23, 42], a = sh;
+            if (cover > 0) {
+                const t = clamp(d / bevel, 0, 1);
+                // giữa kính: hậu cảnh thu nhỏ
+                let inner = scene(cx + dx / mag, cy + dy / mag);
+                // vành trong: tia bẻ ra xa, kéo nền xung quanh vào thành một vòng
+                const ring = Math.exp(-Math.pow((t - .62) / .3, 2)) * L;
+                inner = mix(inner, scene(cx, cy), .1 * L); // kính ám nhẹ màu phía sau
+                if (ring > .01) inner = mix(inner, scene(cx + dx * 1.75, cy + dy * 1.75), ring * .85);
+                // viền ngoài: mang màu của phần tử ngay phía sau (lấy mẫu quanh điểm đó)
+                const edge = 1 - smooth(.08, .48, t);
+                if (edge > 0) {
+                    let c = mix(scene(cx + dx * .82, cy + dy * .5), scene(cx + dx * .55, cy + dy * .2), .5);
+                    c = mix(c, [255, 255, 255], dy < 0 ? .12 : 0);
+                    inner = mix(inner, c.map(v => v * .94), edge * .95);
+                }
+                const skin = (1 - smooth(.5, 3.6, d)) * L;
+                if (skin > .01) {
+                    const turn = Math.atan2(dy / h, dx / w), base = scene(cx + dx * .8, cy + dy * .5);
+                    const chroma = (Math.max(...base) - Math.min(...base)) / 255;
+                    const hue = soap(turn + dx / w * 1.4 + d * .16);
+                    inner = mix(inner, hue, skin * (.66 - .36 * clamp(chroma * 2, 0, 1)));
+                }
+                // đường sáng mảnh ở mép trên và dưới
+                const gl = Math.exp(-Math.pow((d - .7) / .6, 2)) * Math.pow(Math.abs(dy) / (h / 2), 3);
+                inner = mix(inner, [255, 255, 255], clamp(gl * .7, 0, 1));
+                inner = mix(inner, [255, 255, 255], milk); // lúc nghỉ là núm trắng đặc
+                col = mix(col, inner, cover); a = cover + sh * (1 - cover);
+            }
+            p[i] = col[0]; p[i + 1] = col[1]; p[i + 2] = col[2]; p[i + 3] = a * 255;
+        }
+        g.putImageData(img, 0, 0);
+    }
+
+    /* ---------- Công tắc ---------- */
+    const live = new Map();
+    const inputOf = el => el.matches('.note-switch') ? el.querySelector('input') : el;
+    const isOn = el => el.matches('.note-switch') ? inputOf(el).checked : el.getAttribute('aria-checked') === 'true';
+    const locked = el => el.classList.contains('is-locked');
+
+    function wake(el, from) {
+        if (reduced.matches || locked(el) || !el.offsetWidth) return null;
+        let s = live.get(el);
+        if (s) return s;
+        // đọc hai màu bật / tắt bằng cách đổi tạm trạng thái
+        const input = inputOf(el), now = isOn(el), set = v => el === input ? el.setAttribute('aria-checked', String(v)) : (input.checked = v);
+        const node = el === input ? el : el.querySelector('.note-switch-track');
+        node.style.transition = 'none';
+        set(false); const off = trackColor(el); set(true); const on = trackColor(el); set(now);
+        node.style.transition = '';
+        const cv = document.createElement('canvas'); cv.className = 'lg-drop'; cv.setAttribute('aria-hidden', 'true');
+        const start = from ?? +now;
+        s = { el, cv, off, on, bg: behind(el.parentElement), pos: { x: start, v: 0, to: +now }, lift: { x: 0, v: 0, to: 1 }, hold: false, drag: null, t0: performance.now(), last: performance.now() };
+        el.appendChild(cv); el.classList.add('lg-anim'); live.set(el, s);
+        frame(s, s.last); // vẽ ngay để không chớp
+        return s;
+    }
+    function frame(s, now) {
+        const { el } = s;
+        if (!el.isConnected || !el.offsetWidth) return end(s);
+        let left = Math.min((now - s.last) / 1000, .05); s.last = now;
+        s.pos.to = s.drag?.moved ? s.drag.at : +isOn(el);
+        s.lift.to = s.hold || now - s.t0 < 150 || Math.abs(s.pos.to - s.pos.x) > .12 ? 1 : 0;
+        while (left > 0) {
+            const dt = Math.min(left, 1 / 120); left -= dt;
+            spring(s.pos, s.drag?.moved ? 900 : 520, s.drag?.moved ? 58 : 38, dt);
+            spring(s.lift, 620, s.lift.to ? 38 : 46, dt);
+        }
+        const W = el.offsetWidth, H = el.offsetHeight, L = Math.max(0, s.lift.x), pos = s.pos.x;
+        const track = mix(s.off, s.on, clamp(pos, 0, 1));
+        el.style.setProperty('--lg-track', `rgb(${track.map(Math.round)})`);
+        const scene = (x, y) => mix(s.bg, track, clamp(capsule(x, y, W / 2, H / 2, W, H) * 1.6 + .5, 0, 1));
+        const squash = clamp(Math.abs(s.pos.v) * .018, 0, .12);
+        const w = 28 * (1 + .46 * L + squash), h = 18 * (1 + .68 * L - squash);
+        paintDrop(s.cv, scene, 16 + 16 * clamp(pos, -.08, 1.08), H / 2, w, h, L);
+        if (!s.hold && s.lift.to === 0 && L < .01 && Math.abs(s.lift.v) < .1 && Math.abs(s.pos.to - pos) < .005) return end(s);
+        s.raf = requestAnimationFrame(t => frame(s, t));
+    }
+    function end(s) {
+        cancelAnimationFrame(s.raf); s.cv.remove(); s.el.classList.remove('lg-anim'); s.el.style.removeProperty('--lg-track'); live.delete(s.el);
+    }
+
+    let pressed = null, swallow = null;
+    // bấm vào công tắc hoặc chữ đi kèm
+    const switchFrom = t => t.closest?.(SW) || t.closest?.('label')?.querySelector(SW);
+    document.addEventListener('pointerdown', e => {
+        const el = e.button ? null : switchFrom(e.target);
+        if (!el || inputOf(el).disabled) return;
+        const s = wake(el); if (!s) return;
+        s.hold = true; s.t0 = performance.now();
+        if (el.contains(e.target)) s.drag = { x: e.clientX, from: +isOn(el), at: +isOn(el), moved: false };
+        pressed = s;
+    }, true);
+    document.addEventListener('pointermove', e => {
+        const d = pressed?.drag; if (!d) return;
+        const dx = e.clientX - d.x;
+        if (!d.moved && Math.abs(dx) < 4) return;
+        d.moved = true; d.at = clamp(d.from + dx / 16, 0, 1);
+    }, true);
+    function up(e) {
+        const s = pressed; if (!s) return; pressed = null; s.hold = false; s.t0 = Math.min(s.t0, performance.now() - 80);
+        const d = s.drag; s.drag = null;
+        if (!d?.moved) return;
+        const target = e.type === 'pointercancel' ? d.from : +(d.at > .5);
+        if (target !== +isOn(s.el)) inputOf(s.el).click();
+        swallow = s.el; setTimeout(() => { swallow = null; }, 50); // chặn cú click thừa sau khi kéo
+    }
+    document.addEventListener('pointerup', up, true);
+    document.addEventListener('pointercancel', up, true);
+    document.addEventListener('click', e => { if (swallow && e.isTrusted && swallow.contains(e.target)) { swallow = null; e.preventDefault(); e.stopPropagation(); } }, true);
+    // bàn phím, hoặc bấm nhanh sau khi hiệu ứng đã tắt
+    document.addEventListener('change', e => {
+        const el = e.target.closest?.('.note-switch'); if (!el) return;
+        const s = wake(el, +!e.target.checked); if (s) s.t0 = performance.now();
+        const field = e.target.dataset.field, id = el.closest('[data-note-id]')?.dataset.noteId;
+        // thẻ ghi chú được dựng lại khi bật nhắc nhở: chạy tiếp hiệu ứng trên công tắc mới
+        if (field && id) setTimeout(() => {
+            if (el.isConnected) return;
+            const next = document.querySelector(`[data-note-id="${CSS.escape(id)}"] input[data-field="${field}"]`)?.closest('.note-switch');
+            if (next) { const n = wake(next, +!next.querySelector('input').checked); if (n) n.t0 = performance.now(); }
+        });
+    }, true);
+    document.addEventListener('click', e => {
+        const el = switchFrom(e.target);
+        if (el?.matches('.pomo-switch')) {
+            const before = el.getAttribute('aria-checked');
+            if (e.detail === 0 && !live.has(el)) setTimeout(() => { if (el.getAttribute('aria-checked') !== before) { const s = wake(el, +(before === 'true')); if (s) s.t0 = performance.now(); } });
+        }
+    }, true);
+
+    /* ---------- Thanh âm lượng: giọt kính co dãn, uốn cong thanh ở mép ---------- */
+    const vol = document.getElementById('pomo-volume');
+    if (!vol) return;
+    const rail = vol.querySelector('.pv-rail'), thumb = vol.querySelector('.pv-thumb'), fill = vol.querySelector('.pv-fill');
+    let v = null;
+
+    // at: khoảng cách từ đầu thanh tới núm; mọi toạ độ tính từ tâm núm
+    // Canvas giữ nguyên kích thước, vòng lặp điểm ảnh không tạo mảng mới (tránh giật do dọn rác)
+    const CW = 72, CH = 48, DPR = Math.min(devicePixelRatio || 1, 2);
+    function paintSlider(o) {
+        const { cx, w, h, L, at, len, rh, bg, empty, stops } = o;
+        const W = v.cv.width, H = v.cv.height, p = v.img.data;
+        const milk = Math.pow(1 - L, 1.5), first = stops[0], last = stops[stops.length - 1];
+        const line = (x0, x1, x, y) => { const q = Math.max(x0 + rh - x, x - (x1 - rh), 0); return clamp(rh - Math.sqrt(q * q + y * y) + .5, 0, 1); };
+        let R = 0, G = 0, B = 0;
+        // cộng màu phía sau kính (rãnh xám + phần đã chọn) tại một điểm
+        const tap = (x, y) => {
+            const e = line(-at, len - at, x, y), f = line(-at, rh, x, y), t = clamp((x + at) / len, 0, 1);
+            let r = bg[0] + (empty[0] - bg[0]) * e, g = bg[1] + (empty[1] - bg[1]) * e, b = bg[2] + (empty[2] - bg[2]) * e;
+            if (f > 0) {
+                r += (first[0] + (last[0] - first[0]) * t - r) * f;
+                g += (first[1] + (last[1] - first[1]) * t - g) * f;
+                b += (first[2] + (last[2] - first[2]) * t - b) * f;
+            }
+            R += r; G += g; B += b;
+        };
+        const blend = (r, g, b, k) => { R += (r - R) * k; G += (g - G) * k; B += (b - B) * k; };
+        const tail = mix(first, last, .25);
+        for (let j = 0, i = 0; j < H; j++) for (let n = 0; n < W; n++, i += 4) {
+            const x = (n + .5) / DPR - CW / 2, y = (j + .5) / DPR - CH / 2, d = capsule(x, y, cx, 0, w, h);
+            const cover = clamp(d * DPR + .5, 0, 1), dx = x - cx;
+            const sh = cover < 1 ? (1 - cover) * .11 * L * clamp(1 + capsule(x, y - 3, cx, 0, w, h) / 8, 0, 1) : 0;
+            if (cover <= 0) { p[i] = 40; p[i + 1] = 50; p[i + 2] = 70; p[i + 3] = sh * 255; continue; }
+            const q = 1 - clamp(d / (h * .48), 0, 1), e = q * Math.sqrt(q);       // 0 ở giữa, 1 ở mép
+            const bend = e * smooth(w / 2 - h * .85, w / 2 - h * .25, Math.abs(dx)) * L;
+            const sx = cx + dx * (1 - .16 * bend), sy = y * (1 + .12 * L) * (1 - .86 * bend);
+            R = G = B = 0;
+            tap(sx, sy);
+            if (bend > .03) {                                                     // chỉ làm nhoè ở chỗ bị bẻ cong
+                const r = .9 * bend;  
+                tap(sx - r, sy); tap(sx + r, sy); tap(sx, sy - r); tap(sx, sy + r);
+                R /= 5; G /= 5; B /= 5;
+            }
+            blend(196, 202, 214, (.05 + .3 * e) * L * (1 - line(-at, rh, sx, sy)));
+            const skin = (1 - smooth(.3, 2.8, d)) * L;
+            if (skin > 0) {
+                const lefty = clamp(-dx / (w / 2), 0, 1);
+                const tone = mix(soap(Math.atan2(y / h, dx / w) + dx / w), tail, smooth(.35, .95, lefty));
+                blend(tone[0], tone[1], tone[2], skin * (.38 + .42 * lefty));
+                blend(110, 125, 150, (1 - smooth(0, 1.1, d)) * .22 * L);
+            }
+            const u = Math.abs(y) / (h / 2), g = (d - 1.5) / .8;
+            blend(255, 255, 255, clamp(Math.exp(-g * g) * u * u * u * .9, 0, 1));
+            blend(255, 255, 255, milk); // lúc nghỉ là núm trắng đặc
+            const alpha = cover + sh * (1 - cover);
+            p[i] = 40 + (R - 40) * cover; p[i + 1] = 50 + (G - 50) * cover; p[i + 2] = 70 + (B - 70) * cover; p[i + 3] = alpha * 255;
+        }
+        v.g.putImageData(v.img, 0, 0);
+    }
+
+    function volFrame(now) {
+        const dt0 = clamp((now - v.last) / 1000, 0, .05); v.last = now;
+        const tr = thumb.getBoundingClientRect(), rr = rail.getBoundingClientRect(), at = tr.left - rr.left;
+        // vận tốc kéo (px/s), lọc kỹ để nhịp pointer không đều không làm độ dãn rung
+        if (dt0 > 0) v.speed += ((at - v.at) / dt0 - v.speed) * (1 - Math.exp(-dt0 / .075));
+        v.at = at;
+        v.lift.to = v.hold || now - v.t0 < 220 ? 1 : 0;
+        v.str.to = Math.min(Math.abs(v.speed) / 700, 1) * .22;   // kéo càng nhanh càng dãn dài
+        v.lag.to = clamp(-v.speed * .006, -3, 3);                // thân kính trễ nhẹ phía sau
+        let left = dt0;
+        while (left > 0) {
+            const dt = Math.min(left, 1 / 240); left -= dt;
+            spring(v.lift, 330, v.lift.to ? 30 : 34, dt);
+            spring(v.str, 260, 24, dt);                          // nảy nhẹ một nhịp rồi dừng
+            spring(v.lag, 260, 28, dt);
+        }
+        const L = Math.max(0, v.lift.x), s = clamp(v.str.x, -.1, .26) * Math.min(1, L);
+        const o = {
+            cx: v.lag.x * Math.min(1, L), w: 28 * (1 + .43 * L) * (1 + s), h: 18 * (1 + .4 * L) * (1 - s * .4), L: Math.min(L, 1),
+            at, len: rr.width, rh: rr.height / 2, bg: v.bg, empty: v.empty, stops: v.stops
+        };
+        // đứng yên thì không vẽ lại
+        const key = [o.cx, o.w, o.h, o.L, o.at, o.len].map(n => n.toFixed(2)).join();
+        if (key !== v.key) { v.key = key; paintSlider(o); }
+        const calm = Math.abs(v.str.v) < .05 && Math.abs(v.str.x) < .005 && Math.abs(v.lag.v) < 2 && Math.abs(v.lag.x) < .2;
+        if (!v.hold && !v.lift.to && L < .01 && Math.abs(v.lift.v) < .1 && calm) { v.cv.remove(); vol.classList.remove('lg-anim'); v = null; return; }
+        requestAnimationFrame(volFrame);
+    }
+    vol.addEventListener('pointerdown', e => {
+        if (reduced.matches || e.button > 0) return;
+        const now = performance.now();
+        if (v) { v.hold = true; v.t0 = now; return; }
+        const cv = document.createElement('canvas'); cv.className = 'lg-drop'; cv.setAttribute('aria-hidden', 'true');
+        thumb.insertBefore(cv, thumb.firstChild);
+        cv.width = CW * DPR; cv.height = CH * DPR;
+        Object.assign(cv.style, { left: -CW / 2 + 'px', top: -CH / 2 + 'px', width: CW + 'px', height: CH + 'px' });
+        const g = cv.getContext('2d');
+        const stops = colors(getComputedStyle(fill).backgroundImage);
+        const at = thumb.getBoundingClientRect().left - rail.getBoundingClientRect().left;
+        const still = () => ({ x: 0, v: 0, to: 0 });
+        v = { cv, g, img: g.createImageData(cv.width, cv.height), key: '',
+            stops: stops.length ? stops : [[245, 158, 11], [232, 115, 74]],
+            empty: colors(getComputedStyle(rail).backgroundColor)[0] || [231, 229, 228],
+            hold: true, t0: now, last: now, at, speed: 0, lift: { x: 0, v: 0, to: 1 }, str: still(), lag: still(), bg: behind(vol) };
+        vol.classList.add('lg-anim'); volFrame(now);
+    });
+    const drop = () => { if (v) v.hold = false; };
+    addEventListener('pointerup', drop); addEventListener('pointercancel', drop); addEventListener('blur', drop);
 });

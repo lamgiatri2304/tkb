@@ -447,13 +447,13 @@
         .day-note-btn:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
         .day-note-btn .lbl { overflow: hidden; text-overflow: ellipsis; }
         .day-note-btn--empty { color: #94a3b8; border: 1px dashed #cbd5e1; background: transparent; }
-        .day-note-btn--empty:hover { color: #4f46e5; background: #fff; border-color: #c7d2fe; border-style: solid; }
-        .day-note-btn--has { color: #4338ca; background: #eef2ff; border-color: #c7d2fe; }
+        .day-note-btn--empty:hover { color: #854d0e; background: #fef9c3; border-color: #facc15; border-style: solid; }
+        .day-note-btn--has { color: #713f12; background: #fef08a; border-color: #facc15; }
         .day-note-btn--alert { color: #b45309; background: #fffbeb; border-color: #fde68a; }
         .day-note-btn--done { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
         .day-header-today .day-note-btn--empty { color: #94a3b8; border-color: #475569; }
         .day-header-today .day-note-btn--empty:hover { color: #fff; background: rgba(255,255,255,.12); border-color: #94a3b8; }
-        .day-header-today .day-note-btn--has { color: #c7d2fe; background: rgba(129,140,248,.22); border-color: rgba(165,180,252,.35); }
+        .day-header-today .day-note-btn--has { color: #fef08a; background: rgba(250,204,21,.22); border-color: rgba(253,224,71,.45); }
         .day-header-today .day-note-btn--alert { color: #fcd34d; background: rgba(245,158,11,.2); border-color: rgba(252,211,77,.35); }
         .day-header-today .day-note-btn--done { color: #6ee7b7; background: rgba(16,185,129,.2); border-color: rgba(110,231,183,.35); }
         .note-chip-pop { animation: chip-pop .4s var(--ease-spring); }
@@ -498,12 +498,12 @@
             transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
         }
         .note-card:hover { border-color: #cbd5e1; }
-        .note-card.is-expanded { border-color: #c7d2fe; box-shadow: var(--elev-2); }
+        .note-card.is-expanded { border-color: #facc15; box-shadow: var(--elev-2); }
         .note-card.is-done { background: #f8fafc; }
         .note-card.is-done .note-title, .note-card.is-done .note-preview, .note-card.is-done .note-title-input { text-decoration: line-through; color: #94a3b8; }
-        .note-card[data-priority="high"] { border-left: 3px solid #f59e0b; }
-        .note-card[data-priority="medium"] { border-left: 3px solid #a5b4fc; }
-        .note-card-main:focus-visible { outline: 2px solid #6366f1; outline-offset: 3px; border-radius: 8px; }
+        .note-card[data-priority="high"], .note-card.is-expanded[data-priority="high"] { border-color: #fca5a5; border-left-color: #dc2626; }
+        .note-card[data-priority="medium"], .note-card.is-expanded[data-priority="medium"] { border-color: #fdba74; border-left-color: #f97316; }
+        .note-card-main:focus-visible { outline: 2px solid #a16207; outline-offset: 3px; border-radius: 8px; }
         .note-preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
         .note-flash { animation: note-flash .8s ease-out; }
         @keyframes note-flash { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.5); } 100% { box-shadow: 0 0 0 12px rgba(16,185,129,0); } }
@@ -517,10 +517,10 @@
             content: "\f00c"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 10px; color: #fff;
             transform: scale(0); transition: transform .25s var(--ease-spring);
         }
-        .note-check:hover { border-color: #6366f1; }
+        .note-check:hover { border-color: #a16207; }
         .note-check:checked { background: #10b981; border-color: #10b981; }
         .note-check:checked::before { transform: scale(1); }
-        .note-check:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+        .note-check:focus-visible { outline: 2px solid #a16207; outline-offset: 2px; }
 
         .note-icon-btn {
             width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -531,8 +531,10 @@
             display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px;
             font: 700 10px/16px 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; color: #475569; max-width: 100%;
         }
-        .note-chip.is-indigo { background: #eef2ff; color: #4338ca; }
+        .note-chip.is-indigo { background: #fef9c3; color: #854d0e; }
         .note-chip.is-amber { background: #fffbeb; color: #b45309; }
+        .note-chip.is-orange { background: #ffedd5; color: #9a3412; }
+        .note-chip.is-red { background: #fee2e2; color: #b91c1c; }
         .note-chip.is-emerald { background: #ecfdf5; color: #047857; }
 
         .note-title-input { border: none; background: transparent; font: 800 16px/24px 'Plus Jakarta Sans', sans-serif; color: #0f172a; padding: 4px; outline: none; }
@@ -545,6 +547,7 @@
         }
         .note-tool:hover { background: #f1f5f9; color: #0f172a; }
         .note-editor { min-height: 96px; max-height: 260px; overflow-y: auto; padding: 8px 4px 10px 32px; font-size: 14px; line-height: 1.6; color: #1e293b; outline: none; word-break: break-word; }
+        [data-role="options"] { display: flow-root; }   /* giữ margin bên trong, tránh giật ở cuối animation */
         .note-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding-top: 8px; border-top: 1px solid #eef2f7; }
         .note-opt-toggle { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font: 700 11px/1 'Plus Jakarta Sans', sans-serif; color: #64748b; padding: 9px 10px; border-radius: 8px; transition: background-color .15s ease, color .15s ease; }
         .note-opt-toggle:hover { background: #f1f5f9; color: #0f172a; }
@@ -554,15 +557,15 @@
             font: 700 12px/18px 'Plus Jakarta Sans', sans-serif; color: #334155; outline: none;
             transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
         }
-        .note-input:focus { background: #fff; border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,.25); }
+        .note-input:focus { background: #fff; border-color: #eab308; box-shadow: 0 0 0 2px rgba(250,204,21,.4); }
         .note-seg { display: flex; gap: 4px; padding: 3px; background: #f1f5f9; border-radius: 11px; }
         .note-seg button {
             flex: 1; padding: 7px 6px; border-radius: 8px; font: 700 11px/14px 'Plus Jakarta Sans', sans-serif; color: #64748b;
             transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
         }
         .note-seg button[aria-pressed="true"][data-value="low"] { background: #fff; color: #334155; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
-        .note-seg button[aria-pressed="true"][data-value="medium"] { background: #eef2ff; color: #4338ca; box-shadow: 0 1px 3px rgba(79,70,229,.2); }
-        .note-seg button[aria-pressed="true"][data-value="high"] { background: #fffbeb; color: #b45309; box-shadow: 0 1px 3px rgba(245,158,11,.25); }
+        .note-seg button[aria-pressed="true"][data-value="medium"] { background: #ffedd5; color: #9a3412; box-shadow: inset 0 0 0 1px #fb923c; }
+        .note-seg button[aria-pressed="true"][data-value="high"] { background: #dc2626; color: #fff; box-shadow: 0 2px 6px rgba(220,38,38,.35); }
         .note-reminder-box { padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fcfcfd; }
         .set-section + .set-section { margin-top: 24px; }
         .set-heading { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 11px; line-height: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; }
@@ -583,7 +586,7 @@
         }
         .note-switch input:checked + .note-switch-track { background: linear-gradient(135deg, #34d399, #059669); }
         .note-switch input:checked + .note-switch-track::after { transform: translateX(16px); }
-        .note-switch input:focus-visible + .note-switch-track { outline: 2px solid #6366f1; outline-offset: 2px; }
+        .note-switch input:focus-visible + .note-switch-track { outline: 2px solid #a16207; outline-offset: 2px; }
 
         /* ---------- Toast nhắc nhở ---------- */
         .toast-stack {
@@ -609,6 +612,10 @@
         .app-toast .t-btn:hover { background: #e2e8f0; }
         .app-toast .t-btn.is-primary { background: #4f46e5; color: #fff; }
         .app-toast .t-btn.is-primary:hover { background: #4338ca; }
+        .app-toast.is-amber .t-btn.is-primary { background: #fde047; color: #422006; }
+        .app-toast.is-amber .t-btn.is-primary:hover { background: #facc15; }
+        #note-add-btn { box-shadow: 0 6px 16px -4px rgba(234,179,8,.6); }
+        #note-add-btn:hover { box-shadow: 0 10px 22px -6px rgba(234,179,8,.85); }
 
         /* =====================================================================
            TIỆN ÍCH · POMODORO (đĩa than)
@@ -856,7 +863,7 @@
         .pomo-menu-item { border-radius: 16px; }
         .pv-knob { box-shadow: 1px 3px 6px rgba(28, 25, 23, .26); }
 
-        /* Chọn chế độ 25·5 / 50·10: rãnh lõm bo tròn + viên thuốc đen nổi */
+        /* Chọn chế độ 25·5 / 50·10: rãnh lõm bo tròn + viên thuốc trắng nổi */
         #pomo-mode-nav {
             border-radius: 999px; padding: 5px; border: 1px solid rgba(255, 255, 255, .75);
             background: linear-gradient(180deg, #e9edf2 0%, #f3f6f9 100%);
@@ -864,10 +871,10 @@
         }
         #pomo-mode-nav button { border-radius: 999px; padding: 9px 24px; }
         #pomo-mode-pill {
-            border-radius: 999px; border: 1px solid rgba(15, 23, 42, .5);
-            background: linear-gradient(180deg, #4a4642 0%, #2b2826 50%, #1c1917 100%);
-            box-shadow: 1px 3px 5px rgba(15, 23, 42, .22), 2px 7px 12px -4px rgba(15, 23, 42, .38),
-                inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -2px 5px rgba(0, 0, 0, .35);
+            border-radius: 999px; border: 1px solid rgba(255, 255, 255, .9);
+            background: linear-gradient(180deg, #ffffff 0%, #f7f8fa 100%);
+            box-shadow: 1px 3px 5px rgba(15, 23, 42, .14), 2px 7px 12px -4px rgba(15, 23, 42, .22),
+                inset 1px 1.5px 0 rgba(255, 255, 255, .95), inset -1px -2px 4px rgba(15, 23, 42, .06);
         }
 
         /* Bóng đổ cho cả thân máy: cùng hướng với đĩa than và các nút (xuống dưới, lệch nhẹ sang phải) */
@@ -1197,6 +1204,100 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
         /* Bảng nổi: cùng một độ bo góc */
         .modal-backdrop .modal-panel { border-radius: var(--radius-float); }
         .wr-pop, .pomo-menu { border-radius: var(--radius-float); }
+
+/* ---------- Tick hoàn thành ---------- */
+.note-check { transition: transform .18s var(--ease-spring), background-color .2s ease, border-color .2s ease; }
+.note-check-hit:active .note-check { transform: scale(.75); }
+.note-check.just-done { animation: check-pop .55s var(--ease-out); }
+.note-check.just-done::before { animation: check-mark .45s var(--ease-spring) .08s backwards; }
+@keyframes check-pop { 0% { transform: scale(.7); } 45% { transform: scale(1.35); } 70% { transform: scale(.92); } 100% { transform: scale(1); } }
+@keyframes check-mark { from { transform: scale(0) rotate(-45deg); } }
+
+/* ---------- Blur khi popup / toast xuất hiện và đóng lại ---------- */
+.modal-panel { filter: blur(10px); transition: transform .35s var(--ease-out), opacity .22s ease, filter .26s ease; }
+.modal-backdrop.is-open .modal-panel { filter: none; }
+.note-drawer-panel { filter: blur(8px); transition: transform .38s var(--ease-out), filter .38s ease; }
+.note-drawer.is-open .note-drawer-panel { filter: none; }
+.pomo-menu { filter: blur(8px); transition: opacity .22s ease, transform .3s var(--ease-out), filter .25s ease; }
+.pomo-menu.is-open { filter: none; }
+.wr-pop { filter: blur(8px); transition: opacity .25s ease, transform .35s var(--ease-out), filter .25s ease, visibility 0s linear .35s; }
+.wr-pop.is-open { filter: none; transition: opacity .22s ease, transform .35s var(--ease-out), filter .25s ease, visibility 0s; }
+.move-toast { filter: blur(8px); transition: opacity .25s ease, transform .3s var(--ease-out), filter .25s ease; }
+.move-toast.show { filter: none; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-10px) scale(.97); filter: blur(10px); } }
+@keyframes toast-out { to { opacity: 0; transform: translateX(16px); filter: blur(10px); } }
+@media (prefers-reduced-motion: reduce) { .modal-panel, .note-drawer-panel, .pomo-menu, .wr-pop, .move-toast { filter: none; } }
+/* Đẩy ngăn đã đóng ra hẳn ngoài màn hình để bóng đổ không còn sót rồi tắt phụt */
+.note-drawer-panel { transform: translateX(calc(100% + 80px)); }
+@media (max-width: 639px) { .note-drawer-panel { transform: translateY(calc(100% + 80px)); } }
+.note-drawer.is-open .note-drawer-panel { transform: none; }
+.note-drawer-backdrop { transition: opacity .38s ease; }
+
+/* ---------- Ghi chú: viền theo mức ưu tiên (giống nhau khi mở và khi thu gọn) ---------- */
+#notes-list-container .note-card.is-expanded[data-priority="low"] { border-color: #cbd5e1 !important; }
+#notes-list-container .note-card[data-priority="medium"] { border-color: #fdba74 !important; border-left-color: #f97316 !important; }
+#notes-list-container .note-card[data-priority="high"] { border-color: #fca5a5 !important; border-left-color: #dc2626 !important; }
+/* Vạch ưu tiên là lớp phủ riêng: viền thật luôn 1px nên dày mỏng thế nào nội dung cũng không xê dịch */
+.note-card { position: relative; }
+.note-card::before { content: ''; position: absolute; inset: 0; border: 0 solid transparent; border-radius: 13px; pointer-events: none; }
+.note-card[data-priority="medium"]::before { border-left: 2px solid #f97316; }   /* + 1px viền thật = 3px */
+.note-card[data-priority="high"]::before { border-left: 5px solid #dc2626; }     /* + 1px viền thật = 6px */
+#notes-list-container .note-card.is-pri-morph { transition: border-color .45s ease, box-shadow .2s ease, background-color .2s ease; }
+.note-card.is-pri-morph::before { transition: border-left-width .45s cubic-bezier(.22,1,.36,1), border-left-color .45s ease; }
+/* ---------- Nút đóng (X): lún xuống, X xoay, thả ra thì nảy lại ---------- */
+.ui-close { border-radius: 999px !important; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    transition: transform .5s var(--ease-spring), box-shadow .35s ease, background-color .2s ease, color .2s ease !important; }
+.ui-close > i { pointer-events: none; transition: transform .5s var(--ease-spring); }
+.ui-close.is-header { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; margin: -4px; }
+@media (hover: hover) {
+    .ui-close:hover { background-color: #f1f5f9; }
+    .ui-close:hover > i { transform: rotate(90deg); }
+}
+button.ui-close.is-down { transform: scale(.78); background-color: #e2e8f0; color: #0f172a; box-shadow: 0 0 0 5px rgba(148,163,184,.28); transition-duration: .09s !important; }
+button.ui-close.is-down > i { transform: rotate(90deg) scale(.88); transition-duration: .14s; }
+@media (prefers-reduced-motion: reduce) { button.ui-close.is-down, .ui-close > i { transform: none !important; } }
+
+/* ---------- Bóng vàng của nút Thêm ghi chú ---------- */
+#note-add-btn { box-shadow: 0 6px 16px -4px rgba(234,179,8,.6) !important; }
+#note-add-btn:hover { box-shadow: 0 10px 22px -6px rgba(234,179,8,.85) !important; }
+
+/* ---------- Nút trong thông báo: nổi lên khi rê chuột, giống .btn-lift ---------- */
+.app-toast .t-btn { transition: transform .35s var(--ease-spring), box-shadow .25s ease, background-color .2s ease; }
+@media (hover: hover) {
+    .app-toast .t-btn:hover { transform: translateY(var(--lift)); box-shadow: 0 10px 18px -8px rgba(15,23,42,.35); }
+    .app-toast.is-amber .t-btn.is-primary:hover { box-shadow: 0 10px 18px -6px rgba(234,179,8,.85); }
+}
+.app-toast .t-btn:active { transform: scale(var(--press)); transition-duration: .1s; }
+@media (prefers-reduced-motion: reduce) { .app-toast .t-btn:hover, .app-toast .t-btn:active { transform: none; } }
+
+/* ---------- Nút Hoàn tác (xóa ghi chú): cùng màu với nút Mở ghi chú ---------- */
+.app-toast[data-key="undo-delete"] .t-btn.is-primary { background: #fde047; color: #422006; }
+.app-toast[data-key="undo-delete"] .t-btn.is-primary:hover { background: #facc15; }
+@media (hover: hover) { .app-toast[data-key="undo-delete"] .t-btn.is-primary:hover { box-shadow: 0 10px 18px -6px rgba(234,179,8,.85); } }
+
+/* ---------- Nhấn giữ để đổi vị trí ghi chú (giống thẻ môn) ---------- */
+#notes-list-container { position: relative; }
+.note-card-main { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.note-card.is-pressing, .note-card.is-pressing:hover { transform: scale(0.95); box-shadow: var(--elev-1); transition: transform .42s cubic-bezier(0.3, 0, 0.2, 1), box-shadow .42s ease; }
+.note-card.is-origin, .note-card.is-origin:hover { opacity: .35; transform: none; box-shadow: none; filter: grayscale(40%); outline: 2px dashed rgba(15, 23, 42, .35); outline-offset: -2px; transition: opacity .2s ease, filter .2s ease; }
+.note-card.note-ghost-live { position: fixed; z-index: 9999; margin: 0; overflow: hidden; pointer-events: none; box-shadow: var(--elev-4); animation: lift-pop .34s var(--ease-spring) both; }
+.note-card.note-ghost-live.settling { animation: none; transform: none; box-shadow: var(--elev-2); transition: left .22s var(--ease-out), top .22s var(--ease-out), box-shadow .22s ease; }
+.note-card.is-settle { animation: pe-settle .42s var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .note-card.is-pressing { transform: none; } .note-card.is-settle { animation: none; } }
+
+/* ---------- Mức độ ưu tiên: Liquid Glass (giống Theo Ngày / Theo Tuần) ---------- */
+.note-seg.lg-seg { position: relative; isolation: isolate; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    background: rgba(226,232,240,.45);
+    box-shadow: 0 6px 18px -8px rgba(15,23,42,.20), 0 1px 3px rgba(15,23,42,.07), inset 0 0 0 .5px rgba(15,23,42,.10), inset 0 -6px 10px -8px rgba(15,23,42,.14), inset 0 6px 10px -8px #fff; }
+.note-seg.lg-seg::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: var(--lg-rim-width, 1px); pointer-events: none;
+    background: linear-gradient(155deg, #fff 0%, rgba(255,255,255,.65) 14%, rgba(255,255,255,.08) 38%, rgba(100,116,139,.22) 62%, rgba(255,255,255,.12) 78%, rgba(255,255,255,.9) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.note-seg-pill { position: absolute; left: 0; top: 0; width: 0; z-index: -1; pointer-events: none; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.14); transition: background-color .2s ease; }
+.note-seg[data-value="medium"] .note-seg-pill { background: #ffedd5; box-shadow: inset 0 0 0 1px #fb923c; }
+.note-seg[data-value="high"] .note-seg-pill { background: #dc2626; box-shadow: 0 2px 6px rgba(220,38,38,.35); }
+.note-seg.lg-seg button[data-value] { position: relative; z-index: 10; background: transparent !important; box-shadow: none !important; transition-property: transform; }
+.note-seg.lg-seg.lg-lifted .note-seg-pill { background: rgba(255,255,255,.42); box-shadow: 0 12px 22px -8px rgba(15,23,42,.35), 0 1px 3px rgba(15,23,42,.12); }
+.note-seg.lg-seg.lg-lifted button[data-value] { color: #1c1917 !important; }
 </style>
 </head>
 
@@ -1318,7 +1419,7 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
                             </button>
                         </div>
                     </div>
-                    <p id="subject-desc" class="text-xs text-slate-500 mb-5 leading-relaxed transition-opacity">Kéo thả môn học vào khung thời gian của ngày. Các môn sẽ tự định vị chính xác theo mốc giờ!</p>
+                    <p id="subject-desc" class="text-xs text-slate-500 mb-5 leading-relaxed transition-opacity">Kéo thả môn học vào khung thời gian của ngày. Thẻ môn sẽ tự khớp vào mốc giờ.</p>
                     
                     <div id="subject-container" class="grid grid-cols-2 lg:grid-cols-1 gap-2.5 transition-all">
                         <!-- Rendered via JS -->
@@ -1366,7 +1467,7 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
                         <span class="text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">Không tính giờ học ở trường</span>
                     </div>
                     <h2 class="text-2xl font-extrabold mt-1">Báo Cáo Tiến Độ Tuần <span id="stat-week-label" class="text-slate-300"></span></h2>
-                    <p class="text-slate-400 text-sm mt-2 max-w-xl leading-relaxed">Theo dõi tổng lượng thời gian học tập tự chọn, tỷ lệ hoàn thành mục tiêu và sự tăng trưởng so với tuần trước.</p>
+                    <p class="text-slate-400 text-sm mt-2 max-w-xl leading-relaxed">Theo dõi tổng lượng thời gian học tập tự chọn, tỷ lệ hoàn thành mục tiêu và mức tăng giảm so với tuần trước.</p>
                 </div>
                 <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-slate-700/30 rounded-full blur-3xl pointer-events-none"></div>
             </div>
@@ -1515,8 +1616,8 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
                                     <span id="pomo-status-text" class="text-xs font-semibold text-slate-400">Sẵn sàng</span>
                                 </div>
                                 <nav id="pomo-mode-nav" class="relative flex bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 isolate" aria-label="Chế độ Pomodoro">
-                                    <div id="pomo-mode-pill" class="absolute left-0 top-0 rounded-xl bg-slate-900 elev-2 pointer-events-none origin-center -z-10" style="width: 0;"></div>
-                                    <button type="button" id="pomo-mode-25-5" data-mode="25-5" class="relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 text-white">25 · 5</button>
+                                    <div id="pomo-mode-pill" class="absolute left-0 top-0 rounded-xl bg-white elev-1 pointer-events-none origin-center -z-10" style="width: 0;"></div>
+                                    <button type="button" id="pomo-mode-25-5" data-mode="25-5" class="relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 text-slate-800">25 · 5</button>
                                     <button type="button" id="pomo-mode-50-10" data-mode="50-10" class="relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 text-slate-600 hover:text-slate-900">50 · 10</button>
                                 </nav>
                             </div>
@@ -1596,7 +1697,7 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
                 <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="modal-task-title">
                     <i class="fa-regular fa-clock text-slate-500"></i> Thiết Lập Môn Học
                 </h3>
-                <button onclick="closeTaskModal()" class="text-slate-400 hover:text-slate-600 transition">
+                <button type="button" onclick="closeTaskModal()" class="ui-close is-header text-slate-400 hover:text-slate-600" aria-label="Đóng">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -1698,7 +1799,7 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
             <!-- Header -->
             <div class="flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-slate-100 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-yellow-200 flex items-center justify-center text-yellow-800 shrink-0">
                         <i class="fa-regular fa-note-sticky text-lg"></i>
                     </div>
                     <div class="min-w-0">
@@ -1708,7 +1809,7 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <span id="note-save-status" class="text-[11px] font-semibold text-slate-400 hidden sm:inline-flex items-center gap-1.5" role="status" aria-live="polite"></span>
-                    <button type="button" onclick="closeDailyNotesPanel()" class="text-slate-400 hover:text-slate-700 transition w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100" title="Đóng (Esc)" aria-label="Đóng ghi chú">
+                    <button type="button" onclick="closeDailyNotesPanel()" class="ui-close text-slate-400 hover:text-slate-700 transition w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100" title="Đóng (Esc)" aria-label="Đóng ghi chú">
                         <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
                 </div>
@@ -1720,7 +1821,7 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
 
             <!-- Footer -->
             <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0 bg-white">
-                <button type="button" id="note-add-btn" onclick="NoteUI.addNote()" class="btn-lift px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-2 elev-2">
+                <button type="button" id="note-add-btn" onclick="NoteUI.addNote()" class="btn-lift px-4 py-2.5 bg-yellow-300 hover:bg-yellow-400 text-yellow-950 font-bold text-xs rounded-xl transition flex items-center gap-2 elev-2">
                     <i class="fa-solid fa-plus"></i> Thêm ghi chú
                 </button>
                 <button type="button" onclick="openNotifySettings()" class="px-3 py-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 font-semibold text-xs rounded-xl transition flex items-center gap-2" title="Cài đặt thông báo nhắc nhở">
@@ -1741,7 +1842,7 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
                     <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-gear"></i></div>
                     Cài đặt
                 </h3>
-                <button type="button" onclick="closeSettings()" class="text-slate-400 hover:text-slate-600 transition w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Đóng">
+                <button type="button" onclick="closeSettings()" class="ui-close text-slate-400 hover:text-slate-600 transition w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Đóng">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -1847,7 +1948,7 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
                 <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-copy text-slate-500"></i> Áp Dụng Lịch Học
                 </h3>
-                <button onclick="closeCopyModal()" class="text-slate-400 hover:text-slate-600 transition">
+                <button type="button" onclick="closeCopyModal()" class="ui-close is-header text-slate-400 hover:text-slate-600" aria-label="Đóng">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -4170,14 +4271,49 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
             function list(dateStr) {
                 const items = itemsOf(dateStr).slice();
                 const idx = new Map(items.map((n, i) => [n.id, i]));
-                items.sort((a, b) => {
-                    const ta = a.time || '99:99', tb = b.time || '99:99';
-                    if (ta !== tb) return ta < tb ? -1 : 1;
-                    const ca = a.createdAt || '', cb = b.createdAt || '';
-                    if (ca !== cb) return ca < cb ? -1 : 1;
-                    return idx.get(a.id) - idx.get(b.id);
+                // Note chưa xong: (1) còn tối đa 1 giờ đến hạn, hoặc đã trễ trong hôm nay → lên đầu, bất kể mức độ
+                //                (2) ưu tiên cao → cần chú ý → bình thường  (3) cùng mức: giờ sớm hơn đứng trên
+                const now = dayjs(), isToday = dateStr === now.format('YYYY-MM-DD');
+                const RANK = { high: 0, medium: 1, low: 2 };
+                const urgent = new Set(items.filter(n => {
+                    if (n.completed || !n.time) return false;
+                    const mins = dueMoment(dateStr, n).diff(now, 'minute', true);
+                    return mins <= 60 && (mins >= 0 || isToday);
+                }).map(n => n.id));
+                const ta = (n) => n.time || '99:99';
+                const byTime = (a, b) => ta(a).localeCompare(ta(b))
+                    || String(a.createdAt || '').localeCompare(String(b.createdAt || ''))
+                    || idx.get(a.id) - idx.get(b.id);
+                const byRule = (a, b) => {
+                    const ua = urgent.has(a.id), ub = urgent.has(b.id);
+                    if (ua !== ub) return ua ? -1 : 1;
+                    return (ua ? ta(a).localeCompare(ta(b)) : 0) || RANK[a.priority] - RANK[b.priority] || byTime(a, b);
+                };
+                // Thẻ đã được kéo tay giữ nguyên thứ tự, trừ khi sau đó nó mới bước vào mốc "còn 1 giờ"
+                const active = items.filter(n => !n.completed);
+                const pinned = n => Number.isFinite(n.pos) && (!urgent.has(n.id) || n.posUrgent === true);
+                const out = active.filter(pinned).sort((a, b) => a.pos - b.pos);
+                // Thẻ còn lại chen vào chỗ ít phá vỡ quy tắc ưu tiên nhất
+                active.filter(n => !pinned(n)).sort(byRule).forEach(f => {
+                    let cost = out.filter(p => byRule(p, f) < 0).length, best = cost, at = 0;
+                    out.forEach((p, i) => {
+                        cost += byRule(p, f) > 0 ? 1 : -1;
+                        if (cost <= best) { best = cost; at = i + 1; }
+                    });
+                    out.splice(at, 0, f);
                 });
-                return items;
+                return out.concat(items.filter(n => n.completed).sort(byTime));   // đã xong nằm dưới
+            }
+
+            function arrange(dateStr, ids) {   // lưu thứ tự người dùng vừa kéo
+                const now = dayjs(), isToday = dateStr === now.format('YYYY-MM-DD');
+                ids.forEach((id, i) => {
+                    const n = get(dateStr, id); if (!n) return;
+                    const mins = n.time ? dueMoment(dateStr, n).diff(now, 'minute', true) : Infinity;
+                    n.pos = i;
+                    n.posUrgent = mins <= 60 && (mins >= 0 || isToday);
+                });
+                emit({ type: 'arrange', dateStr, source: 'ui' });
             }
 
             function forEach(cb) { Object.keys(state.dailyNotes || {}).forEach(d => itemsOf(d).forEach(n => cb(d, n))); }
@@ -4258,6 +4394,7 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
                     }
                 });
                 if (!changed.length) return note;
+                if (changed.includes('priority') || changed.includes('time')) { delete note.pos; delete note.posUrgent; }
                 if (changed.some(k => RESCHEDULE_KEYS.has(k))) reschedule(dateStr, note, changed);
                 note.updatedAt = nowISO();
                 emit({ type: 'update', dateStr, id, keys: changed.slice(), source: meta.source || 'api' });
@@ -4286,7 +4423,7 @@ button.btn-lift:active:not(:disabled), .pe-edit-btn:active { transform: scale(va
                 return note;
             }
 
-            return { subscribe, migrate, get, list, count, forEach, summary, create, update, remove, restore,
+            return { subscribe, migrate, get, list, count, forEach, summary, create, update, remove, restore, arrange,
                      isOverdue, isBlankNote, dueMoment, isLocalDT, UPCOMING_MIN };
         })();
 
@@ -4432,7 +4569,7 @@ const NotifySound = (() => {
                     });
                     body.appendChild(row);
                 }
-                const x = mk('button', 'text-slate-300 hover:text-slate-600 w-6 h-6 flex items-center justify-center rounded-md shrink-0'); x.type = 'button';
+                const x = mk('button', 'ui-close text-slate-300 hover:text-slate-600 w-6 h-6 flex items-center justify-center rounded-md shrink-0'); x.type = 'button';
                 x.setAttribute('aria-label', 'Đóng thông báo'); x.innerHTML = '<i class="fa-solid fa-xmark text-xs"></i>';
                 x.addEventListener('click', close);
                 el.append(ico, body, x);
@@ -4638,8 +4775,8 @@ const NotifySound = (() => {
                 if (note.time) c.push(chip('fa-regular fa-clock', note.time, ''));
                 if (note.reminderEnabled && NoteStore.isLocalDT(note.reminderTime))
                     c.push(chip('fa-solid fa-bell', dayjs(note.reminderTime).format('HH:mm'), note.reminderNotifiedAt ? '' : 'indigo'));
-                if (note.priority === 'high') c.push(chip('fa-solid fa-flag', 'Ưu tiên cao', 'amber'));
-                else if (note.priority === 'medium') c.push(chip('fa-regular fa-flag', 'Cần chú ý', 'indigo'));
+                if (note.priority === 'high') c.push(chip('fa-solid fa-flag', 'Ưu tiên cao', 'red'));
+                else if (note.priority === 'medium') c.push(chip('fa-regular fa-flag', 'Cần chú ý', 'orange'));
                 const link = linkedTaskInfo(note);
                 if (link !== null) c.push(chip('fa-solid fa-link', link || 'Môn đã bị xóa', ''));
                 if (note.completed) c.push(chip('fa-solid fa-circle-check', 'Hoàn thành', 'emerald'));
@@ -4655,7 +4792,7 @@ const NotifySound = (() => {
                 const label = dayjs(n.reminderTime).format('HH:mm [ngày] DD/MM');
                 if (n.completed) return { text: 'Đã hoàn thành – sẽ không nhắc.', cls: 'text-emerald-600' };
                 if (n.reminderNotifiedAt) return { text: `Thời điểm nhắc (${label}) đã qua.`, cls: 'text-amber-700' };
-                if (dayjs(n.reminderTime).isAfter(dayjs())) return { text: `Sẽ nhắc lúc ${label}.`, cls: 'text-indigo-600' };
+                if (dayjs(n.reminderTime).isAfter(dayjs())) return { text: `Sẽ nhắc lúc ${label}.`, cls: 'text-yellow-700' };
                 return { text: `Thời điểm nhắc (${label}) đã qua.`, cls: 'text-amber-700' };
             }
 
@@ -4669,7 +4806,7 @@ const NotifySound = (() => {
                 return html;
             }
 
-            const CLEAR_TIME_BTN = '<button type="button" data-act="clear-time" class="note-icon-btn" title="Xóa giờ" aria-label="Xóa giờ"><i class="fa-solid fa-xmark"></i></button>';
+            const CLEAR_TIME_BTN = '<button type="button" data-act="clear-time" class="note-icon-btn ui-close" title="Xóa giờ" aria-label="Xóa giờ"><i class="fa-solid fa-xmark"></i></button>';
             const reminderSig = (n) => [!!n.time, !!n.reminderEnabled, n.reminderOffset === null].join('|');   // phần nào của khung nhắc nhở phụ thuộc vào giờ
 
             function reminderHTML(n) {
@@ -4689,7 +4826,7 @@ const NotifySound = (() => {
                     </div>
                     ${!n.time ? '<p class="text-[11px] text-slate-400 mt-1.5">Đặt "Thời gian thực hiện" để dùng kiểu nhắc trước.</p>' : ''}
                     <p class="text-[11px] font-semibold mt-1.5 ${st.cls}" data-role="reminder-status">${noteEsc(st.text)}</p>
-                    ${ReminderService.systemEnabled() ? '' : '<button type="button" data-act="open-notify-settings" data-role="notify-hint" class="text-[11px] font-bold text-indigo-600 hover:underline mt-1">Bật thông báo trình duyệt</button>'}`;
+                    ${ReminderService.systemEnabled() ? '' : '<button type="button" data-act="open-notify-settings" data-role="notify-hint" class="text-[11px] font-bold text-yellow-700 hover:underline mt-1">Bật thông báo trình duyệt</button>'}`;
                 }
                 return html + '</div>';
             }
@@ -4756,8 +4893,7 @@ const NotifySound = (() => {
                     <div data-role="options">${open ? optionsHTML(n) : ''}</div>`;
             }
 
-            function buildCard(n) {
-                const el = document.createElement('div');
+            function paintCard(el, n) {
                 const expanded = expandedId === n.id;
                 el.className = 'note-card' + (expanded ? ' is-expanded' : '') + (n.completed ? ' is-done' : '');
                 el.dataset.noteId = n.id;
@@ -4766,36 +4902,87 @@ const NotifySound = (() => {
                 if (expanded) el.querySelector('[data-field="content"]').innerHTML = n.content;   // n.content đã được sanitize ở Data Layer
                 return el;
             }
+            const buildCard = (n) => paintCard(document.createElement('div'), n);
 
-            function replaceCard(id, focusSel) {
-                const old = cardEl(id); if (!old) return null;
+            function replaceCard(id, focusSel) {   // vẽ lại NỘI DUNG, giữ nguyên phần tử thẻ
+                const el = cardEl(id); if (!el) return null;
                 const n = NoteStore.get(dateStr, id);
-                if (!n) { old.remove(); return null; }
-                const fresh = buildCard(n);
-                old.replaceWith(fresh);
-                if (focusSel) { const t = fresh.querySelector(focusSel); if (t) t.focus({ preventScroll: true }); }
-                return fresh;
+                if (!n) { el.remove(); return null; }
+                paintCard(el, n);
+                if (focusSel) { const t = el.querySelector(focusSel); if (t) t.focus({ preventScroll: true }); }
+                return el;
             }
 
             // Chuyển chiều cao mượt khi mở / thu gọn (ngắt giữa chừng vẫn chạy tiếp từ chiều cao đang hiển thị)
             function animateHeight(el, from, to) {
-                const anim = el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+                const anim = el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: MORPH.duration, easing: MORPH.easing });
                 el.style.overflow = 'hidden';
-                anim.onfinish = () => { el.style.overflow = ''; };
+                anim.onfinish = anim.oncancel = () => { if (el._anim === anim || !el._anim) el.style.overflow = ''; };
                 return anim;
             }
+            const MORPH = { duration: 360, easing: 'cubic-bezier(.22,1,.36,1)' };
+            // Các phần tử "dùng chung" giữa thẻ thu gọn và thẻ mở rộng
+            const SHARED = ['.note-check-hit', '.note-title, .note-title-input', '.note-preview, .note-editor', '[data-act="delete"]'];
+            const sharedRects = (card) => {
+                const base = card.getBoundingClientRect();
+                return SHARED.map(sel => {
+                    const e = card.querySelector(sel); if (!e) return null;
+                    const r = e.getBoundingClientRect();
+                    return { el: e, x: r.left - base.left, y: r.top - base.top, h: r.height, font: parseFloat(getComputedStyle(e).fontSize) };
+                });
+            };
             function morphCard(id) {
-                const old = cardEl(id), from = old ? old.offsetHeight : 0;
-                const fresh = replaceCard(id);
-                if (!fresh || !from || reducedMotion()) return fresh;
-                fresh._anim = animateHeight(fresh, from, fresh.offsetHeight);
-                Array.from(fresh.children).forEach(c => c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 40, easing: 'ease-out', fill: 'backwards' }));
-                return fresh;
+                const card = cardEl(id); if (!card) return null;
+                if (reducedMotion()) return replaceCard(id);
+                // đo khi animation cũ còn chạy, nhờ vậy bấm liên tục không bị giật
+                const from = card.offsetHeight, before = sharedRects(card);
+                card.getAnimations({ subtree: true }).forEach(a => a.cancel());
+                card.classList.remove('note-enter', 'note-flash');
+                if (!replaceCard(id)) return null;
+                const to = card.offsetHeight, after = sharedRects(card);
+                card._anim = animateHeight(card, from, to);
+                const moved = new Set();
+                after.forEach((a, i) => {
+                    const b = before[i]; if (!a || !b) return;
+                    moved.add(a.el);
+                    const isText = i === 1, k = isText ? b.font / a.font : 1;
+                    const dy = (b.y + b.h / 2) - (a.y + a.h / 2);
+                    a.el.style.transformOrigin = 'left center';
+                    const first = { transform: `translate(${b.x - a.x}px, ${dy}px) scale(${k})` };
+                    if (i === 2) first.opacity = .4;
+                    a.el.animate([first, { transform: 'none', opacity: 1 }], MORPH);
+                });
+                // phần chỉ có ở trạng thái mới thì hiện dần
+                card.querySelectorAll('[data-act="collapse"], .note-foot, [data-role="options"], [data-role="chips"]').forEach(e => {
+                    if (!moved.has(e)) e.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: 90, easing: 'ease-out', fill: 'backwards' });
+                });
+                return card;
             }
+
+            // Khung nhắc nhở: giữ nguyên phần tử, nở / thu theo nội dung mới
+            function morphReminder(card, n, focusSel) {
+                const box = card.querySelector('.note-reminder-box'); if (!box) return;
+                const from = box.offsetHeight, was = box.children.length;
+                if (box._anim) box._anim.cancel();
+                const tpl = document.createElement('template');
+                tpl.innerHTML = reminderHTML(n);
+                const next = tpl.content.firstElementChild;
+                box.dataset.sig = next.dataset.sig;
+                // giữ hàng tiêu đề (chứa công tắc) để nút gạt vẫn trượt mượt
+                while (box.children.length > 1) box.lastElementChild.remove();
+                const sw = box.querySelector('[data-field="reminderEnabled"]');
+                if (sw) sw.checked = !!n.reminderEnabled;
+                Array.from(next.children).slice(1).forEach(c => box.appendChild(c));
+                if (focusSel) { const t = box.querySelector(focusSel); if (t) t.focus({ preventScroll: true }); }
+                if (reducedMotion()) return;
+                box._anim = animateHeight(box, from, box.offsetHeight);
+                if (was === 1) Array.from(box.children).slice(1).forEach(c => c.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 60, easing: 'ease-out', fill: 'backwards' }));
+            }
+
 
             function emptyHTML() {
                 return `<div id="empty-notes-msg" class="text-center py-10 px-4">
-                    <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mb-3"><i class="fa-regular fa-note-sticky text-xl"></i></div>
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-yellow-200 text-yellow-800 flex items-center justify-center mb-3"><i class="fa-regular fa-note-sticky text-xl"></i></div>
                     <p class="text-sm font-bold text-slate-700">Chưa có ghi chú cho ngày này</p>
                     <p class="text-xs text-slate-400 mt-1">Nhấn "Thêm ghi chú" để ghi lại việc cần làm hoặc nhắc nhở.</p></div>`;
             }
@@ -4837,7 +5024,7 @@ const NotifySound = (() => {
                 dateStr = d;
                 defaultTime = opts.defaultTime || '';
                 defaultTaskId = (opts.taskId === undefined) ? null : opts.taskId;
-                expandedId = opts.focusNoteId || null;
+                expandedId = null;
                 if (!wasOpen) { sessionNew.clear(); opener = opts.opener || document.activeElement; }
                 renderHeader();
                 renderList();
@@ -4853,7 +5040,13 @@ const NotifySound = (() => {
                 const panel = $('note-drawer-panel');
                 if (opts.focusNoteId) {
                     const c = cardEl(opts.focusNoteId);
-                    if (c) { c.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }
+                    if (c) {
+                        c.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+                        panel.focus({ preventScroll: true });
+                        // đợi ngăn trượt vào rồi mới phóng thẻ được nhắc
+                        const day = dateStr;
+                        setTimeout(() => { if (isOpen && dateStr === day) setExpanded(opts.focusNoteId, false); }, reducedMotion() ? 0 : 320);
+                    }
                     else panel.focus({ preventScroll: true });
                 } else panel.focus({ preventScroll: true });
             }
@@ -4881,7 +5074,7 @@ const NotifySound = (() => {
                     let back = opener && opener.isConnected ? opener : document.querySelector(`[data-note-open="${closingDate}"]`);
                     opener = null;
                     if (back && back.focus) back.focus({ preventScroll: true });
-                }, reducedMotion() ? 0 : 380);
+                }, reducedMotion() ? 0 : 420);
             }
 
             // ----- thao tác trên note -----
@@ -4945,8 +5138,63 @@ const NotifySound = (() => {
                 el.className = `text-[11px] font-semibold mt-1.5 ${st.cls}`;
                 el.textContent = st.text;
             }
+            // Hiệu ứng "đã tay" khi tick hoàn thành
+            function celebrate(box) {
+                box.classList.add('just-done');
+                setTimeout(() => box.classList.remove('just-done'), 700);
+                if (navigator.vibrate) navigator.vibrate(14);
+                const r = box.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+                const spawn = (css, frames, ms) => {
+                    const e = document.createElement('span');
+                    e.style.cssText = `position:fixed;left:${x}px;top:${y}px;pointer-events:none;z-index:80;border-radius:9999px;${css}`;
+                    document.body.appendChild(e);
+                    e.animate(frames, { duration: ms, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).onfinish = () => e.remove();
+                };
+                spawn('width:22px;height:22px;margin:-11px;border:2px solid #10b981', [{ transform: 'scale(.6)', opacity: 1 }, { transform: 'scale(2.4)', opacity: 0 }], 520);
+                const colors = ['#10b981', '#34d399', '#fbbf24', '#fde047'];
+                for (let i = 0; i < 10; i++) {
+                    const ang = i / 10 * Math.PI * 2, d = i % 2 ? 20 : 30;
+                    spawn(`width:5px;height:5px;margin:-2.5px;background:${colors[i % 4]}`, [
+                        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+                        { transform: `translate(${Math.cos(ang) * d}px, ${Math.sin(ang) * d}px) scale(0)`, opacity: .9 }], 600);
+                }
+            }
+
+            // Sau vài giây: note đã xong trượt xuống cuối, note chưa xong trượt lên
+            let reorderTimer = null;
+            function scheduleReorder(delay = 2000) {
+                clearTimeout(reorderTimer);
+                reorderTimer = setTimeout(reorderCards, delay);
+            }
+            function reorderCards() {
+                if (!isOpen || noteDrag) return;
+                const list = listEl(), active = document.activeElement;
+                // đang gõ thì chưa dời thẻ, tránh mất con trỏ
+                if (active && list.contains(active) && active.matches('[contenteditable="true"], input:not([type="checkbox"]), select')) return scheduleReorder();
+                const cards = Array.from(list.querySelectorAll(':scope > .note-card:not(.note-leave)'));
+                const ordered = NoteStore.list(dateStr).map(n => cardEl(n.id)).filter(c => cards.includes(c));
+                if (ordered.every((c, i) => c === cards[i])) return;
+                const before = new Map(ordered.map(c => [c, c.getBoundingClientRect().top]));
+                const scroll = list.scrollTop;
+                list.style.overflowAnchor = 'none';
+                ordered.forEach(c => list.appendChild(c));
+                list.scrollTop = scroll;
+                if (reducedMotion()) return;
+                ordered.forEach(c => {
+                    const dy = before.get(c) - c.getBoundingClientRect().top;
+                    if (!dy) return;
+                    c.style.position = 'relative';
+                    c.style.zIndex = dy > 0 ? '1' : '2';   // thẻ đi lên nằm trên
+                    c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' })
+                        .onfinish = () => { c.style.position = ''; c.style.zIndex = ''; };
+                });
+            }
+
+            // thẻ có thể vừa bước vào mốc "còn 1 giờ" khi ngăn ghi chú đang mở
+            setInterval(() => { if (isOpen) reorderCards(); }, 20000);
+
             function syncCardMeta(card, n) {     // cập nhật tại chỗ, không dựng lại card (giữ nguyên caret khi đang gõ)
-                card.dataset.priority = n.priority;
+                if (!card._priHold) card.dataset.priority = n.priority;   // đang đợi viên kính thì giữ vạch màu cũ
                 card.classList.toggle('is-done', n.completed);
                 const chips = card.querySelector('[data-role="chips"]'); if (chips) chips.innerHTML = metaChips(n);
             }
@@ -4957,6 +5205,7 @@ const NotifySound = (() => {
 
             function syncTimeDependents(card, n) {
                 syncCardMeta(card, n);
+                scheduleReorder();
                 const ti = card.querySelector('[data-field="time"]');
                 if (ti && ti.parentElement) {
                     const row = ti.parentElement, btn = row.querySelector('[data-act="clear-time"]');
@@ -4992,8 +5241,174 @@ const NotifySound = (() => {
             }
 
             // ----- sự kiện trong danh sách (event delegation) -----
+            // Nhấn giữ thẻ để đổi vị trí, cùng hiệu ứng với thẻ môn: co lại -> nhấc bung ra -> thẻ khác trượt nhường chỗ -> bay về chỗ mới
+            let noteDrag = null;
+            function initNoteDrag(list) {
+                const HOLD_MS = 420, MOVE_TOL = 8;
+                const SKIP = 'button, input, select, textarea, label, a, [contenteditable="true"], .note-toolbar, .note-seg, .note-reminder-box';
+                let press = null, scrollSpeed = 0, swallowClick = false;
+                const movable = () => [...list.querySelectorAll(':scope > .note-card:not(.note-leave):not(.is-done)')];
+
+                function flipMove(mutate) {
+                    const cards = movable();
+                    const first = new Map(cards.map(c => [c, c.getBoundingClientRect().top]));
+                    cards.forEach(c => c.getAnimations().forEach(a => a.cancel()));
+                    mutate();
+                    if (reducedMotion()) return;
+                    cards.forEach(c => {
+                        const dy = first.get(c) - c.getBoundingClientRect().top;
+                        if (Math.abs(dy) < 1) return;
+                        c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+                    });
+                }
+                function liveReorder(clientY) {
+                    const y = clientY - list.getBoundingClientRect().top + list.scrollTop;
+                    const cards = movable(), others = cards.filter(c => c !== noteDrag.card);
+                    if (!others.length) return;
+                    const ref = others.find(c => y < c.offsetTop + c.offsetHeight / 2) || others[others.length - 1].nextElementSibling;
+                    if (ref === noteDrag.card || ref === noteDrag.card.nextElementSibling) return;
+                    flipMove(() => list.insertBefore(noteDrag.card, ref));
+                }
+                function autoScrollTick() {
+                    if (!noteDrag) return;
+                    if (!noteDrag.card.isConnected) { finishDrag(true); return; }
+                    if (scrollSpeed) { list.scrollTop += scrollSpeed; liveReorder(noteDrag.y); }
+                    noteDrag.raf = requestAnimationFrame(autoScrollTick);
+                }
+                function cancelPress() {
+                    if (!press) return;
+                    clearTimeout(press.timer);
+                    press.card.classList.remove('is-pressing');
+                    press = null;
+                }
+                function activate() {
+                    if (!press) return;
+                    const p = press; press = null;
+                    const card = p.card;
+                    card.classList.remove('is-pressing', 'note-enter');
+                    if (!card.isConnected) return;
+                    const rect = card.getBoundingClientRect();
+                    const ghost = card.cloneNode(true);
+                    ghost.removeAttribute('data-note-id');
+                    ghost.classList.add('note-ghost-live');
+                    ghost.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;`;
+                    ghost.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                    document.body.appendChild(ghost);
+                    card.classList.add('is-origin');
+                    document.body.classList.add('is-reordering');
+                    if (list.contains(document.activeElement)) document.activeElement.blur();
+                    noteDrag = { card, ghost, pointerId: p.pointerId, y: p.startY, offY: p.startY - rect.top, raf: 0 };
+                    try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {}
+                    noteDrag.raf = requestAnimationFrame(autoScrollTick);
+                }
+                function finishDrag(cancelled) {
+                    const g = noteDrag; if (!g) return;
+                    noteDrag = null; scrollSpeed = 0;
+                    cancelAnimationFrame(g.raf);
+                    document.body.classList.remove('is-reordering');
+                    if (cancelled) reorderCards();
+                    else NoteStore.arrange(dateStr, movable().map(c => c.dataset.noteId));
+                    const finish = () => {
+                        g.ghost.remove();
+                        g.card.classList.remove('is-origin');
+                        if (!reducedMotion()) { g.card.classList.add('is-settle'); setTimeout(() => g.card.classList.remove('is-settle'), 450); }
+                    };
+                    if (!g.card.isConnected || reducedMotion()) { finish(); return; }
+                    const r = g.card.getBoundingClientRect();
+                    g.ghost.classList.add('settling');
+                    g.ghost.style.left = `${r.left}px`; g.ghost.style.top = `${r.top}px`;
+                    setTimeout(finish, 260);
+                }
+
+                list.addEventListener('pointerdown', (e) => {
+                    swallowClick = false;
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    if (press || noteDrag) return;
+                    const card = e.target.closest('.note-card');
+                    if (!card || card.classList.contains('is-done') || card.classList.contains('note-leave') || e.target.closest(SKIP)) return;
+                    try { e.target.releasePointerCapture(e.pointerId); } catch (_) {}
+                    press = { card, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, timer: 0 };
+                    card.classList.add('is-pressing');
+                    press.timer = setTimeout(activate, reducedMotion() ? 250 : HOLD_MS);
+                });
+                document.addEventListener('pointermove', (e) => {
+                    if (press && e.pointerId === press.pointerId && Math.hypot(e.clientX - press.startX, e.clientY - press.startY) > MOVE_TOL) cancelPress();   // đang cuộn / bôi chữ
+                    if (noteDrag && e.pointerId === noteDrag.pointerId) {
+                        noteDrag.y = e.clientY;
+                        noteDrag.ghost.style.top = `${e.clientY - noteDrag.offY}px`;
+                        const box = list.getBoundingClientRect(), zone = 44;
+                        scrollSpeed = e.clientY < box.top + zone ? -(2 + (box.top + zone - e.clientY) / zone * 9)
+                                    : e.clientY > box.bottom - zone ? (2 + (e.clientY - (box.bottom - zone)) / zone * 9) : 0;
+                        liveReorder(e.clientY);
+                    }
+                });
+                const endPointer = (e) => {
+                    if (press && e.pointerId === press.pointerId) cancelPress();
+                    if (noteDrag && e.pointerId === noteDrag.pointerId) { swallowClick = true; finishDrag(e.type === 'pointercancel'); }
+                };
+                document.addEventListener('pointerup', endPointer);
+                document.addEventListener('pointercancel', endPointer);
+                // thả xong không được tính là một cú bấm mở thẻ
+                list.addEventListener('click', (e) => { if (swallowClick) { swallowClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && noteDrag) { e.preventDefault(); e.stopPropagation(); finishDrag(true); } }, true);
+                document.addEventListener('touchmove', (e) => { if (noteDrag) e.preventDefault(); }, { passive: false });
+                list.addEventListener('contextmenu', (e) => { if (press || noteDrag) e.preventDefault(); });
+            }
+
+            // Liquid Glass cho thanh mức độ ưu tiên: cùng bộ điều khiển với Theo Ngày / Theo Tuần
+            let segSeq = 0;
+            const segs = new Map();   // thanh -> viên chọn
+            function selectPriority(btn) {
+                const seg = btn.parentElement;
+                seg.dataset.value = btn.dataset.value;
+                seg.querySelectorAll('button').forEach(b => b.classList.toggle('is-active', b === btn));
+                const pill = segs.get(seg);
+                if (pill) window.lgPills.get(pill.id)?.animate(btn.id);
+            }
+            // Vạch màu bên trái chỉ đổi màu / độ dày (morph) sau khi viên kính đã chuyển xong
+            function morphPriority(card, btn) {
+                const pill = segs.get(btn.parentElement);
+                const ctl = pill && window.lgPills.get(pill.id);
+                let timer = 0;
+                const token = card._priHold = {};
+                const apply = () => {
+                    clearTimeout(timer);
+                    if (card._priHold !== token) return;   // đã bấm mức khác trong lúc đợi
+                    card._priHold = null;
+                    clearTimeout(card._priMorph);
+                    card.classList.add('is-pri-morph');
+                    card.dataset.priority = btn.dataset.value;
+                    card._priMorph = setTimeout(() => card.classList.remove('is-pri-morph'), 600);
+                };
+                if (!ctl?.whenSettled || reducedMotion()) return apply();
+                timer = setTimeout(apply, 900);   // dự phòng khi trình duyệt tạm dừng hiệu ứng
+                ctl.whenSettled(apply);
+            }
+            function syncSegs(list) {
+                if (!window.lgAttachPill) return;   // không có liquid-glass.js: giữ nút kiểu cũ
+                segs.forEach((pill, seg) => {       // thẻ đã đóng / vẽ lại: giải phóng hiệu ứng cũ
+                    if (seg.isConnected) return;
+                    window.lgPills.get(pill.id)?.destroy(); segs.delete(seg);
+                });
+                list.querySelectorAll('.note-seg').forEach(seg => {
+                    if (segs.has(seg)) return;
+                    const n = ++segSeq, pill = document.createElement('span');
+                    pill.id = `note-seg-pill-${n}`; pill.className = 'note-seg-pill';
+                    const buttons = [...seg.querySelectorAll('button')];
+                    buttons.forEach(b => { b.id = `note-pri-${n}-${b.dataset.value}`; });
+                    const active = buttons.find(b => b.getAttribute('aria-pressed') === 'true') || buttons[0];
+                    seg.classList.add('lg-seg');
+                    seg.prepend(pill);
+                    segs.set(seg, pill);
+                    window.lgAttachPill(seg, pill, 'button[data-act="priority"]', 'is-active', 8);
+                    selectPriority(active);
+                });
+            }
+
             function bind() {
                 const list = listEl(), panel = $('note-drawer-panel');
+                initNoteDrag(list);
+                new MutationObserver(() => syncSegs(list)).observe(list, { childList: true, subtree: true });
                 const cardOf = (t) => t.closest && t.closest('.note-card');
 
                 list.addEventListener('input', (e) => {
@@ -5013,9 +5428,14 @@ const NotifySound = (() => {
                     const id = card.dataset.noteId, f = t.dataset && t.dataset.field, a = t.dataset && t.dataset.act;
                     if (a === 'toggle') {
                         const n = patch(id, { completed: t.checked });
-                        if (n && n.completed) playAnim(card, 'note-flash');
-                        const fresh = replaceCard(id, '[data-act="toggle"]');
-                        if (fresh && n && n.completed && !reducedMotion()) playAnim(fresh, 'note-flash');
+                        const done = !!(n && n.completed);
+                        const fresh = morphCard(id);          // chữ "Hoàn thành" xuất hiện thì thẻ nở ra mượt
+                        const box = fresh && fresh.querySelector('[data-act="toggle"]');
+                        if (box) {
+                            box.focus({ preventScroll: true });
+                            if (done && !reducedMotion()) { playAnim(fresh, 'note-flash'); celebrate(box); }
+                        }
+                        scheduleReorder();
                         return;
                     }
                     if (f === 'time') { commitTime(card, t); return; }      // cập nhật tại chỗ, không dựng lại card
@@ -5027,7 +5447,7 @@ const NotifySound = (() => {
                         } else patch(id, { reminderEnabled: false });
                         optionsOpen.add(id);
                         syncCardMeta(card, NoteStore.get(dateStr, id));
-                        replaceCard(id, '[data-field="reminderEnabled"]');
+                        morphReminder(card, NoteStore.get(dateStr, id), '[data-field="reminderEnabled"]');
                         return;
                     }
                     if (f === 'reminderOffset') {
@@ -5035,7 +5455,7 @@ const NotifySound = (() => {
                         if (t.value === 'custom') patch(id, { reminderOffset: null, reminderTime: n.reminderTime || defaultCustomDT() });
                         else patch(id, { reminderOffset: Number(t.value) });
                         syncCardMeta(card, NoteStore.get(dateStr, id));
-                        replaceCard(id, '[data-field="reminderOffset"]');
+                        morphReminder(card, NoteStore.get(dateStr, id), '[data-field="reminderOffset"]');
                         return;
                     }
                     if (f === 'reminderTime') {
@@ -5080,7 +5500,7 @@ const NotifySound = (() => {
                     else if (a === 'priority') {
                         const n = patch(id, { priority: btn.dataset.value });
                         btn.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-                        if (n) syncCardMeta(card, n);
+                        if (n) { card._priHold = true; syncCardMeta(card, n); scheduleReorder(); selectPriority(btn); morphPriority(card, btn); }
                     }
                     else if (a === 'clear-time') {
                         const ti = card.querySelector('[data-field="time"]');
@@ -5171,7 +5591,7 @@ const NotifySound = (() => {
                 if (!isOpen || evt.dateStr !== dateStr || evt.source === 'ui') return;
                 if (evt.type === 'update') {
                     if (evt.keys.length === 1 && evt.keys[0] === 'reminderNotifiedAt') { const c = cardEl(evt.id), n = NoteStore.get(dateStr, evt.id); if (c && n) { refreshReminderStatus(c, n); syncCardMeta(c, n); } }
-                    else replaceCard(evt.id);
+                    else { replaceCard(evt.id); if (evt.keys.includes('completed')) scheduleReorder(); }
                 } else renderList();
             }
             function refreshHints() {   // sau khi bật/tắt thông báo trình duyệt, ẩn/hiện gợi ý trong card
@@ -5590,8 +6010,10 @@ const NotifySound = (() => {
                 animateActivePill('daily-chart-pill', mode === 'day' ? 'btn-chart-day' : 'btn-chart-week');
             });
             
+            // Vẽ biểu đồ sau khi viên chọn lướt xong, để hai hiệu ứng không tranh nhau khung hình
+            clearTimeout(window.dailyChartTimer);
             if (typeof renderCharts === 'function') {
-                renderCharts();
+                window.dailyChartTimer = setTimeout(renderCharts, 360);
             }
         }
 
@@ -5777,14 +6199,14 @@ const NotifySound = (() => {
             const NAME_MAX = 24;
             // 8 khung giờ: 4-6, 6-9, 9-11, 11-13, 13-18, 18-22, 22-24, 0-4
             const SENTENCES = [
-            ["Thành phố còn ngủ, bạn đã bắt đầu.", "Một khởi đầu sớm, một ngày đầy hy vọng.", "Bình minh chưa đến, quyết tâm đã thức.", "Từng phút yên bình đều đáng giá.", "Hôm nay, hãy tiến thêm một chút nhé.", "Những điều lớn lao bắt đầu từ những bước nhỏ.", "Một buổi sáng mới đang chờ bạn viết tiếp.", "Khi thế giới còn im lặng, hãy lắng nghe mục tiêu.", "Khởi đầu chậm rãi, nhưng đừng dừng lại.", "Ánh sáng đầu ngày dành cho những người kiên trì.", "Một chút nỗ lực trước bình minh.", "Đừng quên rằng bạn đang tiến bộ.", "Khoảng lặng tuyệt đẹp để tập trung.", "Hãy để hôm nay bắt đầu thật ý nghĩa.", "Những trang sách đầu ngày, những ước mơ dài lâu.", "Chào ngày mới từ một tâm trí đầy quyết tâm.", "Không cần vội vàng, chỉ cần bắt đầu.", "Mỗi buổi sớm là một cơ hội mới.", "Tập trung vào điều quan trọng nhất.", "Một ngày tốt đẹp bắt đầu từ chính bạn.", "Hãy dành buổi sáng này cho tương lai.", "Sự kiên trì không cần tiếng vỗ tay.", "Bình minh sẽ đến, cứ tiếp tục nhé.", "Học một chút, hiểu thêm một điều.", "Im lặng, tập trung và tiến về phía trước.", "Hôm nay cũng là một ngày đáng để cố gắng.", "Những nỗ lực thầm lặng luôn có ý nghĩa.", "Hãy bắt đầu ngày mới bằng một điều tốt đẹp.", "Một tâm trí tỉnh táo, một mục tiêu rõ ràng.", "Chào người dậy sớm nhất thành phố!", "Hôm nay bạn định đón bình minh à?", "Mặt trời còn chưa thức, bạn đã online rồi à!", "Một ngày mới bắt đầu sớm thế nhỉ?", "Hôm nay có chuyện gì khiến bạn dậy sớm vậy?", "Thành phố vẫn còn ngái ngủ đấy!", "Chào người bạn của những buổi bình minh.", "Bạn thích sự yên tĩnh của giờ này đúng không?", "Sớm thế này, chắc hẳn có kế hoạch đặc biệt!", "Ngoài kia vẫn còn tối, nhưng bạn đã sẵn sàng.", "Một mình tận hưởng khoảng lặng đầu ngày nhé!", "Hôm nay lại chọn bắt đầu trước mọi người à?", "Bình minh sắp đến rồi, cùng chờ nhé!", "Chào buổi sáng của những người kiên trì!", "Bạn có nghe thành phố đang dần thức giấc không?"],
-            ["Chào ngày mới, một hành trình mới bắt đầu!", "Nạp năng lượng và chinh phục hôm nay nhé!", "Hôm nay lại có thêm cơ hội để tiến bộ.", "Một ngày mới, một phiên bản tốt hơn.", "Hãy biến kế hoạch thành hành động.", "Năng lượng tích cực, kiến thức tích lũy.", "Bắt đầu ngày mới bằng một mục tiêu nhỏ.", "Mỗi sáng thức dậy là một cơ hội mới.", "Hôm nay, bạn muốn chinh phục điều gì?", "Matcha latte có thể đợi, mục tiêu thì không!", "Học tập tích cực, ngày mới rực rỡ.", "Hãy để sự tò mò dẫn lối.", "Tâm trí sẵn sàng, kiến thức đang chờ.", "Một ngày hiệu quả bắt đầu từ sự tập trung.", "Đừng quên dành thời gian cho những ước mơ.", "Hãy làm hôm nay trở nên đáng nhớ.", "Tiến bộ từng chút, tự tin từng ngày.", "Nắng đã lên, cùng bắt đầu thôi!", "Hôm nay là cơ hội để vượt qua chính mình.", "Mỗi bài học là một viên gạch tương lai.", "Chúc bạn có một ngày học tập thật suôn sẻ.", "Hãy giữ sự hứng thú với những điều mới.", "Bắt đầu tốt, duy trì tốt, kết thúc tốt.", "Đánh thức trí tò mò của bạn nào!", "Một ngày mới với vô vàn điều để khám phá.", "Tập trung vào mục tiêu, đừng quên tận hưởng.", "Hãy để hôm nay tốt hơn hôm qua.", "Những điều tuyệt vời cần một khởi đầu.", "Từng nhiệm vụ hoàn thành là một chiến thắng.", "Chào buổi sáng! Hôm nay thế nào rồi?", "Ăn sáng chưa đấy?", "Hôm nay có gì thú vị đang chờ bạn nhỉ?", "Đã nạp đủ năng lượng chưa nào?", "Hôm nay mình cùng tiến bộ thêm chút nhé?", "Có vẻ bạn đã sẵn sàng cho một ngày mới!", "Đừng quên mang theo sự tò mò nhé!", "Sáng nay bạn định chinh phục môn gì?", "Hy vọng hôm nay mọi thứ đều suôn sẻ!", "Một ngày mới, đừng quên mỉm cười nhé!", "Chào buổi sáng, người bạn chăm chỉ!"],
-            ["Đã vào guồng rồi, tiếp tục thôi!", "Giữ nhịp tập trung, bạn đang làm rất tốt.", "Đây là lúc biến sự cố gắng thành kết quả.", "Thêm một chút kiên trì nữa nhé.", "Đừng để những xao nhãng lấy mất thời gian.", "Từng vấn đề đều có cách giải quyết.", "Chậm một chút cũng được, miễn là hiểu.", "Hãy đào sâu hơn những điều bạn đang học.", "Một giờ tập trung đáng giá hơn nhiều giờ phân tâm.", "Tiếp tục xây dựng nền tảng kiến thức nhé.", "Những câu hỏi hay tạo nên những tư duy tốt.", "Đừng ngại thử một cách giải mới.", "Bạn đã đi được một đoạn đường rồi.", "Hãy hoàn thành điều mình đã bắt đầu.", "Kiên nhẫn với những kiến thức khó.", "Mỗi lần hiểu ra là một lần trưởng thành.", "Tập trung vào trang sách trước mắt.", "Đừng chỉ học để nhớ, hãy học để hiểu.", "Một chút thử thách sẽ làm tư duy sắc bén hơn.", "Hãy dành sự chú ý cho điều quan trọng.", "Càng luyện tập, tư duy càng linh hoạt.", "Đừng để một câu khó làm bạn chùn bước.", "Tiến độ tốt đến từ sự tập trung bền bỉ.", "Hôm nay hãy thử vượt qua giới hạn cũ.", "Mỗi phút học tập đều có thể tạo khác biệt.", "Cứ tò mò, cứ đặt câu hỏi, cứ khám phá.", "Đã đến lúc biến lý thuyết thành kỹ năng.", "Một mục tiêu nhỏ đang chờ bạn hoàn thành.", "Hãy giữ vững phong độ nhé!", "Tiếp tục nào, thành quả đang dần hình thành.", "Đã vào guồng chưa đấy?", "Bài tập hôm nay có làm khó bạn không?", "Tập trung nào, đừng để mình phải nhắc nhé!", "Học được thêm điều gì thú vị chưa?", "Có câu nào khiến bạn phải suy nghĩ mãi không?", "Đừng để tab khác cám dỗ nhé!", "Hôm nay năng suất đến đâu rồi?", "Một chút nữa thôi, bạn làm được mà!", "Đang học thật hay đang ngắm màn hình đấy?", "Kiến thức mới đang chờ bạn khám phá!", "Đã hoàn thành được mục tiêu đầu tiên chưa?", "Hôm nay não bộ hoạt động hết công suất nhé!", "Có vẻ đây là thời điểm tốt để tăng tốc!", "Đừng quên nghỉ mắt một chút nhé!", "Tiếp tục thôi, mình vẫn đang đồng hành đây!"],
-            ["Một buổi sáng nỗ lực, một buổi trưa bình yên.", "Đến lúc cho tâm trí nghỉ ngơi một chút.", "Bạn đã làm tốt trong buổi sáng rồi.", "Chậm lại một chút để đi xa hơn.", "Nạp lại năng lượng cho hành trình phía trước.", "Đừng quên dành thời gian cho bản thân.", "Một khoảng nghỉ nhỏ cũng rất đáng giá.", "Hãy tận hưởng những phút giây bình yên.", "Nghỉ ngơi cũng là một phần của tiến bộ.", "Buổi trưa nhẹ nhàng, tâm trí thảnh thơi.", "Tạm gác bài vở, tận hưởng bữa trưa nhé!", "Hãy để tâm trí được thư giãn.", "Không cần lúc nào cũng phải thật bận rộn.", "Một chút bình yên giữa ngày dài.", "Bạn không cần hoàn hảo, chỉ cần tiến bộ.", "Hít thở sâu và tận hưởng hiện tại.", "Những nỗ lực buổi sáng xứng đáng được ghi nhận.", "Chúc bạn có một bữa trưa thật ngon!", "Hãy để buổi trưa trở thành khoảng nghỉ dễ chịu.", "Năng lượng mới sẽ đến sau phút nghỉ ngơi.", "Đừng quên chăm sóc chính mình.", "Một tâm trí thoải mái sẽ học tốt hơn.", "Tạm dừng để chuẩn bị cho những điều tiếp theo.", "Hãy tận hưởng một chút nắng trưa.", "Mọi thứ vẫn đang tiến triển tốt đẹp.", "Không cần chạy đua với thời gian.", "Một buổi trưa bình yên dành cho bạn.", "Nghỉ một chút, rồi lại tiếp tục nhé.", "Cân bằng hôm nay, bền bỉ ngày mai.", "Chào buổi trưa! Đói bụng chưa nào?", "Học cả sáng rồi, nghỉ một chút thôi!", "Trưa nay ăn món gì ngon thế?", "Đừng để chiếc bụng réo giữa giờ học nhé!", "Đã đến giờ nạp năng lượng rồi!", "Công việc có thể đợi, bữa trưa thì không!", "Hôm nay ăn uống đầy đủ nhé!", "Một buổi sáng năng suất, xứng đáng có bữa trưa ngon!", "Đừng mải học mà quên giờ ăn nhé!", "Ngoài trời đang nắng, nhớ uống đủ nước!", "Trưa rồi, cho bộ não nghỉ giải lao nào!", "Bạn thích cơm nhà hay một món gì đó đặc biệt?", "Tạm biệt sách vở một lát nhé!", "Một chút thư giãn để buổi chiều thêm tỉnh táo.", "Chúc bạn có một bữa trưa thật ngon miệng!"],
-            ["Chào buổi chiều, cùng khởi động lại nào!", "Một nửa ngày đã qua, hành trình vẫn tiếp tục.", "Đừng để cơn buồn ngủ chiến thắng nhé!", "Khởi động lại năng lượng, tiếp tục mục tiêu.", "Buổi chiều là cơ hội cho những điều còn dang dở.", "Hãy bắt đầu bằng một nhiệm vụ đơn giản.", "Không cần hoàn hảo, chỉ cần tiếp tục.", "Một chút quyết tâm sẽ tạo nên khác biệt.", "Đã đến lúc trở lại đường đua!", "Tập trung thêm một chút, bạn làm được mà.", "Hãy biến buổi chiều thành khoảng thời gian hiệu quả.", "Những điều khó khăn sẽ dễ hơn khi bắt đầu.", "Tiếp tục tiến về phía trước, từng bước một.", "Đừng để những kế hoạch chỉ nằm trên giấy.", "Một buổi chiều tốt bắt đầu từ một lựa chọn tốt.", "Hãy hoàn thành một việc trước khi bắt đầu việc khác.", "Mỗi nỗ lực đều đang góp phần tạo nên tương lai.", "Giữ vững nhịp độ của riêng bạn.", "Học thêm một chút, tự tin thêm một chút.", "Hãy thử thách bản thân với điều mới mẻ.", "Tư duy sắc bén bắt đầu từ sự kiên trì.", "Không có tiến bộ nào là vô nghĩa.", "Đã đến lúc chinh phục danh sách công việc.", "Cứ tiếp tục, bạn sẽ cảm ơn bản thân sau này.", "Đừng để buổi chiều trôi qua vô ích.", "Một mục tiêu nhỏ, một bước tiến lớn.", "Hãy tập trung vào những gì bạn kiểm soát.", "Kiến thức hôm nay là lợi thế ngày mai.", "Buổi chiều còn nhiều điều thú vị đang chờ.", "Cùng làm cho hôm nay trở nên đáng giá!", "Ngủ trưa dậy chưa hay vẫn còn mơ màng?", "Chào buổi chiều, tỉnh táo trở lại nào!", "Đừng để chiếc giường níu kéo bạn nhé!", "Bộ não đã khởi động lại chưa?", "Chiều rồi, cùng quay lại đường đua thôi!", "Một ly nước có thể giúp bạn tỉnh táo hơn đấy!", "Hôm nay buổi chiều có kế hoạch gì?", "Đừng để thời gian trôi qua trong vô thức nhé!", "Hết giờ nghỉ rồi, mình bắt đầu thôi!", "Có vẻ bạn cần một chút động lực nhỉ?", "Chiều nay quyết tâm hoàn thành mục tiêu nào!", "Đừng lo, mọi thứ vẫn trong tầm kiểm soát.", "Học một chút rồi bạn sẽ thấy dễ dàng hơn.", "Nào, đánh thức tinh thần học tập thôi!", "Buổi chiều này hãy dành cho những điều có ích nhé!"],
-            ["Hành trình hôm nay vẫn tiếp tục.", "Một ngày bận rộn, nhưng bạn vẫn đang tiến bộ.", "Hãy dành thời gian cho những điều quan trọng.", "Hoàn thành từng việc, từng chút một.", "Những nỗ lực hôm nay sẽ không vô ích.", "Đã đến lúc tập trung cho mục tiêu của mình.", "Buổi tối yên bình, tâm trí sẵn sàng.", "Hãy biến thời gian còn lại thành giá trị.", "Một chút kiên trì trước khi ngày khép lại.", "Đừng quên lý do bạn bắt đầu.", "Học tập hôm nay, tự tin ngày mai.", "Mọi thành tựu đều bắt đầu từ những điều nhỏ bé.", "Từng bài tập hoàn thành là một bước tiến.", "Không cần so sánh, hãy tập trung vào chính mình.", "Hãy tự hào về những gì đã cố gắng.", "Buổi tối là thời gian để củng cố kiến thức.", "Cùng giải quyết nốt những điều còn dang dở.", "Hãy dành sự tập trung cho phiên học tiếp theo.", "Những giấc mơ lớn cần những hành động nhỏ.", "Một ngày nữa, một chút trưởng thành hơn.", "Tắt xao nhãng, bật chế độ tập trung!", "Kiên trì hôm nay, vững vàng ngày mai.", "Hãy học bằng sự tò mò, không phải áp lực.", "Bạn đang xây dựng tương lai của chính mình.", "Đừng quên ghi nhận những tiến bộ nhỏ.", "Mỗi ngày một chút, rồi sẽ đi rất xa.", "Hãy để kiến thức trở thành sức mạnh.", "Một buổi tối hiệu quả bắt đầu từ đây.", "Cố gắng hết mình, nhưng đừng quên bản thân.", "Chào buổi tối! Một ngày dài rồi nhỉ?", "Vừa đi học về à? Nghỉ một chút nhé!", "Hôm nay ở trường có gì vui không?", "Lại gặp nhau trong một phiên học mới rồi!", "Buổi tối là khoảng thời gian của riêng bạn.", "Hôm nay đã có điều gì khiến bạn vui chưa?", "Đừng quên dành chút thời gian cho sở thích nhé!", "Một ngày bận rộn, nhưng bạn vẫn đang cố gắng.", "Tối nay mình cùng hoàn thành vài mục tiêu nhé?", "Ngoài kia đã lên đèn rồi đấy!", "Hôm nay có chuyện gì muốn kể không?", "Chắc bạn cũng đã trải qua một ngày dài!", "Cùng tổng kết những việc còn dang dở nào.", "Một buổi tối bình yên đang chờ bạn.", "Chào người bạn quen thuộc của những buổi tối!"],
-            ["Đêm đã xuống, hãy giữ bình yên trong tâm trí.", "Một ngày nữa đang dần khép lại.", "Hôm nay bạn đã tiến bộ hơn một chút.", "Những cố gắng thầm lặng đều đáng trân trọng.", "Hãy hoàn thành những điều thật sự quan trọng.", "Chậm lại và nhìn xem mình đã đi được bao xa.", "Không phải ngày nào cũng hoàn hảo, và điều đó ổn.", "Mỗi ngày đều để lại một bài học.", "Hãy tự hào vì đã không bỏ cuộc.", "Một chút kiến thức nữa cho ngày mai.", "Đêm yên tĩnh, thích hợp để suy ngẫm.", "Hãy khép lại những điều còn dang dở.", "Những nỗ lực hôm nay là món quà cho tương lai.", "Đừng quên ghi nhận chính mình.", "Ngày mai sẽ là một cơ hội mới.", "Hãy để tâm trí nhẹ nhàng trước khi kết thúc ngày.", "Không cần chạy nhanh hơn ai cả.", "Mỗi người có một hành trình riêng.", "Những điều tốt đẹp cần thời gian để hình thành.", "Hãy biến những sai lầm thành kinh nghiệm.", "Hôm nay chưa xong cũng không sao, ngày mai tiếp tục.", "Một ngày đáng nhớ không nhất thiết phải hoàn hảo.", "Hãy trân trọng phiên bản hiện tại của mình.", "Kiến thức tích lũy hôm nay sẽ ở lại ngày mai.", "Cảm ơn bản thân vì đã luôn cố gắng.", "Bình yên một chút, trưởng thành thêm một chút.", "Đã đến lúc tổng kết hành trình hôm nay.", "Mọi nỗ lực đều xứng đáng được ghi nhận.", "Hãy kết thúc ngày bằng một suy nghĩ tích cực.", "Vẫn còn thức đấy à?", "Chào cú đêm phiên bản học tập!", "Hôm nay còn bao nhiêu nhiệm vụ chưa hoàn thành?", "Đêm nay có vẻ khá yên tĩnh nhỉ?", "Bạn đang cố giải quyết nốt điều gì vậy?", "Đừng để một bài toán giữ chân bạn quá lâu nhé!", "Một ngày dài sắp khép lại rồi.", "Có vẻ đây là khoảng thời gian yêu thích của bạn?", "Ngoài kia đã yên tĩnh, còn bạn thì sao?", "Đang học bài hay đang suy nghĩ về cuộc đời?", "Đừng quên dành lời khen cho bản thân hôm nay.", "Hôm nay bạn đã làm được nhiều điều rồi đấy!", "Còn một chút nữa thôi, nhưng đừng quên nghỉ ngơi.", "Đêm nay hãy nhẹ nhàng với chính mình nhé.", "Ngày mai vẫn còn nhiều điều thú vị đang chờ!"],
-            ["Thành phố chìm vào giấc ngủ, hãy giữ bình yên.", "Đêm đã rất sâu, bạn vẫn xứng đáng được nghỉ ngơi.", "Những ý tưởng đẹp đôi khi đến trong tĩnh lặng.", "Một ngày mới đang chờ phía trước.", "Hãy nhẹ nhàng với chính mình.", "Đừng quên rằng nghỉ ngơi cũng là tiến bộ.", "Những trang sách có thể đợi đến ngày mai.", "Mọi thứ không cần phải hoàn thành trong một đêm.", "Tạm gác những lo toan, dành thời gian cho bản thân.", "Đêm nay, hãy để tâm trí được bình yên.", "Những điều tốt đẹp cần cả thời gian lẫn sự kiên nhẫn.", "Bạn đã cố gắng đủ nhiều cho hôm nay.", "Hãy cho bản thân một khoảng lặng.", "Ngày mai vẫn còn rất nhiều cơ hội.", "Không cần ép mình phải làm mọi thứ ngay lập tức.", "Đôi khi, dừng lại cũng là một quyết định đúng.", "Một tâm trí được nghỉ ngơi sẽ lại đầy ý tưởng.", "Hãy để những suy nghĩ nhẹ nhàng dẫn lối.", "Đêm khuya là lúc thế giới chậm lại.", "Mọi hành trình dài đều cần những khoảng nghỉ.", "Bạn không cần chứng minh điều gì với thời gian.", "Ngày hôm nay đã có những điều đáng tự hào.", "Hãy khép lại những lo lắng của hôm nay.", "Cho bản thân cơ hội bắt đầu lại vào ngày mai.", "Một chút bình yên trước khi ngày mới đến.", "Hãy trân trọng cả những phút giây tĩnh lặng.", "Đừng quên chăm sóc người đang nỗ lực: chính bạn.", "Tương lai được xây dựng bằng sự bền bỉ, không phải kiệt sức.", "Đã đến lúc để ngày mai bắt đầu thật tốt.", "Chào cú đêm! Bạn chưa ngủ nữa à? 🦉", "Ủa, giờ này vẫn còn online sao?", "Bạn định thức cùng mặt trăng luôn à?", "Lại một đêm chưa chịu đóng laptop rồi!", "Đồng hồ điểm 12 giờ rồi đấy, biết chưa?", "Cú đêm hôm nay có nhiệm vụ gì đặc biệt?", "Thành phố ngủ hết rồi, bạn vẫn còn đây à?", "Đang giải bài tập hay lạc vào thế giới Internet?", "Đừng nói là bạn định học đến sáng nhé!", "Hôm nay có chuyện gì khiến bạn thức muộn vậy?", "Mình nghĩ chiếc giường đang nhớ bạn đấy!", "Bài tập không chạy mất đâu, nghỉ ngơi thôi!", "Đêm nay đủ yên tĩnh để lắng nghe chính mình.", "Bạn đã dành đủ thời gian cho bản thân hôm nay chưa?", "Thôi nào, ngày mai mình gặp lại nhé! 🌙"]
+            ["Thành phố còn ngủ, bạn đã bắt đầu.", "Một khởi đầu sớm, một ngày đầy hy vọng.", "Bạn mở lịch sớm thật đấy.", "Bình minh chưa đến, quyết tâm đã thức.", "Từng phút yên bình đều đáng giá.", "Giờ này yên tĩnh, dễ học bài lắm.", "Hôm nay, hãy tiến thêm một chút nhé.", "Những điều lớn lao bắt đầu từ những bước nhỏ.", "Làm trước một bài ngắn cho tỉnh nhé.", "Một buổi sáng mới đang chờ bạn viết tiếp.", "Sáng nay bạn định làm gì trước?", "Khi thế giới còn im lặng, hãy lắng nghe mục tiêu.", "Khởi đầu chậm rãi, nhưng đừng dừng lại.", "Ánh sáng đầu ngày dành cho những người kiên trì.", "Một chút nỗ lực trước bình minh.", "Đừng quên rằng bạn đang tiến bộ.", "Khoảng lặng tuyệt đẹp để tập trung.", "Hãy để hôm nay bắt đầu thật ý nghĩa.", "Những trang sách đầu ngày, những ước mơ dài lâu.", "Chào ngày mới từ một tâm trí đầy quyết tâm.", "Không cần vội vàng, chỉ cần bắt đầu.", "Cứ mở vở ra trước đã.", "Mỗi buổi sớm là một cơ hội mới.", "Tập trung vào điều quan trọng nhất.", "Một ngày tốt đẹp bắt đầu từ chính bạn.", "Uống ngụm nước rồi vào học nhé.", "Hãy dành buổi sáng này cho tương lai.", "Sáng nay ôn lại bài cũ nhé.", "Sự kiên trì không cần tiếng vỗ tay.", "Dậy giờ này để học là chăm lắm đó.", "Bình minh sẽ đến, cứ tiếp tục nhé.", "Học một chút, hiểu thêm một điều.", "Im lặng, tập trung và tiến về phía trước.", "Hôm nay cũng là một ngày đáng để cố gắng.", "Hôm nay cũng cố lên nhé!", "Những nỗ lực thầm lặng luôn có ý nghĩa.", "Cả nhà còn ngủ mà bạn đã học rồi.", "Hãy bắt đầu ngày mới bằng một điều tốt đẹp.", "Một tâm trí tỉnh táo, một mục tiêu rõ ràng.", "Tỉnh ngủ chưa? Chọn một việc làm trước nhé.", "Chào người dậy sớm nhất thành phố!", "Hôm nay bạn định đón bình minh à?", "Mặt trời còn chưa thức, bạn đã online rồi à!", "Một ngày mới bắt đầu sớm thế nhỉ?", "Hôm nay có chuyện gì khiến bạn dậy sớm vậy?", "Thành phố vẫn còn ngái ngủ đấy!", "Chào người bạn của những buổi bình minh.", "Bạn thích sự yên tĩnh của giờ này đúng không?", "Sớm thế này, chắc hẳn có kế hoạch đặc biệt!", "Ngoài kia vẫn còn tối, nhưng bạn đã sẵn sàng.", "Một mình tận hưởng khoảng lặng đầu ngày nhé!", "Hôm nay lại chọn bắt đầu trước mọi người à?", "Bình minh sắp đến rồi, cùng chờ nhé!", "Chào buổi sáng của những người kiên trì!", "Bạn có nghe thành phố đang dần thức giấc không?"],
+            ["Chào ngày mới, một hành trình mới bắt đầu!", "Chào ngày mới, xem hôm nay có môn gì nào!", "Nạp năng lượng và chinh phục hôm nay nhé!", "Ăn sáng đi rồi học nhé!", "Hôm nay lại có thêm cơ hội để tiến bộ.", "Một ngày mới, một phiên bản tốt hơn.", "Hôm qua còn bài nào dang dở không?", "Hãy biến kế hoạch thành hành động.", "Năng lượng tích cực, kiến thức tích lũy.", "Bắt đầu ngày mới bằng một mục tiêu nhỏ.", "Mỗi sáng thức dậy là một cơ hội mới.", "Hôm nay, bạn muốn chinh phục điều gì?", "Hôm nay bạn muốn làm xong việc gì?", "Matcha latte có thể đợi, mục tiêu thì không!", "Học tập tích cực, ngày mới rực rỡ.", "Hãy để sự tò mò dẫn lối.", "Tâm trí sẵn sàng, kiến thức đang chờ.", "Sách vở đâu rồi, mở ra nào!", "Một ngày hiệu quả bắt đầu từ sự tập trung.", "Cất điện thoại xa một chút là dễ tập trung hơn.", "Đừng quên dành thời gian cho những ước mơ.", "Hãy làm hôm nay trở nên đáng nhớ.", "Tiến bộ từng chút, tự tin từng ngày.", "Nắng đã lên, cùng bắt đầu thôi!", "Hôm nay là cơ hội để vượt qua chính mình.", "Mỗi bài học là một viên gạch tương lai.", "Hôm nay học bài nào trước đây?", "Chúc bạn có một ngày học tập thật suôn sẻ.", "Hãy giữ sự hứng thú với những điều mới.", "Bắt đầu tốt, duy trì tốt, kết thúc tốt.", "Đánh thức trí tò mò của bạn nào!", "Một ngày mới với vô vàn điều để khám phá.", "Tập trung vào mục tiêu, đừng quên tận hưởng.", "Hãy để hôm nay tốt hơn hôm qua.", "Những điều tuyệt vời cần một khởi đầu.", "Từng nhiệm vụ hoàn thành là một chiến thắng.", "Chào buổi sáng! Hôm nay thế nào rồi?", "Ăn sáng chưa đấy?", "Hôm nay có gì thú vị đang chờ bạn nhỉ?", "Đã nạp đủ năng lượng chưa nào?", "Hôm nay mình cùng tiến bộ thêm chút nhé?", "Có vẻ bạn đã sẵn sàng cho một ngày mới!", "Đừng quên mang theo sự tò mò nhé!", "Sáng nay bạn định chinh phục môn gì?", "Sáng nay bạn định học môn gì?", "Hy vọng hôm nay mọi thứ đều suôn sẻ!", "Một ngày mới, đừng quên mỉm cười nhé!", "Chào buổi sáng, người bạn chăm chỉ!"],
+            ["Đã vào guồng rồi, tiếp tục thôi!", "Giữ nhịp tập trung, bạn đang làm rất tốt.", "Đây là lúc biến sự cố gắng thành kết quả.", "Thêm một chút kiên trì nữa nhé.", "Đừng để những xao nhãng lấy mất thời gian.", "Từng vấn đề đều có cách giải quyết.", "Chậm một chút cũng được, miễn là hiểu.", "Hãy đào sâu hơn những điều bạn đang học.", "Một giờ tập trung đáng giá hơn nhiều giờ phân tâm.", "Tiếp tục xây dựng nền tảng kiến thức nhé.", "Những câu hỏi hay tạo nên những tư duy tốt.", "Đừng ngại thử một cách giải mới.", "Bạn đã đi được một đoạn đường rồi.", "Hãy hoàn thành điều mình đã bắt đầu.", "Kiên nhẫn với những kiến thức khó.", "Mỗi lần hiểu ra là một lần trưởng thành.", "Tập trung vào trang sách trước mắt.", "Đừng chỉ học để nhớ, hãy học để hiểu.", "Chỗ nào chưa hiểu thì đánh dấu lại nhé.", "Một chút thử thách sẽ làm tư duy sắc bén hơn.", "Hãy dành sự chú ý cho điều quan trọng.", "Càng luyện tập, tư duy càng linh hoạt.", "Đừng để một câu khó làm bạn chùn bước.", "Tiến độ tốt đến từ sự tập trung bền bỉ.", "Hôm nay hãy thử vượt qua giới hạn cũ.", "Mỗi phút học tập đều có thể tạo khác biệt.", "Tranh thủ thêm một chút nhé.", "Cứ tò mò, cứ đặt câu hỏi, cứ khám phá.", "Đã đến lúc biến lý thuyết thành kỹ năng.", "Một mục tiêu nhỏ đang chờ bạn hoàn thành.", "Còn việc nhỏ nào chưa làm không?", "Hãy giữ vững phong độ nhé!", "Tiếp tục nào, thành quả đang dần hình thành.", "Đã vào guồng chưa đấy?", "Bài tập hôm nay có làm khó bạn không?", "Tập trung nào, đừng để mình phải nhắc nhé!", "Học được thêm điều gì thú vị chưa?", "Có câu nào khiến bạn phải suy nghĩ mãi không?", "Đừng để tab khác cám dỗ nhé!", "Hôm nay năng suất đến đâu rồi?", "Một chút nữa thôi, bạn làm được mà!", "Đang học thật hay đang ngắm màn hình đấy?", "Kiến thức mới đang chờ bạn khám phá!", "Đã hoàn thành được mục tiêu đầu tiên chưa?", "Hôm nay não bộ hoạt động hết công suất nhé!", "Có vẻ đây là thời điểm tốt để tăng tốc!", "Đừng quên nghỉ mắt một chút nhé!", "Tiếp tục thôi, mình vẫn đang đồng hành đây!"],
+            ["Một buổi sáng nỗ lực, một buổi trưa bình yên.", "Sáng nay vất vả rồi, trưa nghỉ nhé.", "Đến lúc cho tâm trí nghỉ ngơi một chút.", "Bạn đã làm tốt trong buổi sáng rồi.", "Chậm lại một chút để đi xa hơn.", "Nạp lại năng lượng cho hành trình phía trước.", "Ăn no rồi chiều học tiếp.", "Đừng quên dành thời gian cho bản thân.", "Một khoảng nghỉ nhỏ cũng rất đáng giá.", "Nghỉ mười phút cho đỡ mỏi nhé.", "Hãy tận hưởng những phút giây bình yên.", "Nghỉ ngơi cũng là một phần của tiến bộ.", "Nghỉ cho khỏe rồi học tiếp.", "Buổi trưa nhẹ nhàng, tâm trí thảnh thơi.", "Tạm gác bài vở, tận hưởng bữa trưa nhé!", "Hãy để tâm trí được thư giãn.", "Không cần lúc nào cũng phải thật bận rộn.", "Rảnh một lúc cũng không sao đâu.", "Một chút bình yên giữa ngày dài.", "Bạn không cần hoàn hảo, chỉ cần tiến bộ.", "Bài sáng nay chưa xong thì chiều làm tiếp.", "Hít thở sâu và tận hưởng hiện tại.", "Những nỗ lực buổi sáng xứng đáng được ghi nhận.", "Chúc bạn có một bữa trưa thật ngon!", "Hãy để buổi trưa trở thành khoảng nghỉ dễ chịu.", "Năng lượng mới sẽ đến sau phút nghỉ ngơi.", "Đừng quên chăm sóc chính mình.", "Một tâm trí thoải mái sẽ học tốt hơn.", "Tạm dừng để chuẩn bị cho những điều tiếp theo.", "Hãy tận hưởng một chút nắng trưa.", "Mọi thứ vẫn đang tiến triển tốt đẹp.", "Không cần chạy đua với thời gian.", "Cứ ăn từ từ, không vội.", "Một buổi trưa bình yên dành cho bạn.", "Nghỉ một chút, rồi lại tiếp tục nhé.", "Cân bằng hôm nay, bền bỉ ngày mai.", "Chợp mắt một lát cho đỡ mệt nhé.", "Chào buổi trưa! Đói bụng chưa nào?", "Học cả sáng rồi, nghỉ một chút thôi!", "Trưa nay ăn món gì ngon thế?", "Đừng để chiếc bụng réo giữa giờ học nhé!", "Đã đến giờ nạp năng lượng rồi!", "Công việc có thể đợi, bữa trưa thì không!", "Hôm nay ăn uống đầy đủ nhé!", "Một buổi sáng năng suất, xứng đáng có bữa trưa ngon!", "Đừng mải học mà quên giờ ăn nhé!", "Ngoài trời đang nắng, nhớ uống đủ nước!", "Trưa rồi, cho bộ não nghỉ giải lao nào!", "Bạn thích cơm nhà hay một món gì đó đặc biệt?", "Tạm biệt sách vở một lát nhé!", "Một chút thư giãn để buổi chiều thêm tỉnh táo.", "Chúc bạn có một bữa trưa thật ngon miệng!"],
+            ["Chào buổi chiều, cùng khởi động lại nào!", "Một nửa ngày đã qua, hành trình vẫn tiếp tục.", "Hết nửa ngày rồi, xem còn việc gì nào.", "Đừng để cơn buồn ngủ chiến thắng nhé!", "Khởi động lại năng lượng, tiếp tục mục tiêu.", "Buổi chiều là cơ hội cho những điều còn dang dở.", "Hãy bắt đầu bằng một nhiệm vụ đơn giản.", "Không cần hoàn hảo, chỉ cần tiếp tục.", "Làm được đến đâu hay đến đó.", "Một chút quyết tâm sẽ tạo nên khác biệt.", "Cố thêm một chút nhé.", "Đã đến lúc trở lại đường đua!", "Tập trung thêm một chút, bạn làm được mà.", "Hãy biến buổi chiều thành khoảng thời gian hiệu quả.", "Những điều khó khăn sẽ dễ hơn khi bắt đầu.", "Tiếp tục tiến về phía trước, từng bước một.", "Đừng để những kế hoạch chỉ nằm trên giấy.", "Một buổi chiều tốt bắt đầu từ một lựa chọn tốt.", "Chọn một môn rồi làm luôn nhé.", "Hãy hoàn thành một việc trước khi bắt đầu việc khác.", "Mỗi nỗ lực đều đang góp phần tạo nên tương lai.", "Xong việc nào thì đánh dấu việc đó nhé.", "Giữ vững nhịp độ của riêng bạn.", "Học thêm một chút, tự tin thêm một chút.", "Hãy thử thách bản thân với điều mới mẻ.", "Tư duy sắc bén bắt đầu từ sự kiên trì.", "Không có tiến bộ nào là vô nghĩa.", "Đã đến lúc chinh phục danh sách công việc.", "Đến lúc xử lý danh sách việc rồi.", "Cứ tiếp tục, bạn sẽ cảm ơn bản thân sau này.", "Đừng để buổi chiều trôi qua vô ích.", "Một mục tiêu nhỏ, một bước tiến lớn.", "Làm xong một bài rồi tính tiếp.", "Hãy tập trung vào những gì bạn kiểm soát.", "Kiến thức hôm nay là lợi thế ngày mai.", "Ôn lại bài sáng nay một chút nhé.", "Buổi chiều còn nhiều điều thú vị đang chờ.", "Cùng làm cho hôm nay trở nên đáng giá!", "Còn cả buổi chiều, học thôi!", "Ngủ trưa dậy chưa hay vẫn còn mơ màng?", "Chào buổi chiều, tỉnh táo trở lại nào!", "Đừng để chiếc giường níu kéo bạn nhé!", "Bộ não đã khởi động lại chưa?", "Chiều rồi, cùng quay lại đường đua thôi!", "Một ly nước có thể giúp bạn tỉnh táo hơn đấy!", "Hôm nay buổi chiều có kế hoạch gì?", "Đừng để thời gian trôi qua trong vô thức nhé!", "Hết giờ nghỉ rồi, mình bắt đầu thôi!", "Có vẻ bạn cần một chút động lực nhỉ?", "Chiều nay quyết tâm hoàn thành mục tiêu nào!", "Đừng lo, mọi thứ vẫn trong tầm kiểm soát.", "Học một chút rồi bạn sẽ thấy dễ dàng hơn.", "Nào, đánh thức tinh thần học tập thôi!", "Buổi chiều này hãy dành cho những điều có ích nhé!"],
+            ["Hành trình hôm nay vẫn tiếp tục.", "Tối nay còn việc gì trong lịch không?", "Một ngày bận rộn, nhưng bạn vẫn đang tiến bộ.", "Hãy dành thời gian cho những điều quan trọng.", "Hoàn thành từng việc, từng chút một.", "Những nỗ lực hôm nay sẽ không vô ích.", "Đã đến lúc tập trung cho mục tiêu của mình.", "Buổi tối yên bình, tâm trí sẵn sàng.", "Hãy biến thời gian còn lại thành giá trị.", "Một chút kiên trì trước khi ngày khép lại.", "Đừng quên lý do bạn bắt đầu.", "Học tập hôm nay, tự tin ngày mai.", "Học xong phần này, mai lên lớp đỡ lo.", "Mọi thành tựu đều bắt đầu từ những điều nhỏ bé.", "Bắt đầu từ bài dễ nhất cũng được.", "Từng bài tập hoàn thành là một bước tiến.", "Không cần so sánh, hãy tập trung vào chính mình.", "Kệ người khác, làm phần của bạn đã.", "Hãy tự hào về những gì đã cố gắng.", "Buổi tối là thời gian để củng cố kiến thức.", "Cùng giải quyết nốt những điều còn dang dở.", "Hãy dành sự tập trung cho phiên học tiếp theo.", "Những giấc mơ lớn cần những hành động nhỏ.", "Một ngày nữa, một chút trưởng thành hơn.", "Xem lại hôm nay đã làm được gì nào.", "Tắt xao nhãng, bật chế độ tập trung!", "Kiên trì hôm nay, vững vàng ngày mai.", "Còn một ít thôi, làm nốt nhé.", "Hãy học bằng sự tò mò, không phải áp lực.", "Bạn đang xây dựng tương lai của chính mình.", "Tối nay ôn môn nào đây?", "Đừng quên ghi nhận những tiến bộ nhỏ.", "Mỗi ngày một chút, rồi sẽ đi rất xa.", "Hãy để kiến thức trở thành sức mạnh.", "Một buổi tối hiệu quả bắt đầu từ đây.", "Dọn bàn gọn một chút rồi học nhé.", "Cố gắng hết mình, nhưng đừng quên bản thân.", "Chào buổi tối! Một ngày dài rồi nhỉ?", "Vừa đi học về à? Nghỉ một chút nhé!", "Hôm nay ở trường có gì vui không?", "Lại gặp nhau trong một phiên học mới rồi!", "Buổi tối là khoảng thời gian của riêng bạn.", "Hôm nay đã có điều gì khiến bạn vui chưa?", "Đừng quên dành chút thời gian cho sở thích nhé!", "Một ngày bận rộn, nhưng bạn vẫn đang cố gắng.", "Tối nay mình cùng hoàn thành vài mục tiêu nhé?", "Ngoài kia đã lên đèn rồi đấy!", "Hôm nay có chuyện gì muốn kể không?", "Chắc bạn cũng đã trải qua một ngày dài!", "Cùng tổng kết những việc còn dang dở nào.", "Một buổi tối bình yên đang chờ bạn.", "Học xong sớm thì được nghỉ sớm.", "Chào người bạn quen thuộc của những buổi tối!"],
+            ["Đêm đã xuống, hãy giữ bình yên trong tâm trí.", "Khuya rồi, học nhẹ thôi nhé.", "Một ngày nữa đang dần khép lại.", "Hôm nay bạn đã tiến bộ hơn một chút.", "Những cố gắng thầm lặng đều đáng trân trọng.", "Giờ này còn học là cố gắng lắm đó.", "Hãy hoàn thành những điều thật sự quan trọng.", "Chậm lại và nhìn xem mình đã đi được bao xa.", "Không phải ngày nào cũng hoàn hảo, và điều đó ổn.", "Mỗi ngày đều để lại một bài học.", "Hãy tự hào vì đã không bỏ cuộc.", "Một chút kiến thức nữa cho ngày mai.", "Đêm yên tĩnh, thích hợp để suy ngẫm.", "Hãy khép lại những điều còn dang dở.", "Những nỗ lực hôm nay là món quà cho tương lai.", "Hôm nay vậy là được rồi.", "Đừng quên ghi nhận chính mình.", "Ngày mai sẽ là một cơ hội mới.", "Hãy để tâm trí nhẹ nhàng trước khi kết thúc ngày.", "Không cần chạy nhanh hơn ai cả.", "Mỗi người có một hành trình riêng.", "Bạn cứ học theo tốc độ của mình.", "Những điều tốt đẹp cần thời gian để hình thành.", "Hãy biến những sai lầm thành kinh nghiệm.", "Hôm nay chưa xong cũng không sao, ngày mai tiếp tục.", "Một ngày đáng nhớ không nhất thiết phải hoàn hảo.", "Hãy trân trọng phiên bản hiện tại của mình.", "Đừng khắt khe với mình quá nhé.", "Kiến thức tích lũy hôm nay sẽ ở lại ngày mai.", "Cảm ơn bản thân vì đã luôn cố gắng.", "Bình yên một chút, trưởng thành thêm một chút.", "Thở một hơi rồi xem còn gì nào.", "Đã đến lúc tổng kết hành trình hôm nay.", "Đến lúc xem lại lịch hôm nay rồi.", "Mọi nỗ lực đều xứng đáng được ghi nhận.", "Hãy kết thúc ngày bằng một suy nghĩ tích cực.", "Vẫn còn thức đấy à?", "Chào cú đêm phiên bản học tập!", "Chào cú đêm chăm học!", "Hôm nay còn bao nhiêu nhiệm vụ chưa hoàn thành?", "Đêm nay có vẻ khá yên tĩnh nhỉ?", "Bạn đang cố giải quyết nốt điều gì vậy?", "Đừng để một bài toán giữ chân bạn quá lâu nhé!", "Một ngày dài sắp khép lại rồi.", "Có vẻ đây là khoảng thời gian yêu thích của bạn?", "Ngoài kia đã yên tĩnh, còn bạn thì sao?", "Đang học bài hay đang suy nghĩ về cuộc đời?", "Đừng quên dành lời khen cho bản thân hôm nay.", "Hôm nay bạn đã làm được nhiều điều rồi đấy!", "Còn một chút nữa thôi, nhưng đừng quên nghỉ ngơi.", "Đêm nay hãy nhẹ nhàng với chính mình nhé.", "Ngày mai vẫn còn nhiều điều thú vị đang chờ!", "Mai mình học tiếp nhé!"],
+            ["Thành phố chìm vào giấc ngủ, hãy giữ bình yên.", "Mọi người ngủ cả rồi, bạn cũng sắp nhé.", "Đêm đã rất sâu, bạn vẫn xứng đáng được nghỉ ngơi.", "Những ý tưởng đẹp đôi khi đến trong tĩnh lặng.", "Có ý gì hay thì ghi lại rồi ngủ nhé.", "Một ngày mới đang chờ phía trước.", "Mai còn cả ngày để làm tiếp.", "Hãy nhẹ nhàng với chính mình.", "Đừng quên rằng nghỉ ngơi cũng là tiến bộ.", "Ngủ đủ thì mai học mới vào.", "Những trang sách có thể đợi đến ngày mai.", "Mọi thứ không cần phải hoàn thành trong một đêm.", "Không xong hết tối nay cũng được.", "Tạm gác những lo toan, dành thời gian cho bản thân.", "Đêm nay, hãy để tâm trí được bình yên.", "Những điều tốt đẹp cần cả thời gian lẫn sự kiên nhẫn.", "Bạn đã cố gắng đủ nhiều cho hôm nay.", "Hãy cho bản thân một khoảng lặng.", "Ngày mai vẫn còn rất nhiều cơ hội.", "Không cần ép mình phải làm mọi thứ ngay lập tức.", "Phần còn lại để mai làm cũng được.", "Đôi khi, dừng lại cũng là một quyết định đúng.", "Mỏi mắt rồi thì dừng ở đây thôi.", "Một tâm trí được nghỉ ngơi sẽ lại đầy ý tưởng.", "Hãy để những suy nghĩ nhẹ nhàng dẫn lối.", "Đêm khuya là lúc thế giới chậm lại.", "Mọi hành trình dài đều cần những khoảng nghỉ.", "Gấp sách lại được rồi đó.", "Bạn không cần chứng minh điều gì với thời gian.", "Thức thêm cũng mệt, ngủ đi nhé.", "Ngày hôm nay đã có những điều đáng tự hào.", "Hãy khép lại những lo lắng của hôm nay.", "Cho bản thân cơ hội bắt đầu lại vào ngày mai.", "Một chút bình yên trước khi ngày mới đến.", "Hãy trân trọng cả những phút giây tĩnh lặng.", "Đừng quên chăm sóc người đang nỗ lực: chính bạn.", "Tương lai được xây dựng bằng sự bền bỉ, không phải kiệt sức.", "Đừng cố đến kiệt sức nhé.", "Đã đến lúc để ngày mai bắt đầu thật tốt.", "Chào cú đêm! Bạn chưa ngủ nữa à? 🦉", "Ủa, giờ này vẫn còn online sao?", "Bạn định thức cùng mặt trăng luôn à?", "Lại một đêm chưa chịu đóng laptop rồi!", "Đồng hồ điểm 12 giờ rồi đấy, biết chưa?", "Cú đêm hôm nay có nhiệm vụ gì đặc biệt?", "Thành phố ngủ hết rồi, bạn vẫn còn đây à?", "Đang giải bài tập hay lạc vào thế giới Internet?", "Đừng nói là bạn định học đến sáng nhé!", "Hôm nay có chuyện gì khiến bạn thức muộn vậy?", "Mình nghĩ chiếc giường đang nhớ bạn đấy!", "Bài tập không chạy mất đâu, nghỉ ngơi thôi!", "Đêm nay đủ yên tĩnh để lắng nghe chính mình.", "Bạn đã dành đủ thời gian cho bản thân hôm nay chưa?", "Thôi nào, ngày mai mình gặp lại nhé! 🌙"]
         ];
 
             // <pure>
@@ -5810,10 +6232,10 @@ const NotifySound = (() => {
             const OWN_CHANCE = 0.4;        // môn có bộ câu riêng: 40% câu riêng (hiện 10s), 60% câu ngắn (hiện 5s)
             const OWN_MS = 10000, CHEER_MS = 5000;
             const CELEBRATE = {
-                toan: ["Tuyệt vời! Thêm một bài toán đã chịu khuất phục!", "Chúc mừng! Hôm nay não bộ vừa tăng thêm vài đơn vị tư duy.", "Xong Toán rồi! Xứng đáng nhận một tràng pháo tay.", "Đạo hàm có thể khó, nhưng bạn còn khó bỏ cuộc hơn!", "Một bước tiến nhỏ, một khoảng cách lớn đến mục tiêu.", "Chúc mừng! Bạn vừa giải được thêm một ẩn số của cuộc đời.", "Không cần là thiên tài, chỉ cần kiên trì như hôm nay!", "Thêm một buổi Toán được hoàn thành xuất sắc!", "Những con số hôm nay đã không thắng được bạn.", "Tuyệt! Bộ não vừa được nâng cấp phiên bản mới.", "Tích phân đã được xử lý, xin chia buồn với tích phân!", "Bạn vừa chứng minh một định lý quan trọng: kiên trì sẽ có kết quả.", "Mỗi bài giải đúng là một điểm cộng cho tương lai.", "Chúc mừng! Thêm một lần chiến thắng chiếc máy tính cầm tay.", "Hôm nay bạn và Toán học đã hòa thuận hơn rồi đấy!", "Một buổi học hiệu quả, không cần phép màu.", "Cứ tích lũy từng bài, điểm số sẽ dần lên tiếng.", "Tuyệt vời! Bạn vừa vượt qua thêm một thử thách logic.", "Hôm nay không chỉ giải bài, mà còn rèn cả tư duy.", "Xong Toán rồi! Não có thể tạm ngừng chạy ma trận.", "Không có bài toán nào đáng sợ bằng việc không chịu bắt đầu.", "Chúc mừng! Bạn vừa cộng thêm một chút bản lĩnh.", "Sai rồi sửa, khó rồi vượt qua — đó mới là Toán học!", "Một buổi học nữa được hoàn thành, quá ổn!", "Bạn vừa tìm được nghiệm đẹp nhất: sự tiến bộ.", "Hãy tự hào, vì bạn đã dành thời gian để tốt hơn hôm qua.", "Toán học hôm nay: 0, bạn: 1!", "Mỗi công thức được hiểu là một cánh cửa được mở ra.", "Hoàn thành! Chúc mừng nhà toán học tương lai!"],
-                ly: ["Chúc mừng! Bạn vừa bảo toàn được sự kiên trì của mình.", "Một buổi Vật lý hoàn thành, năng lượng tích cực tăng lên!", "Tuyệt vời! Hôm nay bạn đã vượt qua lực cản mang tên bài tập.", "Không cần vận tốc ánh sáng, chỉ cần tiến bộ mỗi ngày.", "Định luật Newton đã chứng minh: bạn xứng đáng được nghỉ!", "Chúc mừng! Thêm một lần chiến thắng lực ma sát.", "Hôm nay động lượng học tập của bạn khá lớn đấy!", "Công suất học tập hôm nay thật đáng nể.", "Bạn vừa biến năng lượng tiềm năng thành kết quả thực tế!", "Điện trở có thể cản dòng điện, nhưng không cản được quyết tâm của bạn.", "Xong Vật lý! Không cần dùng lực để kéo bạn ra khỏi bàn học nữa.", "Sóng có thể giao thoa, nhưng sự tập trung của bạn thì không!", "Một buổi học nữa, hiệu suất ngày càng cao!", "Chúc mừng! Bạn vừa cân bằng được thêm một phương trình.", "Hôm nay lực hấp dẫn của chiếc giường chưa thắng được bạn.", "Thêm một lần chứng minh định luật bảo toàn năng lượng bằng hành động!", "Cứ tiếp tục nhé, quỹ đạo tiến bộ đang rất đẹp.", "Điện áp có thể cao, nhưng tinh thần của bạn còn cao hơn!", "Vật lý không dễ, nhưng bạn đang làm rất tốt.", "Bạn vừa vượt qua thêm một bài toán chuyển động!", "Chúc mừng! Bộ não vừa xử lý thêm một lượng công đáng kể.", "Không phải mọi dao động đều là mất ổn định, đôi khi đó là quá trình học tập!", "Thêm một buổi Vật lý được hoàn thành trọn vẹn.", "Lực đàn hồi kéo bạn trở lại bàn học, thật đáng quý!", "Hôm nay bạn đã tạo ra một lực tác dụng rất lớn lên tương lai.", "Cứ học đều, thành quả sẽ có gia tốc tích cực!", "Vật lý hôm nay đã bớt bí ẩn hơn một chút.", "Chúc mừng! Bạn vừa vượt qua thêm một ngưỡng năng lượng.", "Không có công nào là vô ích nếu bạn thực sự hiểu bài.", "Hoàn thành! Newton chắc cũng gật gù hài lòng."],
-                hoa: ["Chúc mừng! Một buổi Hóa học đã phản ứng thành công!", "Tuyệt vời! Hôm nay bạn đã tạo ra một sản phẩm mang tên tiến bộ.", "Thêm một ngày, kiến thức Hóa học lại kết tủa thêm một chút!", "Bạn vừa cân bằng được cả phương trình lẫn sự kiên trì.", "Hóa học có thể nhiều phản ứng, nhưng bạn vẫn giữ được bình tĩnh.", "Chúc mừng! Không cần xúc tác, bạn vẫn tiến bộ!", "Hôm nay quyết tâm của bạn có nồng độ khá cao.", "Một buổi học hoàn thành, hiệu suất phản ứng đạt 100%!", "Acid có thể mạnh, nhưng ý chí của bạn cũng không vừa.", "Chúc mừng! Thêm một lần làm chủ bảng tuần hoàn.", "Hôm nay electron đã tìm được đúng quỹ đạo, còn bạn đã tìm được động lực!", "Kiến thức hôm nay đã được hấp thụ, không bị bay hơi!", "Bạn vừa tạo ra một liên kết bền vững với sự chăm chỉ.", "Không có phản ứng nào đáng sợ bằng phản ứng lười học!", "Hôm nay bạn đã trung hòa thêm một chút khó khăn.", "Thêm một buổi Hóa, thêm một chút tự tin.", "Chúc mừng! Bạn vừa vượt qua một phản ứng tưởng chừng bất khả thi.", "Hóa học không chỉ là công thức, mà còn là sự kiên trì.", "Bạn đang tích lũy kiến thức như nguyên tử tích lũy electron!", "Một buổi học chất lượng, không cần chất xúc tác đặc biệt.", "Hôm nay không có kết tủa thất vọng, chỉ có thành quả!", "Chúc mừng! Bạn vừa tăng độ tinh khiết của kiến thức.", "Cứ phản ứng tích cực như thế này nhé!", "Bảng tuần hoàn đã có thêm một người bạn chăm chỉ.", "Thêm một lần chiến thắng những con số mol đáng yêu!", "Bạn vừa hoàn thành một quá trình chuyển hóa bản thân.", "Kiến thức càng tích lũy, phản ứng càng nhanh!", "Không cần đốt cháy giai đoạn, cứ tiến bộ từng chút.", "Chúc mừng! Hôm nay bạn đã có một phản ứng tỏa năng lượng tích cực.", "Hoàn thành! Nhà hóa học tương lai đang tiến bộ từng ngày!"],
-                dgnl: ["Chúc mừng! Thêm một chặng đường chinh phục ĐGNL!", "Một đề nữa đã hoàn thành, mục tiêu đang gần hơn!", "Tuyệt vời! Bạn vừa tăng thêm một chút năng lực tổng hợp.", "Đề thi có thể dài, nhưng quyết tâm của bạn còn dài hơn!", "Thêm một lần rèn luyện khả năng xử lý áp lực.", "Chúc mừng! Não bộ vừa trải qua một buổi tập gym.", "Hôm nay bạn đã tích lũy thêm một lượng lớn kinh nghiệm.", "Mỗi câu hỏi đều là một cơ hội để tiến bộ.", "Đừng sợ đề khó, hãy sợ việc bỏ qua cơ hội luyện tập!", "Một đề hôm nay, một bước gần hơn với cánh cửa đại học.", "Chúc mừng! Bạn vừa sống sót qua một cuộc chiến với thời gian.", "Đọc nhanh, hiểu sâu, xử lý gọn — đang ngày càng tốt hơn!", "Hôm nay tư duy của bạn đã được thử thách đúng nghĩa.", "Không cần giải đúng tất cả ngay hôm nay, chỉ cần tốt hơn hôm qua.", "Thêm một lần làm quen với áp lực phòng thi!", "Chúc mừng! Bạn vừa mở khóa thêm một kỹ năng mới.", "Đề thi thử không quyết định tương lai, nhưng giúp bạn chuẩn bị cho nó.", "Mỗi lỗi sai được phát hiện là một điểm yếu được khắc phục.", "Hôm nay bạn đã luyện tập như một thí sinh thực thụ!", "Đừng để một câu khó làm mất điểm những câu dễ nhé!", "Một buổi ĐGNL nữa đã hoàn thành, quá tuyệt!", "Bạn đang xây dựng lợi thế từ những giờ luyện tập âm thầm.", "Chúc mừng! Khả năng suy luận vừa được nâng cấp.", "Từng đề một, từng kỹ năng một, từng bước đến mục tiêu!", "Hôm nay tốc độ xử lý có vẻ đã tăng thêm vài phần trăm.", "Đừng chỉ săn điểm số, hãy săn cả những kiến thức còn thiếu!", "Một ngày luyện đề tốt hơn là một ngày chỉ lo lắng về đề thi.", "Chúc mừng! Bạn vừa vượt qua thêm một thử thách tổng hợp."]
+                toan: ["Tuyệt vời! Thêm một bài toán đã chịu khuất phục!", "Chúc mừng! Hôm nay não bộ vừa tăng thêm vài đơn vị tư duy.", "Não vừa chạy xong một vòng Toán!", "Xong Toán rồi! Xứng đáng nhận một tràng pháo tay.", "Đạo hàm có thể khó, nhưng bạn còn khó bỏ cuộc hơn!", "Một bước tiến nhỏ, một khoảng cách lớn đến mục tiêu.", "Xong một phần rồi, giỏi quá!", "Chúc mừng! Bạn vừa giải được thêm một ẩn số của cuộc đời.", "Tìm x xong rồi, giờ đi tìm đồ ăn thôi.", "Không cần là thiên tài, chỉ cần kiên trì như hôm nay!", "Làm đều như hôm nay là ổn lắm!", "Thêm một buổi Toán được hoàn thành xuất sắc!", "Những con số hôm nay đã không thắng được bạn.", "Tuyệt! Bộ não vừa được nâng cấp phiên bản mới.", "Tuyệt! Toán hôm nay xong gọn.", "Tích phân đã được xử lý, xin chia buồn với tích phân!", "Bạn vừa chứng minh một định lý quan trọng: kiên trì sẽ có kết quả.", "Mỗi bài giải đúng là một điểm cộng cho tương lai.", "Bài nào còn sai thì ghi lại nhé.", "Chúc mừng! Thêm một lần chiến thắng chiếc máy tính cầm tay.", "Máy tính cầm tay được nghỉ rồi!", "Hôm nay bạn và Toán học đã hòa thuận hơn rồi đấy!", "Một buổi học hiệu quả, không cần phép màu.", "Học đàng hoàng cả buổi, hay lắm.", "Cứ tích lũy từng bài, điểm số sẽ dần lên tiếng.", "Tuyệt vời! Bạn vừa vượt qua thêm một thử thách logic.", "Hôm nay không chỉ giải bài, mà còn rèn cả tư duy.", "Giải xong rồi, vươn vai cái nào.", "Xong Toán rồi! Não có thể tạm ngừng chạy ma trận.", "Không có bài toán nào đáng sợ bằng việc không chịu bắt đầu.", "Chúc mừng! Bạn vừa cộng thêm một chút bản lĩnh.", "Bài khó cũng ngồi đến cùng, đáng khen!", "Sai rồi sửa, khó rồi vượt qua — đó mới là Toán học!", "Một buổi học nữa được hoàn thành, quá ổn!", "Bạn vừa tìm được nghiệm đẹp nhất: sự tiến bộ.", "Hãy tự hào, vì bạn đã dành thời gian để tốt hơn hôm qua.", "Toán học hôm nay: 0, bạn: 1!", "Mỗi công thức được hiểu là một cánh cửa được mở ra.", "Hoàn thành! Chúc mừng nhà toán học tương lai!"],
+                ly: ["Chúc mừng! Bạn vừa bảo toàn được sự kiên trì của mình.", "Kiên trì của bạn được bảo toàn!", "Một buổi Vật lý hoàn thành, năng lượng tích cực tăng lên!", "Tuyệt vời! Hôm nay bạn đã vượt qua lực cản mang tên bài tập.", "Không cần vận tốc ánh sáng, chỉ cần tiến bộ mỗi ngày.", "Chậm hơn ánh sáng một chút, nhưng bạn làm xong rồi!", "Định luật Newton đã chứng minh: bạn xứng đáng được nghỉ!", "Chúc mừng! Thêm một lần chiến thắng lực ma sát.", "Thắng được lực ma sát với cái ghế rồi!", "Hôm nay động lượng học tập của bạn khá lớn đấy!", "Công suất học tập hôm nay thật đáng nể.", "Bạn vừa biến năng lượng tiềm năng thành kết quả thực tế!", "Điện trở có thể cản dòng điện, nhưng không cản được quyết tâm của bạn.", "Xong Vật lý! Không cần dùng lực để kéo bạn ra khỏi bàn học nữa.", "Xong Vật lý! Rời bàn đi lại chút nhé.", "Sóng có thể giao thoa, nhưng sự tập trung của bạn thì không!", "Một buổi học nữa, hiệu suất ngày càng cao!", "Chúc mừng! Bạn vừa cân bằng được thêm một phương trình.", "Thêm một đống công thức đã bị hạ!", "Hôm nay lực hấp dẫn của chiếc giường chưa thắng được bạn.", "Thêm một lần chứng minh định luật bảo toàn năng lượng bằng hành động!", "Cứ tiếp tục nhé, quỹ đạo tiến bộ đang rất đẹp.", "Điện áp có thể cao, nhưng tinh thần của bạn còn cao hơn!", "Vật lý không dễ, nhưng bạn đang làm rất tốt.", "Bạn vừa vượt qua thêm một bài toán chuyển động!", "Chúc mừng! Bộ não vừa xử lý thêm một lượng công đáng kể.", "Không phải mọi dao động đều là mất ổn định, đôi khi đó là quá trình học tập!", "Thêm một buổi Vật lý được hoàn thành trọn vẹn.", "Lực đàn hồi kéo bạn trở lại bàn học, thật đáng quý!", "Hôm nay bạn đã tạo ra một lực tác dụng rất lớn lên tương lai.", "Lực học hôm nay mạnh đấy!", "Cứ học đều, thành quả sẽ có gia tốc tích cực!", "Vật lý hôm nay đã bớt bí ẩn hơn một chút.", "Chúc mừng! Bạn vừa vượt qua thêm một ngưỡng năng lượng.", "Hết pin chưa? Nạp lại đi nhé!", "Không có công nào là vô ích nếu bạn thực sự hiểu bài.", "Hoàn thành! Newton chắc cũng gật gù hài lòng."],
+                hoa: ["Chúc mừng! Một buổi Hóa học đã phản ứng thành công!", "Tuyệt vời! Hôm nay bạn đã tạo ra một sản phẩm mang tên tiến bộ.", "Thêm một ngày, kiến thức Hóa học lại kết tủa thêm một chút!", "Bạn vừa cân bằng được cả phương trình lẫn sự kiên trì.", "Hóa học có thể nhiều phản ứng, nhưng bạn vẫn giữ được bình tĩnh.", "Chúc mừng! Không cần xúc tác, bạn vẫn tiến bộ!", "Chẳng cần xúc tác vẫn học xong!", "Hôm nay quyết tâm của bạn có nồng độ khá cao.", "Một buổi học hoàn thành, hiệu suất phản ứng đạt 100%!", "Acid có thể mạnh, nhưng ý chí của bạn cũng không vừa.", "Chúc mừng! Thêm một lần làm chủ bảng tuần hoàn.", "Bảng tuần hoàn hôm nay hiền hẳn!", "Hôm nay electron đã tìm được đúng quỹ đạo, còn bạn đã tìm được động lực!", "Kiến thức hôm nay đã được hấp thụ, không bị bay hơi!", "Bạn vừa tạo ra một liên kết bền vững với sự chăm chỉ.", "Không có phản ứng nào đáng sợ bằng phản ứng lười học!", "Hôm nay bạn đã trung hòa thêm một chút khó khăn.", "Thêm một buổi Hóa, thêm một chút tự tin.", "Chúc mừng! Bạn vừa vượt qua một phản ứng tưởng chừng bất khả thi.", "Phương trình khó mấy cũng xong rồi!", "Hóa học không chỉ là công thức, mà còn là sự kiên trì.", "Xong Hóa, rửa tay uống nước nào.", "Bạn đang tích lũy kiến thức như nguyên tử tích lũy electron!", "Một buổi học chất lượng, không cần chất xúc tác đặc biệt.", "Buổi Hóa này ổn áp!", "Hôm nay không có kết tủa thất vọng, chỉ có thành quả!", "Chúc mừng! Bạn vừa tăng độ tinh khiết của kiến thức.", "Kiến thức đã lắng xuống, đừng khuấy lên nhé!", "Cứ phản ứng tích cực như thế này nhé!", "Bảng tuần hoàn đã có thêm một người bạn chăm chỉ.", "Thêm một lần chiến thắng những con số mol đáng yêu!", "Bạn vừa hoàn thành một quá trình chuyển hóa bản thân.", "Kiến thức càng tích lũy, phản ứng càng nhanh!", "Không cần đốt cháy giai đoạn, cứ tiến bộ từng chút.", "Từ từ mà chắc, ổn rồi.", "Chúc mừng! Hôm nay bạn đã có một phản ứng tỏa năng lượng tích cực.", "Phản ứng tỏa nhiệt: bạn học nóng cả ghế!", "Hoàn thành! Nhà hóa học tương lai đang tiến bộ từng ngày!", "Hoàn thành! Chào nhà hóa học nhé!"],
+                dgnl: ["Chúc mừng! Thêm một chặng đường chinh phục ĐGNL!", "Xong một chặng ĐGNL rồi!", "Một đề nữa đã hoàn thành, mục tiêu đang gần hơn!", "Tuyệt vời! Bạn vừa tăng thêm một chút năng lực tổng hợp.", "Đề thi có thể dài, nhưng quyết tâm của bạn còn dài hơn!", "Thêm một lần rèn luyện khả năng xử lý áp lực.", "Chúc mừng! Não bộ vừa trải qua một buổi tập gym.", "Hôm nay bạn đã tích lũy thêm một lượng lớn kinh nghiệm.", "Mỗi câu hỏi đều là một cơ hội để tiến bộ.", "Đừng sợ đề khó, hãy sợ việc bỏ qua cơ hội luyện tập!", "Một đề hôm nay, một bước gần hơn với cánh cửa đại học.", "Làm xong một đề rồi, giỏi lắm!", "Chúc mừng! Bạn vừa sống sót qua một cuộc chiến với thời gian.", "Bạn sống sót qua đồng hồ đếm ngược rồi!", "Đọc nhanh, hiểu sâu, xử lý gọn — đang ngày càng tốt hơn!", "Hôm nay tư duy của bạn đã được thử thách đúng nghĩa.", "Không cần giải đúng tất cả ngay hôm nay, chỉ cần tốt hơn hôm qua.", "Câu nào sai thì mai xem lại nhé.", "Thêm một lần làm quen với áp lực phòng thi!", "Chúc mừng! Bạn vừa mở khóa thêm một kỹ năng mới.", "Xong đề, xem lại câu sai nhé.", "Đề thi thử không quyết định tương lai, nhưng giúp bạn chuẩn bị cho nó.", "Mỗi lỗi sai được phát hiện là một điểm yếu được khắc phục.", "Hôm nay bạn đã luyện tập như một thí sinh thực thụ!", "Đừng để một câu khó làm mất điểm những câu dễ nhé!", "Một buổi ĐGNL nữa đã hoàn thành, quá tuyệt!", "Bạn đang xây dựng lợi thế từ những giờ luyện tập âm thầm.", "Chúc mừng! Khả năng suy luận vừa được nâng cấp.", "Suy luận cả buổi, nghỉ đầu chút đi.", "Từng đề một, từng kỹ năng một, từng bước đến mục tiêu!", "Hôm nay tốc độ xử lý có vẻ đã tăng thêm vài phần trăm.", "Đừng chỉ săn điểm số, hãy săn cả những kiến thức còn thiếu!", "Câu nào còn hổng thì ghi vào sổ nhé!", "Một ngày luyện đề tốt hơn là một ngày chỉ lo lắng về đề thi.", "Chúc mừng! Bạn vừa vượt qua thêm một thử thách tổng hợp.", "Thêm một đề nằm gọn trong tay!"]
             };
             const CHEER = ["Hoorayyy!", "Yeahhh!", "Yessss!", "Woohooo!", "Yayyyy!", "Let's gooo!", "Awesomeee!", "Whoopeee!", "Wuhuuu!", "Booyahhh!", "Yippieee!", "Hihiii!", "Weeeee!", "Ta-daaa!", "Tadaaa!", "Heheee!", "Yay yay!", "Okii dokiii!", "So gooood!", "Lovelyyy!", "Naileddd!", "Crushed it!", "Well done!", "Big win!", "Level up!", "Mission complete!", "Powerrr!", "Boommmm!", "Unstoppable!", "Let's go!"];
 
@@ -5851,7 +6273,7 @@ const NotifySound = (() => {
             // ----- Sinh nhật -----
             const BDAY_KEY = 'timetable.birthday';          // 'YYYY-MM-DD'
             const BDAY_SHOWN_KEY = 'timetable.birthdayShown'; // ngày (YYYY-MM-DD) đã hiện popup
-            const BDAY_SENTENCES = ["Chúc mừng sinh nhật! Hôm nay bạn là nhân vật chính.", "Thêm một tuổi mới, thêm một phiên bản tuyệt vời hơn.", "Hôm nay không cần hoàn hảo, chỉ cần vui là đủ!", "Sinh nhật vui vẻ! Chúc bạn một năm mới đầy bất ngờ đẹp.", "Hôm nay bài vở có thể đợi, bánh kem thì không!", "Chúc bạn tuổi mới khỏe mạnh, bình yên và thật nhiều niềm vui.", "Một năm nữa trưởng thành, một năm nữa rạng rỡ hơn.", "Hãy tự thưởng cho mình thật nhiều điều ngọt ngào hôm nay!", "Những nỗ lực của năm qua xứng đáng được ăn mừng.", "Chúc mừng sinh nhật! Ước điều gì thì cứ ước thật lớn nhé.", "Tuổi mới, mục tiêu mới, và vẫn là bạn đáng yêu như mọi khi.", "Hôm nay là ngày của bạn, hãy tận hưởng trọn vẹn nhé!", "Sinh nhật vui vẻ! Mong mọi điều bạn mong chờ sẽ thành hiện thực.", "Bạn đã đi một chặng đường dài, hôm nay hãy tự hào về nó.", "Thổi nến chưa nào? Đừng quên ước một điều thật đẹp! 🎂", "Chúc bạn một ngày thật ngọt như chiếc bánh sinh nhật. 🎉"];
+            const BDAY_SENTENCES = ["Chúc mừng sinh nhật! Hôm nay bạn là nhân vật chính.", "Thêm một tuổi mới, thêm một phiên bản tuyệt vời hơn.", "Thêm một tuổi rồi, chúc bạn thật vui!", "Hôm nay không cần hoàn hảo, chỉ cần vui là đủ!", "Hôm nay cứ vui cho đã!", "Sinh nhật vui vẻ! Chúc bạn một năm mới đầy bất ngờ đẹp.", "Hôm nay bài vở có thể đợi, bánh kem thì không!", "Chúc bạn tuổi mới khỏe mạnh, bình yên và thật nhiều niềm vui.", "Một năm nữa trưởng thành, một năm nữa rạng rỡ hơn.", "Chúc bạn tuổi mới học giỏi, chơi vui.", "Hãy tự thưởng cho mình thật nhiều điều ngọt ngào hôm nay!", "Những nỗ lực của năm qua xứng đáng được ăn mừng.", "Chúc mừng sinh nhật! Ước điều gì thì cứ ước thật lớn nhé.", "Tuổi mới, mục tiêu mới, và vẫn là bạn đáng yêu như mọi khi.", "Hôm nay là ngày của bạn, hãy tận hưởng trọn vẹn nhé!", "Sinh nhật vui vẻ! Mong mọi điều bạn mong chờ sẽ thành hiện thực.", "Bạn đã đi một chặng đường dài, hôm nay hãy tự hào về nó.", "Thổi nến chưa nào? Đừng quên ước một điều thật đẹp! 🎂", "Chúc bạn một ngày thật ngọt như chiếc bánh sinh nhật. 🎉"];
             let memoryBday = '', memoryShown = '';
 
             const pad2 = n => String(n).padStart(2, '0');
@@ -6647,7 +7069,7 @@ const NotifySound = (() => {
             animateActivePill('pomo-mode-pill', `pomo-mode-${mode}`);
             ['25-5', '50-10'].forEach(m => {
                 const b = $(`pomo-mode-${m}`);
-                b.className = 'relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 ' + (m === mode ? 'text-white' : 'text-slate-600 hover:text-slate-900');
+                b.className = 'relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 ' + (m === mode ? 'text-slate-800' : 'text-slate-600 hover:text-slate-900');
             });
         }
         function requestMode(mode) {
@@ -6810,7 +7232,7 @@ const NotifySound = (() => {
 
             // Cập nhật giao diện nút chế độ lần đầu
             ['25-5', '50-10'].forEach(m => {
-                $(`pomo-mode-${m}`).className = 'relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 ' + (m === st.mode ? 'text-white' : 'text-slate-600 hover:text-slate-900');
+                $(`pomo-mode-${m}`).className = 'relative z-10 px-5 py-2 rounded-xl font-bold text-sm transition-colors duration-200 ' + (m === st.mode ? 'text-slate-800' : 'text-slate-600 hover:text-slate-900');
             });
             setInterval(rollover, 30000);
             renderSubject(); setInterval(renderSubject, 20000);
@@ -6883,5 +7305,21 @@ const NotifySound = (() => {
     })();
     function toggleFx(name, cb) { cb.disabled = true; Promise.resolve(FX.set(name, cb.checked)).catch(e => console.warn('[FX]', e)).finally(() => { cb.disabled = false; FX.renderSettings(); }); }
     </script>
+<script>
+// Nút đóng: chạm rất nhanh vẫn giữ trạng thái lún đủ lâu để mắt kịp thấy
+(() => {
+    const press = (btn) => {
+        const at = performance.now();
+        clearTimeout(btn._up); btn.classList.add('is-down');
+        const release = () => {
+            ['pointerup', 'pointercancel', 'keyup'].forEach(e => removeEventListener(e, release, true));
+            btn._up = setTimeout(() => btn.classList.remove('is-down'), Math.max(0, 140 - (performance.now() - at)));
+        };
+        ['pointerup', 'pointercancel', 'keyup'].forEach(e => addEventListener(e, release, true));
+    };
+    addEventListener('pointerdown', e => { const b = e.target.closest?.('.ui-close'); if (b && !e.button) press(b); }, true);
+    addEventListener('keydown', e => { const b = e.target.closest?.('.ui-close'); if (b && !e.repeat && (e.key === 'Enter' || e.key === ' ')) press(b); }, true);
+})();
+</script>
 </body>
 </html>
